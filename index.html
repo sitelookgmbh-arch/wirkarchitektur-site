@@ -70,9 +70,9 @@
       Schritt ist der Guard — der einzige Teil, dessen Fehlen echten Schaden anrichten kann. Er
       prüft Befehle, die der Assistent über sein Shell-Werkzeug absetzt, und blockt
       <code>git add</code> sowie <code>git commit</code> mit Pfaden oder <code>-a</code>, wenn
-      sie eine geschützte Datei erfassen würden, auch dann, wenn ihr Name im Befehl gar nicht
-      vorkommt. Eine Datei, die schon im Index liegt, prüft bei einem schlichten
-      <code>git commit -m …</code> erst der pre-commit-Hook. Er ist eine Schicht, keine Sicherung: Was er
+      sie eine geschützte Datei neu stagen würden, auch dann, wenn ihr Name im Befehl gar nicht
+      vorkommt. Was schon im Index liegt, prüft bei jedem Commit erst der pre-commit-Hook, auch
+      bei <code>git commit -am</code>. Er ist eine Schicht, keine Sicherung: Was er
       nicht sieht (Befehle außerhalb des Assistenten-Werkzeugs, Skripte, die selbst
       <code>git</code> aufrufen, früher exportierte Variablen, Shell-Aliase und mehr), steht in den
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#grenzen">Grenzen im Repo</a>.
@@ -96,7 +96,7 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
       <code>codex-hooks.json.vorlage</code> als <code>.codex/hooks.json</code> — der Guard läuft dort
       unverändert. <strong>Jeder andere Assistent:</strong> zusätzlich
       <code>pre-commit.vorlage</code> nach <code>.git/hooks/pre-commit</code>; dann prüft derselbe
-      Guard bei jedem Commit, wer auch immer committet.
+      Guard den Index bei jedem <code>git commit</code>, wer auch immer committet.
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken#mit-anderen-assistenten">Zuordnung im Repo</a>.
     </p>
     <p>
@@ -130,7 +130,8 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
           pre-commit-Hook für jeden anderen Assistenten. Misst mit <code>git add --dry-run</code>, was ein Befehl
           stagen würde, statt aus dem Zustand daneben zu schließen; Globs und breite Formen misst
           er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
-          Deckt <code>git commit -am</code> mit ab, fällt ohne <code>jq</code> closed.
+          Prüft bei <code>git commit -am</code>, was der Befehl neu stagt (schon Gestagtes prüft
+          der pre-commit-Hook), fällt ohne <code>jq</code> closed.
           79 Testfälle, davon 23 bewusste Nicht-Treffer
           (Stand: gemessen an <code>main</code> @ <code>3a4d16b</code>, 12.12.2026; die nächste
           Fassung des Guards ändert die Zahl).
@@ -305,7 +306,7 @@ Fail-closed ohne jq:
     <code>.gitignore</code> erfasst. <strong>Messen statt schätzen:</strong> <code>--dry-run</code>
     beseitigt einen Fehlalarm, der vorher garantiert kam — <code>git add -u</code> neben einer
     herumliegenden, unverfolgten <code>.env</code>. <strong><code>git commit -am</code> mit
-    abgedeckt:</strong> Es stagt selbst und lief vorher vorbei. <strong>Fail-closed ohne
+    abgedeckt:</strong> Was es selbst stagt, lief vorher vorbei. <strong>Fail-closed ohne
     <code>jq</code>:</strong> Fehlt das Werkzeug, blockt der Guard und nennt den
     Installationsbefehl, statt still durchzulassen. Ein Guard, der auf einem frisch aufgesetzten
     Rechner unbemerkt abgeschaltet ist, ist schlimmer als keiner.
@@ -437,7 +438,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>22,8 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>22,9 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
     über die Leitung geht brotli-komprimiert etwa die Hälfte. <strong>2 Anfragen</strong>
     insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
