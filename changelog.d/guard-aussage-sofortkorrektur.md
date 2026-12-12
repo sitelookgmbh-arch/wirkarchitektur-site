@@ -5,5 +5,11 @@ Fixed
 - Startseite: Der veraltete Code-Auszug des grep-Vorfilters ist entfernt und durch einen
   Verweis auf `hooks/guard-geschuetzte-daten.sh` und die README der Hooks ersetzt.
 - Startseite: Testfälle, Nicht-Treffer und Mutanten tragen einen Stand (gemessen an
-  `zfdw-ki-leitplanken` `main` @ `3feb81d`, 12.12.2026, nach dem Merge von #26).
+  `zfdw-ki-leitplanken` `main` @ `3a4d16b`, 12.12.2026, nach den Merges von #26 und #27).
   Testfälle 72 → 79, Nicht-Treffer 19 → 23, Mutanten 17 → 53.
+- Startseite: Die Wirkung des Guards ist genauer beschrieben. Er blockt `git add` und
+  `git commit` mit Pfaden oder `-a`; eine schon gestagte Datei bei einem schlichten
+  `git commit -m` prüft erst der pre-commit-Hook. Globs und breite Formen misst er über das
+  ganze Repo, also eher zu breit als zu eng.
+- Startseite: Die 53 Mutanten des Rot-Beweises sind aufgeteilt (48 des Guards, 5 der
+  Prüfwerkzeuge), zwei Beispiele berichtigt; der Zahlen-Check misst beide Teilzahlen.
