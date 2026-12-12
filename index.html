@@ -68,8 +68,12 @@
       Für Teams und Einzelne, die mit Claude Code, Codex oder einem anderen Assistenten in einem
       echten Repo arbeiten. Der erste
       Schritt ist der Guard — der einzige Teil, dessen Fehlen echten Schaden anrichten kann. Er
-      blockt, wenn ein Befehl eine geschützte Datei in die Versionsverwaltung bringen würde, auch
-      dann, wenn ihr Name im Befehl gar nicht vorkommt.
+      prüft Befehle, die der Assistent über sein Shell-Werkzeug absetzt, und blockt, wenn ein
+      solcher Befehl eine geschützte Datei in die Versionsverwaltung bringen würde, auch dann,
+      wenn ihr Name im Befehl gar nicht vorkommt. Er ist eine Schicht, keine Sicherung: Was er
+      nicht sieht (Befehle außerhalb des Assistenten-Werkzeugs, Skripte, die selbst
+      <code>git</code> aufrufen, früher exportierte Variablen, Shell-Aliase und mehr), steht in den
+      <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#grenzen">Grenzen im Repo</a>.
     </p>
     <figure>
 <pre><code>L=/tmp/leitplanken
@@ -124,23 +128,26 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
           pre-commit-Hook für jeden anderen Assistenten. Misst mit <code>git add --dry-run</code>, was ein Befehl
           <em>tatsächlich stagen würde</em> — statt aus dem Zustand daneben zu schließen.
           Deckt <code>git commit -am</code> mit ab, fällt ohne <code>jq</code> closed.
-          72 Testfälle, davon 19 bewusste Nicht-Treffer.
+          72 Testfälle, davon 19 bewusste Nicht-Treffer
+          (Stand: gemessen an <code>main</code> @ <code>9e8ca17</code>, 12.12.2026; die nächste
+          Fassung des Guards ändert die Zahl).
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
       <tr>
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/tests/rot-beweis.sh">rot-beweis.sh</a></td>
         <td class="wb-was">
-          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 17 absichtlich
-          kaputte Fassungen des Guards — lässt alles durch, blockt alles, ohne <code>jq</code>
+          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 24 absichtlich
+          kaputte Fassungen des Guards, darunter: lässt alles durch, blockt alles, ohne <code>jq</code>
           still offen, <code>commit -a</code> blind, schätzt statt misst, sieht den Index nicht,
           übersieht die Codex-Musterdatei, misst ein gezieltes <code>git add</code> mit <code>-A</code>,
           lässt einen unlesbaren Befehl durch, erkennt <code>git -C &lt;pfad&gt; add</code> nicht,
           misst die Pfade eines <code>commit</code> nicht, misst <code>git -C</code> im falschen
           Verzeichnis, löst relative Pfade gegen das Hook-Verzeichnis auf, ignoriert weitere
-          <code>-C</code>-Optionen — und verlangt, dass
+          <code>-C</code>-Optionen. Es verlangt, dass
           die Testsuite jede davon bemerkt. Jede Mutante ist ein Fehler, den der Guard hatte
           oder haben könnte.
+          (Stand: gemessen an <code>main</code> @ <code>9e8ca17</code>, 12.12.2026.)
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
@@ -256,28 +263,14 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
   </figure>
 
   <p>
-    Der Guard sieht deshalb nicht in den Befehl, sondern fragt das Werkzeug, was der Befehl
-    <em>bewirken würde</em>:
+    Der Guard verlässt sich deshalb nicht auf den Wortlaut, sondern fragt das Werkzeug, was der
+    Befehl <em>bewirken würde</em>: <code>git add --dry-run</code> nennt die Dateien, die er
+    tatsächlich stagen würde. Exit 2 blockt den Werkzeugaufruf, stderr geht ans Modell. Der Code
+    steht in
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/guard-geschuetzte-daten.sh"><code>hooks/guard-geschuetzte-daten.sh</code></a>;
+    welche Schreibweisen er liest und welche er sperrt, beschreibt die
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md">README der Hooks</a>.
   </p>
-
-  <figure>
-    <pre><code># Nur Befehle, die ueberhaupt etwas stagen koennen: git add in jeder Form —
-# und git commit -a, das Verfolgtes selbst stagt.
-printf '%s' "$befehl" | grep -qE '(^|[;&amp;|]|\s)git\s+(-[^ ]+\s+)*add(\s|$)' \
-  || printf '%s' "$befehl" | grep -qE '(^|[;&amp;|]|\s)git\s+commit([^;&amp;|]*)?\s-[A-Za-z]*a' \
-  || exit 0
-
-# Kandidaten = was der Befehl TATSAECHLICH stagen wuerde. Gemessen, nicht
-# geschaetzt: `git status` weiss nicht, ob eine Datei vom Befehl erfasst waere.
-if printf '%s' "$befehl" | grep -qE '…add\s+(-u|--update)(\s|$)' \
-   || printf '%s' "$befehl" | grep -qE '…commit…\s-[A-Za-z]*a'; then
-  roh=$(git add -u --dry-run 2>/dev/null)   # -u / commit -a: nur Verfolgtes
-else
-  roh=$(git add -A --dry-run 2>/dev/null)   # sonst: auch Unverfolgtes
-fi
-kandidaten=$(printf '%s\n' "$roh" | sed -n "s/^add '\(.*\)'$/\1/p")</code></pre>
-    <figcaption>Auszug, Regexe gekürzt. Exit 2 blockt den Werkzeugaufruf, stderr geht ans Modell.</figcaption>
-  </figure>
 
   <figure>
     <pre><code>$ hooks/tests/test-guard.sh
@@ -295,7 +288,7 @@ Fail-closed ohne jq:
   ok    ohne jq blockt der Guard                       (Code 2)
 ...
 72 bestanden, 0 fehlgeschlagen</code></pre>
-    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts.</figcaption>
+    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, Stand <code>main</code> @ <code>9e8ca17</code>, 12.12.2026.</figcaption>
   </figure>
 
   <p>
@@ -436,7 +429,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>21,8 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>22,1 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
     über die Leitung geht brotli-komprimiert etwa die Hälfte. <strong>2 Anfragen</strong>
     insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
