@@ -112,5 +112,40 @@ class Ueberschrift(unittest.TestCase):
         self.assertIn("#verwandt", seite)
 
 
+
+class Paket1(unittest.TestCase):
+    """Typografie, Titel und Description (wirkarchitektur Paket 1)."""
+
+    def test_deutsche_anfuehrung_wird_geschlossen(self):
+        self.assertEqual(methodenseiten.inline('Wann ist „fertig" belegt?'), "Wann ist „fertig“ belegt?")
+
+    def test_code_bleibt_gerade(self):
+        self.assertIn("<code>git commit -m &quot;a&quot;</code>",
+                      methodenseiten.inline('Mit `git commit -m "a"` und „b"'))
+        self.assertIn("„b“", methodenseiten.inline('Mit `git commit -m "a"` und „b"'))
+        self.assertEqual(methodenseiten.beschreibung('„a" und `„b"`'), '„a“ und „b"')
+
+    def test_titel_hoechstens_60_zeichen(self):
+        kurz, lang = "01 — Kurz", "07 — Verortung: welche von fünf Formen, in der eine Vorgabe lebt"
+        self.assertEqual(methodenseiten.seitentitel(kurz), kurz + " — Wirkarchitektur")
+        self.assertEqual(methodenseiten.seitentitel(lang), lang)
+        self.assertLessEqual(len(methodenseiten.seitentitel("x" * 42)), 60)
+
+    def test_titel_der_erzeugten_seiten(self):
+        site = pathlib.Path(__file__).resolve().parent.parent
+        for datei in (site / "methode").glob("*.html"):
+            with self.subTest(datei=datei.name):
+                titel = re.search(r"<title>(.*?)</title>", datei.read_text(encoding="utf-8")).group(1)
+                self.assertLessEqual(len(titel), 60)
+
+    def test_description_ganze_saetze(self):
+        text = "Erster Satz ist da. " + "Zweiter Satz ist viel länger " * 8 + "und endet."
+        self.assertEqual(methodenseiten.beschreibung(text), "Erster Satz ist da.")
+        self.assertEqual(methodenseiten.beschreibung("Kurz."), "Kurz.")
+        lang = "Wort " * 60
+        self.assertTrue(methodenseiten.beschreibung(lang).endswith(" …"))
+        self.assertLessEqual(len(methodenseiten.beschreibung(lang)), 155)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

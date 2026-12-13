@@ -5,33 +5,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>09 — Systembeschreibung — Wirkarchitektur</title>
-<meta name="description" content="Die Anweisungsdatei ist zu klein für ein Datenmodell, der Code zu groß zum Lesen. Dazwischen fehlt eine Ebene — und sie besteht aus vier Dateien, die …">
+<meta name="description" content="Die Anweisungsdatei ist zu klein für ein Datenmodell, der Code zu groß zum Lesen.">
 <link rel="canonical" href="https://wirkarchitektur.de/methode/09-systembeschreibung">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://wirkarchitektur.de/methode/09-systembeschreibung">
 <meta property="og:title" content="09 — Systembeschreibung — Wirkarchitektur">
-<meta property="og:description" content="Die Anweisungsdatei ist zu klein für ein Datenmodell, der Code zu groß zum Lesen. Dazwischen fehlt eine Ebene — und sie besteht aus vier Dateien, die …">
+<meta property="og:description" content="Die Anweisungsdatei ist zu klein für ein Datenmodell, der Code zu groß zum Lesen.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=2026-10-22">
+<link rel="stylesheet" href="/styles.css?v=2026-12-13">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
 </head>
 <body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
 <header class="top">
   <a class="wordmark" href="/">Wirk<span>architektur</span></a>
   <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
-  <nav>
+  <nav aria-label="Hauptnavigation">
     <a href="/">Start</a>
     <a href="/methode/">Methode</a>
     <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
   </nav>
 </header>
 
-<main>
+<main id="inhalt">
 <section class="hero">
   <p class="meta">Methode 09 von 12 · Stand 2026-09-10</p>
   <h1>09 — Systembeschreibung</h1>
@@ -56,7 +57,7 @@
   <ul>
     <li>Kann der Assistent nach dem Lesen <strong>einer</strong> Datei sagen, wozu das System da ist — ohne den Code zu öffnen?</li>
     <li>Steht für jedes Feld, wer es schreiben darf und woher sein Wert kommt?</li>
-    <li>Gibt es für jedes Feld, dessen Wert „von außen" kommt, eine Gegenstelle, die diese Lieferung führt?</li>
+    <li>Gibt es für jedes Feld, dessen Wert „von außen“ kommt, eine Gegenstelle, die diese Lieferung führt?</li>
     <li>Trägt jede der Dateien im Kopf, gegen was und wann sie zuletzt geprüft wurde?</li>
     <li>Ist die Schichtung der Wahrheit als Tabelle da — oder steht sie nur in der Erinnerung derjenigen, die dabei waren?</li>
     <li>Enthält die Systembeschreibung Feldnamen? Dann gehören sie ins Schema.</li>
@@ -84,7 +85,7 @@
 </main>
 
 <footer>
-  <nav class="fusszeile">
+  <nav class="fusszeile" aria-label="Fußzeile">
     <a href="/#mit-sitelook">Mit sitelook</a>
     <a href="/#kontakt">Kontakt</a>
     <a href="/">Start</a>

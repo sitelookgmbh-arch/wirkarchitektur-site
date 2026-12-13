@@ -25,15 +25,16 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=2026-10-22">
+<link rel="stylesheet" href="/styles.css?v=2026-12-13">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
 </head>
 <body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
 <header class="top">
   <a class="wordmark" href="/">Wirk<span>architektur</span></a>
   <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
-  <nav>
+  <nav aria-label="Hauptnavigation">
     <a href="#einstieg">Einstieg</a>
     <a href="#werkbank">Werkbank</a>
     <a href="/methode/">Methode</a>
@@ -43,7 +44,7 @@
   </nav>
 </header>
 
-<main>
+<main id="inhalt">
 
 <section class="hero">
   <h1>Leitplanken für Repos,<br>in denen eine KI mitschreibt.</h1>
@@ -81,11 +82,14 @@
 <pre><code>L=/tmp/leitplanken
 git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken $L
 cd dein-repo &amp;&amp; mkdir -p .claude/hooks
-cp $L/hooks/guard-geschuetzte-daten.sh .claude/hooks/
-cp $L/hooks/stop-git-status.sh .claude/hooks/
+cp $L/hooks/guard-geschuetzte-daten.sh $L/hooks/stop-git-status.sh .claude/hooks/
 chmod +x .claude/hooks/*.sh
 cp $L/hooks/settings.json.vorlage .claude/settings.json
-cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
+cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade
+cp $L/hooks/pre-commit.vorlage .git/hooks/pre-commit &amp;&amp; chmod +x .git/hooks/pre-commit
+cp $L/hooks/pre-merge-commit.vorlage .git/hooks/pre-merge-commit &amp;&amp; chmod +x .git/hooks/pre-merge-commit
+cp $L/hooks/gitleaks.toml.vorlage .gitleaks.toml
+brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
       <figcaption>Gibt es schon eine <code>.claude/settings.json</code>, den <code>hooks</code>-Block
       hineinkopieren statt die Datei zu überschreiben. Danach die Schutzmuster in
       <code>.claude/geschuetzte-pfade</code> auf das eigene Projekt setzen — die Vorgaben decken
@@ -94,9 +98,9 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
     <p>
       <strong>Codex:</strong> dieselben Schritte mit <code>.codex/</code> statt <code>.claude/</code> und
       <code>codex-hooks.json.vorlage</code> als <code>.codex/hooks.json</code> — der Guard läuft dort
-      unverändert. <strong>Jeder andere Assistent:</strong> zusätzlich
-      <code>pre-commit.vorlage</code> nach <code>.git/hooks/pre-commit</code>; dann prüft derselbe
-      Guard den Index bei jedem <code>git commit</code>, wer auch immer committet.
+      unverändert. <strong>Jeder andere Assistent:</strong> Der Werkzeug-Guard greift dort nicht, der
+      pre-commit-Hook aus dem Block oben schon: Er prüft den Index bei jedem <code>git commit</code>,
+      wer auch immer committet.
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken#mit-anderen-assistenten">Zuordnung im Repo</a>.
     </p>
     <p>
@@ -113,6 +117,9 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
   <h2>Werkbank</h2>
 
   <table class="werkbank">
+    <thead class="nur-vorlesen">
+      <tr><th scope="col">Werkzeug</th><th scope="col">Was es tut</th><th scope="col">Lizenz</th></tr>
+    </thead>
     <tbody>
       <tr>
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">zfdw-ki-leitplanken</a></td>
@@ -379,7 +386,7 @@ Fail-closed ohne jq:
         Arbeit am Repo.</p>
       </div>
     </div>
-    <p class="kontaktzeile"><!--email_off--><a href="mailto:info@sitelook.gmbh?subject=Einführung%20Leitplanken">Einführung der Leitplanken anfragen</a><!--/email_off--></p>
+    <p class="kontaktzeile"><!--email_off--><a href="mailto:info@sitelook.gmbh?subject=Einf%C3%BChrung%20Leitplanken">Einführung der Leitplanken anfragen</a><!--/email_off--></p>
   </div>
 </section>
 
@@ -434,20 +441,20 @@ Fail-closed ohne jq:
   frame-ancestors 'none'
 Referrer-Policy: no-referrer
 Permissions-Policy: camera=(), microphone=(), geolocation=(),
-  interest-cohort=()</code></pre>
+  browsing-topics=()</code></pre>
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>22,9 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
-    über die Leitung geht brotli-komprimiert etwa die Hälfte. <strong>2 Anfragen</strong>
-    insgesamt. Kein Skript, kein Cookie, kein Banner.
+    Diese Seite: <strong>23,5 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
+    <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
 </section>
 
 </main>
 
 <footer>
-  <nav class="fusszeile">
+  <nav class="fusszeile" aria-label="Fußzeile">
     <a href="/methode/">Methode</a>
     <a href="/impressum">Impressum</a>
     <a href="/datenschutz">Datenschutz</a>

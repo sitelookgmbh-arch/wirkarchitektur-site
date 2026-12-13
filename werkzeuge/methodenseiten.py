@@ -28,6 +28,12 @@ BASIS = "https://wirkarchitektur.de"
 GITHUB = "https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/"
 SITEMAP_START = "  <!-- methode:start (erzeugt von werkzeuge/methodenseiten.py) -->"
 SITEMAP_ENDE = "  <!-- methode:end -->"
+# Cache-Kennung von styles.css (siehe _headers): bei jeder Aenderung am Stylesheet hier und in
+# den handgeschriebenen Seiten mitziehen.
+CSS_STAND = "2026-12-13"
+# Titel bis 60 Zeichen; laengere verlieren den Zusatz, nie den Methodennamen.
+TITEL_MAX = 60
+TITEL_ZUSATZ = " — Wirkarchitektur"
 # Pruefliste: „## Prüfen“ oder eine Langform wie „## Prüfen, ob es eingehalten wurde“.
 # Nicht: „## Prüfenswert“ o. Ae. — nach „Prüfen“ darf kein Wortzeichen folgen.
 PRUEFEN = re.compile(r"Prüfen(?!\w)")
@@ -82,10 +88,40 @@ def inline(text, quelle_dir="methode"):
         + m.group(1) + merke("</a>"),
         text,
     )
-    text = html.escape(text, quote=False)
+    text = typografie(html.escape(text, quote=False))
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
     return re.sub(r"\x00(\d+)\x00", lambda m: platzhalter[int(m.group(1))], text)
+
+
+def typografie(text):
+    """„…" -> „…“: Die Quellen schliessen deutsche Anfuehrungen oft mit dem geraden Zeichen.
+    Nur fuer Text ohne Code: inline() hat Code vorher durch Platzhalter ersetzt."""
+    return re.sub(r'„([^"“„\n]*)"', "„\\1“", text)
+
+
+def typografie_md(text):
+    """typografie() fuer Markdown: Code-Spannen in Backticks bleiben unveraendert."""
+    return "".join(t if t.startswith("`") else typografie(t) for t in re.split(r"(`[^`]+`)", text))
+
+
+def seitentitel(titel):
+    lang = titel + TITEL_ZUSATZ
+    return lang if len(lang) <= TITEL_MAX else titel
+
+
+def beschreibung(text, laenge=155):
+    """Ganze Saetze bis zur Laenge; erst wenn schon der erste Satz zu lang ist, Wortschnitt."""
+    text = klartext(typografie_md(text))
+    if len(text) <= laenge:
+        return text
+    teil = ""
+    for satz in re.split(r"(?<=[.!?])\s+", text):
+        kandidat = (teil + " " + satz).strip()
+        if len(kandidat) > laenge:
+            break
+        teil = kandidat
+    return teil or kuerzen(text, laenge)
 
 
 def klartext(text):
@@ -131,7 +167,7 @@ def lies_methode(datei):
     titel = zeilen[0].lstrip("# ").strip()
     kurz, i, status = [], 1, ""
     while i < len(zeilen) and not zeilen[i].startswith("> **Kurz:**"):
-        # Statuskopf vor der Kurzfassung (z. B. „Fassung 2 — rechtliche Prüfung läuft“) wandert in
+        # Statuskopf vor der Kurzfassung (z. B. „Fassung 2 — in Überarbeitung“) wandert in
         # die Metazeile, damit die Seite den Stand der Methode nicht verschweigt.
         treffer = re.match(r"> \*\*(.+?)\*\*", zeilen[i])
         if treffer and not status:
@@ -205,29 +241,30 @@ def kopf(titel, beschreibung, pfad):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=2026-10-22">
+<link rel="stylesheet" href="/styles.css?v={CSS_STAND}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
 </head>
 <body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
 <header class="top">
   <a class="wordmark" href="/">Wirk<span>architektur</span></a>
   <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
-  <nav>
+  <nav aria-label="Hauptnavigation">
     <a href="/">Start</a>
     <a href="/methode/">Methode</a>
     <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
   </nav>
 </header>
 
-<main>
+<main id="inhalt">
 """
 
 
 FUSS = """</main>
 
 <footer>
-  <nav class="fusszeile">
+  <nav class="fusszeile" aria-label="Fußzeile">
     <a href="/#mit-sitelook">Mit sitelook</a>
     <a href="/#kontakt">Kontakt</a>
     <a href="/">Start</a>
@@ -247,7 +284,7 @@ FUSS = """</main>
 def methodenseite(nr, gesamt, idx, m, datei, datum, vor, nach):
     pfad = "/methode/" + seiten_slug(datei.name)
     quelle = GITHUB + "methode/" + datei.name
-    teile = [kopf(f"{m['titel']} — Wirkarchitektur", kuerzen(klartext(m["kurz"])), pfad)]
+    teile = [kopf(seitentitel(m['titel']), beschreibung(m["kurz"]), pfad)]
     teile.append(f"""<section class="hero">
   <p class="meta">Methode {nr} von {gesamt:02d} · Stand {datum}{" · " + inline(m["status"]) if m["status"] else ""}</p>
   <h1>{inline(m['titel'])}</h1>
@@ -329,6 +366,9 @@ def uebersicht(liste, reihenfolge):
 <section>
   <h2>Übersicht</h2>
   <table class="werkbank">
+    <thead class="nur-vorlesen">
+      <tr><th scope="col">Methode</th><th scope="col">Frage und wichtigster Satz</th></tr>
+    </thead>
     <tbody>
 {zeilen}
     </tbody>
