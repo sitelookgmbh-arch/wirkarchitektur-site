@@ -420,7 +420,15 @@ Fail-closed ohne jq:
           Branch liegt dann schon auf dem Server. Diese Aufgabe hat die
           Push Protection von GitHub: Sie blockt schon den Push, sofern sie ein Inhaltsmuster
           erkennt; Pfadregeln nennt ihre Doku nicht, und Schreibberechtigte können sie mit
-          Begründung umgehen (Eintrag im Audit-Log). Fängt nicht: was nie gepusht wird.
+          Begründung umgehen (Eintrag im Audit-Log). Im Methoden-Repo ist sie für allgemeine Muster
+          ohne Anbieterformat ausgeschaltet; einen synthetischen Testschlüssel hat sie im Abnahmelauf
+          <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/actions/runs/49130926398">durchgelassen</a>,
+          erst der CI-Scan hat gesperrt. Ein gesperrter Pull Request wird nicht dadurch grün, dass ein
+          Folge-Commit den Wert wieder entfernt: Der Scan prüft alle Commits von der Basis bis zum
+          Head, der Lauf bleibt
+          <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/actions/runs/49131992302">rot</a>.
+          Nötig sind ein neuer Zweig oder eine umgeschriebene Historie, und der Wert gilt ab dem
+          Push als offengelegt und ist zu widerrufen. Fängt nicht: was nie gepusht wird.
         </td>
       </tr>
     </tbody>
@@ -673,7 +681,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>37,1 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>37,8 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
