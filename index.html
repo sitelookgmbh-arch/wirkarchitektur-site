@@ -68,8 +68,14 @@
       Für Teams und Einzelne, die mit Claude Code, Codex oder einem anderen Assistenten in einem
       echten Repo arbeiten. Der erste
       Schritt ist der Guard — der einzige Teil, dessen Fehlen echten Schaden anrichten kann. Er
-      blockt, wenn ein Befehl eine geschützte Datei in die Versionsverwaltung bringen würde, auch
-      dann, wenn ihr Name im Befehl gar nicht vorkommt.
+      prüft Befehle, die der Assistent über sein Shell-Werkzeug absetzt, und blockt
+      <code>git add</code> sowie <code>git commit</code> mit Pfaden oder <code>-a</code>, wenn
+      sie eine geschützte Datei neu stagen würden, auch dann, wenn ihr Name im Befehl gar nicht
+      vorkommt. Was schon im Index liegt, prüft bei jedem Commit erst der pre-commit-Hook, auch
+      bei <code>git commit -am</code>. Er ist eine Schicht, keine Sicherung: Was er
+      nicht sieht (Befehle außerhalb des Assistenten-Werkzeugs, Skripte, die selbst
+      <code>git</code> aufrufen, früher exportierte Variablen, Shell-Aliase und mehr), steht in den
+      <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#grenzen">Grenzen im Repo</a>.
     </p>
     <figure>
 <pre><code>L=/tmp/leitplanken
@@ -90,7 +96,7 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
       <code>codex-hooks.json.vorlage</code> als <code>.codex/hooks.json</code> — der Guard läuft dort
       unverändert. <strong>Jeder andere Assistent:</strong> zusätzlich
       <code>pre-commit.vorlage</code> nach <code>.git/hooks/pre-commit</code>; dann prüft derselbe
-      Guard bei jedem Commit, wer auch immer committet.
+      Guard den Index bei jedem <code>git commit</code>, wer auch immer committet.
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken#mit-anderen-assistenten">Zuordnung im Repo</a>.
     </p>
     <p>
@@ -122,25 +128,32 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
         <td class="wb-was">
           PreToolUse-Hook für Claude Code und Codex, als <code>--staged</code> auch git
           pre-commit-Hook für jeden anderen Assistenten. Misst mit <code>git add --dry-run</code>, was ein Befehl
-          <em>tatsächlich stagen würde</em> — statt aus dem Zustand daneben zu schließen.
-          Deckt <code>git commit -am</code> mit ab, fällt ohne <code>jq</code> closed.
-          72 Testfälle, davon 19 bewusste Nicht-Treffer.
+          stagen würde, statt aus dem Zustand daneben zu schließen; Globs und breite Formen misst
+          er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
+          Prüft bei <code>git commit -am</code>, was der Befehl neu stagt (schon Gestagtes prüft
+          der pre-commit-Hook), fällt ohne <code>jq</code> closed.
+          79 Testfälle, davon 23 bewusste Nicht-Treffer
+          (Stand: gemessen an <code>main</code> @ <code>3a4d16b</code>, 12.12.2026; die nächste
+          Fassung des Guards ändert die Zahl).
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
       <tr>
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/tests/rot-beweis.sh">rot-beweis.sh</a></td>
         <td class="wb-was">
-          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 17 absichtlich
-          kaputte Fassungen des Guards — lässt alles durch, blockt alles, ohne <code>jq</code>
-          still offen, <code>commit -a</code> blind, schätzt statt misst, sieht den Index nicht,
-          übersieht die Codex-Musterdatei, misst ein gezieltes <code>git add</code> mit <code>-A</code>,
-          lässt einen unlesbaren Befehl durch, erkennt <code>git -C &lt;pfad&gt; add</code> nicht,
-          misst die Pfade eines <code>commit</code> nicht, misst <code>git -C</code> im falschen
-          Verzeichnis, löst relative Pfade gegen das Hook-Verzeichnis auf, ignoriert weitere
-          <code>-C</code>-Optionen — und verlangt, dass
-          die Testsuite jede davon bemerkt. Jede Mutante ist ein Fehler, den der Guard hatte
-          oder haben könnte.
+          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 53 absichtlich
+          veränderte Fassungen: 48 des Guards und 5 der Prüfwerkzeuge. Die des Guards, darunter:
+          lässt alles durch, blockt alles, ohne <code>jq</code> still offen, <code>commit -a</code>
+          blind, verliert die breite Messung, sieht den Index nicht, übersieht die
+          Codex-Musterdatei, misst ein gezieltes <code>git add</code> mit <code>-A</code>, lässt
+          einen unlesbaren Befehl durch, lässt <code>$</code> außerhalb einfacher
+          Anführungszeichen zu, misst die Pfade eines <code>commit</code> nicht, misst
+          <code>git -C</code> im falschen Verzeichnis, löst relative Pfade gegen das
+          Hook-Verzeichnis auf, zählt nur das erste <code>-C</code>. Die der Prüfwerkzeuge
+          verändern die Tests selbst, etwa eine Kontrolle, die einen Git-Fehler als „leer“ liest.
+          Es verlangt, dass jede Mutante bemerkt wird. Jede ist ein Fehler, den der Guard oder
+          seine Tests hatten oder haben könnten.
+          (Stand: gemessen an <code>main</code> @ <code>3a4d16b</code>, 12.12.2026.)
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
@@ -256,28 +269,17 @@ cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade</code></pre>
   </figure>
 
   <p>
-    Der Guard sieht deshalb nicht in den Befehl, sondern fragt das Werkzeug, was der Befehl
-    <em>bewirken würde</em>:
+    Der Guard verlässt sich deshalb nicht auf den Wortlaut, sondern fragt das Werkzeug, was der
+    Befehl <em>bewirken würde</em>: <code>git add --dry-run</code> nennt die Dateien, die er
+    stagen würde. Gezielte Pfade misst er so, wie sie im Befehl stehen; Globs und breite Formen
+    misst er mit <code>-A</code> bzw. <code>-u</code> über das ganze Repo, also breiter als der
+    Befehl selbst. Das ergibt eher einen Fehlalarm als eine Lücke. Exit 2 blockt den
+    Werkzeugaufruf, stderr geht ans Modell. Der Code
+    steht in
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/guard-geschuetzte-daten.sh"><code>hooks/guard-geschuetzte-daten.sh</code></a>;
+    welche Schreibweisen er liest und welche er sperrt, beschreibt die
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md">README der Hooks</a>.
   </p>
-
-  <figure>
-    <pre><code># Nur Befehle, die ueberhaupt etwas stagen koennen: git add in jeder Form —
-# und git commit -a, das Verfolgtes selbst stagt.
-printf '%s' "$befehl" | grep -qE '(^|[;&amp;|]|\s)git\s+(-[^ ]+\s+)*add(\s|$)' \
-  || printf '%s' "$befehl" | grep -qE '(^|[;&amp;|]|\s)git\s+commit([^;&amp;|]*)?\s-[A-Za-z]*a' \
-  || exit 0
-
-# Kandidaten = was der Befehl TATSAECHLICH stagen wuerde. Gemessen, nicht
-# geschaetzt: `git status` weiss nicht, ob eine Datei vom Befehl erfasst waere.
-if printf '%s' "$befehl" | grep -qE '…add\s+(-u|--update)(\s|$)' \
-   || printf '%s' "$befehl" | grep -qE '…commit…\s-[A-Za-z]*a'; then
-  roh=$(git add -u --dry-run 2>/dev/null)   # -u / commit -a: nur Verfolgtes
-else
-  roh=$(git add -A --dry-run 2>/dev/null)   # sonst: auch Unverfolgtes
-fi
-kandidaten=$(printf '%s\n' "$roh" | sed -n "s/^add '\(.*\)'$/\1/p")</code></pre>
-    <figcaption>Auszug, Regexe gekürzt. Exit 2 blockt den Werkzeugaufruf, stderr geht ans Modell.</figcaption>
-  </figure>
 
   <figure>
     <pre><code>$ hooks/tests/test-guard.sh
@@ -294,8 +296,8 @@ Gemessen statt geschaetzt:
 Fail-closed ohne jq:
   ok    ohne jq blockt der Guard                       (Code 2)
 ...
-72 bestanden, 0 fehlgeschlagen</code></pre>
-    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts.</figcaption>
+79 bestanden, 0 fehlgeschlagen</code></pre>
+    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, Stand <code>main</code> @ <code>3a4d16b</code>, 12.12.2026.</figcaption>
   </figure>
 
   <p>
@@ -304,7 +306,7 @@ Fail-closed ohne jq:
     <code>.gitignore</code> erfasst. <strong>Messen statt schätzen:</strong> <code>--dry-run</code>
     beseitigt einen Fehlalarm, der vorher garantiert kam — <code>git add -u</code> neben einer
     herumliegenden, unverfolgten <code>.env</code>. <strong><code>git commit -am</code> mit
-    abgedeckt:</strong> Es stagt selbst und lief vorher vorbei. <strong>Fail-closed ohne
+    abgedeckt:</strong> Was es selbst stagt, lief vorher vorbei. <strong>Fail-closed ohne
     <code>jq</code>:</strong> Fehlt das Werkzeug, blockt der Guard und nennt den
     Installationsbefehl, statt still durchzulassen. Ein Guard, der auf einem frisch aufgesetzten
     Rechner unbemerkt abgeschaltet ist, ist schlimmer als keiner.
@@ -436,7 +438,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>21,8 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>22,9 kB</strong> HTML, <strong>7,4 kB</strong> CSS — unkomprimiert;
     über die Leitung geht brotli-komprimiert etwa die Hälfte. <strong>2 Anfragen</strong>
     insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>

@@ -7,7 +7,9 @@
 #
 # Volle Historie des Methoden-Repos (fetch-depth: 0): Das Stand-Datum jeder
 # Seite kommt aus git log; ein flacher Checkout ergaebe falsche Daten und damit
-# Drift, die keine ist.
+# Drift, die keine ist. Ebenso im Job zahlen: Der Rot-Beweis des Methoden-Repos
+# prueft seit #26 den Verhaltensvergleich, und der liest den Ausgangsstand e983bd6
+# per git show.
 #
 # Bewusst NICHT hier: das Herkunfts-Gate (werkzeuge/herkunft-check.sh). Es
 # braucht die private Begriffsliste; ohne sie bricht es mit Exit 2 ab (keine
@@ -88,6 +90,7 @@ jobs:
           repository: sitelookgmbh-arch/zfdw-ki-leitplanken
           ref: main
           path: zfdw-ki-leitplanken
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Stand des Methoden-Repos

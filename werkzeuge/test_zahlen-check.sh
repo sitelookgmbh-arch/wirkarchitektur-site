@@ -16,7 +16,7 @@ check="$site/werkzeuge/zahlen-check.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 zahl() { grep -oE "$1" "$site/index.html" | head -1 | grep -oE '[0-9]+' | head -1; }
-ist="$(zahl '[0-9]+ Testfälle') $(zahl 'davon [0-9]+ bewusste') $(zahl 'baut [0-9]+ absichtlich')"
+ist="$(zahl '[0-9]+ Testfälle') $(zahl 'davon [0-9]+ bewusste') $(zahl 'baut [0-9]+ absichtlich') $(zahl '[0-9]+ des Guards und') $(zahl '[0-9]+ der Prüfwerkzeuge')"
 fehler=0
 
 fall() {  # Bezeichnung, erwarteter Code, sed-Ausdruck
@@ -38,6 +38,8 @@ fall "Testfaelle falsch"                   1 's/[0-9]+ Testfälle/1 Testfälle/'
 fall "Nicht-Treffer falsch"                1 's/davon [0-9]+ bewusste/davon 1 bewusste/'
 fall "Beispielausgabe falsch"              1 's/[0-9]+ bestanden, 0 fehlgeschlagen/1 bestanden, 0 fehlgeschlagen/'
 fall "Mutanten falsch"                     1 's/baut [0-9]+ absichtlich/baut 1 absichtlich/'
+fall "Guard-Mutanten falsch"               1 's/[0-9]+ des Guards und/1 des Guards und/'
+fall "Werkzeug-Mutanten falsch"            1 's/[0-9]+ der Prüfwerkzeuge/1 der Prüfwerkzeuge/'
 fall "HTML-Groesse falsch"                 1 's#<strong>[0-9]+,[0-9] kB</strong> HTML#<strong>0,1 kB</strong> HTML#'
 fall "CSS-Groesse falsch"                  1 's#<strong>[0-9]+,[0-9] kB</strong> CSS#<strong>0,1 kB</strong> CSS#'
 fall "Zahl fehlt ganz"                     1 's/[0-9]+ Testfälle/viele Testfälle/'
