@@ -9,6 +9,6 @@ Changed
   60 Zeichen, Description aus ganzen Sätzen statt mit Schnitt im Satz.
 - Startseite: Die Installationsschritte im Einstieg folgen dem README des Methoden-Repos
   (pre-commit, pre-merge-commit, Scanner-Konfiguration); der Mail-Betreff ist korrekt kodiert.
-- Header: `browsing-topics=()` statt `interest-cohort=()`, `Cross-Origin-Resource-Policy:
-  same-origin`, die von Cloudflare Pages gesetzten Header `NEL` und `Report-To` entfernt.
+- Header: `browsing-topics=()` statt `interest-cohort=()`, dazu
+  `Cross-Origin-Resource-Policy: same-origin`.
 - `/.well-known/security.txt` nach RFC 9116 mit Kontakt und Ablaufdatum.
