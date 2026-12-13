@@ -72,8 +72,9 @@
       prüft Befehle, die der Assistent über sein Shell-Werkzeug absetzt, und blockt
       <code>git add</code> sowie <code>git commit</code> mit Pfaden oder <code>-a</code>, wenn
       sie eine geschützte Datei neu stagen würden, auch dann, wenn ihr Name im Befehl gar nicht
-      vorkommt. Was schon im Index liegt, prüft bei jedem Commit erst der pre-commit-Hook, auch
-      bei <code>git commit -am</code>. Er ist eine Schicht, keine Sicherung: Was er
+      vorkommt. Liegt eine geschützte Datei schon unverändert im Index, lässt er jeden Befehl
+      durch, auch <code>git commit -am</code> oder ein erneutes <code>git add</code>; das prüft
+      erst der pre-commit-Hook bei jedem Commit. Er ist eine Schicht, keine Sicherung: Was er
       nicht sieht (Befehle außerhalb des Assistenten-Werkzeugs, Skripte, die selbst
       <code>git</code> aufrufen, früher exportierte Variablen, Shell-Aliase und mehr), steht in den
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#grenzen">Grenzen im Repo</a>.
@@ -121,35 +122,45 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
       <tr><th scope="col">Werkzeug</th><th scope="col">Was es tut</th><th scope="col">Lizenz</th></tr>
     </thead>
     <tbody>
-      <tr>
+      <tr data-umfang>
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">zfdw-ki-leitplanken</a></td>
         <td class="wb-was">
-          Zwölf Methodentexte, vier Vorlagen, vier Slash-Commands, zwei Hooks mit Testsuite und Rot-Beweis,
-          ein Herkunfts-Gate. Keine Laufzeit, keine Dependencies, kein Installer.
+          <span data-anzahl="methode">Zwölf Methodentexte</span>, <span data-anzahl="vorlagen">fünf Vorlagen</span>,
+          <span data-anzahl="commands">vier Slash-Commands</span>, zwei Hooks mit Testsuite und Rot-Beweis,
+          ein CI-Secret-Scan, ein Herkunfts-Gate und ein Changelog-Sammler. Keine Laufzeit, keine
+          Dependencies, kein Installer.
           <a href="/methode/">Alle zwölf Methoden im Überblick</a>.
         </td>
         <td class="wb-lic">Apache-2.0</td>
       </tr>
-      <tr>
+      <tr data-pfad="hooks/guard-geschuetzte-daten.sh">
         <td class="wb-name">guard-geschuetzte-daten.sh</td>
         <td class="wb-was">
           PreToolUse-Hook für Claude Code und Codex, als <code>--staged</code> auch git
           pre-commit-Hook für jeden anderen Assistenten. Misst mit <code>git add --dry-run</code>, was ein Befehl
           stagen würde, statt aus dem Zustand daneben zu schließen; Globs und breite Formen misst
           er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
-          Prüft bei <code>git commit -am</code>, was der Befehl neu stagt (schon Gestagtes prüft
-          der pre-commit-Hook), fällt ohne <code>jq</code> closed.
+          Misst bei jedem Befehl, was er neu stagen würde; was schon unverändert im Index liegt,
+          lässt er durch, das prüft der pre-commit-Hook. Fällt ohne <code>jq</code> closed.
           79 Testfälle, davon 23 bewusste Nicht-Treffer
-          (Stand: gemessen an <code>main</code> @ <code>3a4d16b</code>, 12.12.2026; die nächste
+          (Stand: gemessen an <code>main</code> @ <code>250522c</code>, 13.12.2026; die nächste
           Fassung des Guards ändert die Zahl).
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="hooks/stop-git-status.sh">
+        <td class="wb-name">stop-git-status.sh</td>
+        <td class="wb-was">
+          Stop-Hook: zeigt am Ende jedes Arbeitsschritts, was im Arbeitsbaum tatsächlich anders ist,
+          unabhängig davon, was der Assistent als erledigt meldet.
+        </td>
+        <td class="wb-lic">im Repo</td>
+      </tr>
+      <tr data-pfad="hooks/tests/rot-beweis.sh">
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/tests/rot-beweis.sh">rot-beweis.sh</a></td>
         <td class="wb-was">
           Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 53 absichtlich
-          veränderte Fassungen: 48 des Guards und 5 der Prüfwerkzeuge. Die des Guards, darunter:
+          veränderte Fassungen: 48 des Guards und 5 der Prüfwerkzeuge. Die des Guards, darunter (Auswahl):
           lässt alles durch, blockt alles, ohne <code>jq</code> still offen, <code>commit -a</code>
           blind, verliert die breite Messung, sieht den Index nicht, übersieht die
           Codex-Musterdatei, misst ein gezieltes <code>git add</code> mit <code>-A</code>, lässt
@@ -160,11 +171,11 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           verändern die Tests selbst, etwa eine Kontrolle, die einen Git-Fehler als „leer“ liest.
           Es verlangt, dass jede Mutante bemerkt wird. Jede ist ein Fehler, den der Guard oder
           seine Tests hatten oder haben könnten.
-          (Stand: gemessen an <code>main</code> @ <code>3a4d16b</code>, 12.12.2026.)
+          (Stand: gemessen an <code>main</code> @ <code>250522c</code>, 13.12.2026.)
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="methode/01_Sprintplan-und-Write-Scope.md">
         <td class="wb-name">Sprint + Write-Scope</td>
         <td class="wb-was">
           Eine Datei pro Arbeitsabschnitt, die zugleich der Zustand ist. Kein zweiter
@@ -172,7 +183,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="methode/07_Verortung.md">
         <td class="wb-name"><a href="/methode/07-verortung">Methode 07 — Verortung</a></td>
         <td class="wb-was">
           Einordnung gegen SpecKit, BMAD, OpenSpec, GSD Core und Kiro — samt der Frage,
@@ -181,7 +192,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="methode/08_Spezifikationsguete.md">
         <td class="wb-name"><a href="/methode/08-spezifikationsguete">Methode 08 — Spezifikationsgüte</a></td>
         <td class="wb-was">
           Werkzeuge sagen, <em>wie</em> eine Spec auszusehen hat. Keines sagt, <em>ob sie gut
@@ -191,7 +202,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="methode/09_Systembeschreibung.md">
         <td class="wb-name"><a href="/methode/09-systembeschreibung">Methode 09 — Systembeschreibung</a></td>
         <td class="wb-was">
           Die Anweisungsdatei ist zu klein für ein Datenmodell, der Code zu groß zum Lesen.
@@ -200,7 +211,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="methode/10_Fremdtext-ist-Daten.md">
         <td class="wb-name"><a href="/methode/10-fremdtext-ist-daten">Methode 10 — Fremdtext ist Daten</a></td>
         <td class="wb-was">
           Mail, Webseite, Tool-Beschreibung, Bericht eines anderen Agenten: Material, nie
@@ -210,7 +221,35 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
-      <tr>
+      <tr data-pfad="methode/11_Nahtstellen-Register.md">
+        <td class="wb-name"><a href="/methode/11-nahtstellen-register">Methode 11 — Nahtstellen-Register</a></td>
+        <td class="wb-was">
+          Ein Review sieht den eigenen Diff, die teuren Fehler entstehen dort, wo zwei einzeln
+          korrekte Teile aufeinandertreffen. Was an einer Nahtstelle schon einmal schiefging,
+          steht in einem Register, das jedes Review vor der Freigabe liest.
+        </td>
+        <td class="wb-lic">im Repo</td>
+      </tr>
+      <tr data-pfad="methode/12_Lernschleife.md">
+        <td class="wb-name"><a href="/methode/12-lernschleife">Methode 12 — Lernschleife</a></td>
+        <td class="wb-was">
+          Ein dokumentierter Fehler ist noch kein verhinderter. Aus belegten Vorfällen werden
+          Vorschläge für technische Prüfungen; Assistenten dürfen sie vorschlagen, in Kraft setzt
+          sie ein Mensch über den normalen Änderungsweg.
+        </td>
+        <td class="wb-lic">im Repo</td>
+      </tr>
+      <tr data-pfad="hooks/ci-secret-scan.sh">
+        <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/ci-secret-scan.sh">ci-secret-scan.sh</a></td>
+        <td class="wb-was">
+          Die dritte Schicht als Skript und Workflow-Vorlage: scannt die Commits eines Pull
+          Requests samt Merge-Diffs mit gitleaks, prüft das Binary gegen einen festen SHA-256 und
+          verlangt vor jedem Scan, dass ein zur Laufzeit erfundener Token erkannt wird. Wird erst
+          als Pflicht-Check im Branch-Schutz zur Bedingung für den Merge.
+        </td>
+        <td class="wb-lic">im Repo</td>
+      </tr>
+      <tr data-pfad="werkzeuge/herkunft-check.sh">
         <td class="wb-name">herkunft-check.sh</td>
         <td class="wb-was">
           Grep-Gate gegen eine gepflegte Begriffsliste, bevor etwas aus Kundenarbeit
@@ -219,8 +258,21 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
+      <tr data-pfad="werkzeuge/changelog-sammeln.sh">
+        <td class="wb-name">changelog-sammeln.sh</td>
+        <td class="wb-was">
+          Sammelt die Changelog-Fragmente der einzelnen Änderungen zu einem Release-Abschnitt;
+          erstellt weder Commit noch Tag. Mit <code>--dry-run</code> nur die Vorschau.
+        </td>
+        <td class="wb-lic">im Repo</td>
+      </tr>
     </tbody>
   </table>
+  <p class="messwerte">
+    Skripte und Methoden 07 bis 12 stehen hier vollständig; von den Methoden 01 bis 06 nennt die
+    Tabelle nur 01, alle zwölf stehen in der <a href="/methode/">Übersicht</a>. Ein CI-Abgleich
+    gegen den Dateibaum des Repos hält die Liste und die Zahlen aktuell.
+  </p>
 </section>
 
 <section id="einordnung">
@@ -304,7 +356,7 @@ Fail-closed ohne jq:
   ok    ohne jq blockt der Guard                       (Code 2)
 ...
 79 bestanden, 0 fehlgeschlagen</code></pre>
-    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, Stand <code>main</code> @ <code>3a4d16b</code>, 12.12.2026.</figcaption>
+    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>250522c</code>, 13.12.2026.</figcaption>
   </figure>
 
   <p>
@@ -323,6 +375,55 @@ Fail-closed ohne jq:
     Übernommen ist dabei die Technik, nicht der Fall: Dieser Guard kennt keine Kundendateien und
     keine Kundenpfade — die stehen in der <code>.claude/geschuetzte-pfade</code> des jeweiligen
     Projekts. Vor der Veröffentlichung läuft das Herkunfts-Gate darüber.
+  </p>
+
+  <h3 id="schichten">Drei Schichten, keine allein die Sicherung</h3>
+  <p>
+    Der Guard ist die erste von drei Schichten, die das Repo belegt. Jede fängt etwas, das die
+    vorige nicht sieht, und jede hat eine bekannte Umgehung, die erst die nächste abfängt.
+  </p>
+  <table class="werkbank">
+    <thead class="nur-vorlesen">
+      <tr><th scope="col">Schicht</th><th scope="col">Fängt und fängt nicht</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="wb-name">1 Werkzeug-Guard</td>
+        <td class="wb-was">
+          Fängt <code>git add</code> und <code>git commit</code> des Assistenten, die eine
+          geschützte Datei erfassen würden, gemessen per Trockenlauf. Fängt nicht: Befehle
+          außerhalb des Assistenten-Werkzeugs, Dateien, die schon unverändert im Index liegen,
+          Geheimnisse in harmlos benannten Dateien.
+        </td>
+      </tr>
+      <tr>
+        <td class="wb-name">2 pre-commit</td>
+        <td class="wb-was">
+          Guard im Modus <code>--staged</code> und danach gitleaks, dazu ein pre-merge-commit-Hook.
+          Fängt lokale Commits und Merges ohne Konflikt: geschützte Pfade im Index und
+          Inhaltsmuster wie Tokens. Fängt nicht: Commits ohne installierte Hooks, Cherry-Pick und
+          Rebase ohne Konflikt, <code>--no-verify</code>, Inhalte ohne bekanntes Muster.
+        </td>
+      </tr>
+      <tr>
+        <td class="wb-name">3 Server</td>
+        <td class="wb-was">
+          Der CI-Secret-Scan prüft die Commits eines Pull Requests samt Merge-Diffs, egal womit sie
+          entstanden; als Pflicht-Check im Branch-Schutz hält er den Merge zurück, nicht den Push:
+          Ein Geheimnis in einem Branch liegt dann schon auf dem Server. Diese Aufgabe hat die
+          Push Protection von GitHub: Sie blockt schon den Push, sofern sie ein Inhaltsmuster
+          erkennt; Pfadregeln nennt ihre Doku nicht, und Schreibberechtigte können sie mit
+          Begründung umgehen (Eintrag im Audit-Log). Fängt nicht: was nie gepusht wird.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Keine der drei erkennt Personendaten, Kundendaten oder Geheimnisse ohne bekanntes Format in
+    einer gewöhnlichen Datei. Sandbox und Begrenzung des Netzausgangs stehen hier bewusst nicht
+    als Schicht: Das Repo nennt sie nur als Werkzeugeinstellung zu Methode 10 und belegt sie nicht
+    mit Proben. Belege, Proben und Quellen je Zelle:
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#drei-schichten">Drei Schichten im Repo</a>.
   </p>
 
   <p>
@@ -445,7 +546,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>23,5 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>29,5 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>

@@ -16,6 +16,9 @@
 # Aussage). Die Liste gehoert weder ins Repo noch in Secrets oder Logs — jeder
 # Treffer gaebe die gefundene Zeile aus. Das Gate bleibt ein lokaler Schritt.
 #
+# Woechentlicher Lauf (schedule): Eine Aenderung im Methoden-Repo faellt so auch ohne Site-PR auf
+# (Drift der Methodenseiten, Zahlen, Werkbank). Rot heisst wie oben: Seite nachziehen.
+#
 # Actions per Commit-SHA gepinnt, Token nur lesend.
 
 name: Tests
@@ -25,6 +28,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'   # montags 05:17 UTC
 
 permissions:
   contents: read
@@ -78,6 +83,16 @@ jobs:
       - name: Drift-Pruefung (methodenseiten.py --pruefen)
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/methodenseiten.py --pruefen ../zfdw-ki-leitplanken
+
+      # Werkbank-Tabelle gegen git ls-tree des Methoden-Repos: jedes Skript und jede Methode ab 07
+      # mit eigener Zeile, Zahlwoerter der Umfangszeile. Rot-Beweis: test_werkbank.py.
+      - name: Rot-Beweis des Werkbank-Abgleichs
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_werkbank.py
+
+      - name: Werkbank gegen leitplanken main (werkbank-check.py)
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/werkbank-check.py ../zfdw-ki-leitplanken
 
   zahlen:
     name: Zahlen der Startseite gegen echten Lauf
