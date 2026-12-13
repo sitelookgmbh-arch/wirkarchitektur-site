@@ -7,6 +7,8 @@ zfdw-ki-leitplanken. Jede Zahl steht in einem Element mit
   data-u1-bericht="TEXT"      Text, der woertlich im Bericht (README.md) am Stand SHA steht.
 Ziffern im Abschnitt ausserhalb solcher Elemente, ausserhalb von <code> und ausserhalb von
 Bezeichnern (K1, A5, K1∪K3, K4–K7, U1) sind ein Fehler: Jede Zahl braucht ihre Pruefung.
+Grenzen: Attributwerte (alt, title, value) und Text in <code> prueft das Werkzeug nicht;
+data-u1-bericht belegt nur, dass der Text irgendwo im Bericht steht, nicht an welcher Stelle.
 
 Schluessel-Formen fuer data-u1:
   name           Wert der Zeile "name = wert" ("0.74" gilt als "0,74")
@@ -22,6 +24,7 @@ Rueckgabe: 0 = alles stimmt, 1 = Abweichung, 2 = Messung nicht moeglich.
 """
 import fnmatch
 import html.parser
+import os
 import pathlib
 import re
 import subprocess
@@ -30,6 +33,11 @@ import sys
 SITE = pathlib.Path(__file__).resolve().parent.parent
 U1 = "untersuchungen/u1-guard-haertung"
 BEZEICHNER = re.compile(r"K\d(?:[–-]K\d)?|K1∪K3|\b[ABC]\d(?:[–-][ABC]\d)?\b|\bU1\b")
+
+
+# HTML-Leerelemente haben kein Ende-Tag; sie duerfen die Tiefe nicht veraendern (sonst endet #u1 nie).
+LEER = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param",
+        "source", "track", "wbr"}
 
 
 class Abschnitt(html.parser.HTMLParser):
@@ -51,6 +59,8 @@ class Abschnitt(html.parser.HTMLParser):
                 self.tiefe = 1
                 self.stand = a.get("data-u1-stand")
             return
+        if tag in LEER:
+            return
         self.tiefe += 1
         if tag == "code":
             self.code += 1
@@ -59,8 +69,14 @@ class Abschnitt(html.parser.HTMLParser):
         elif "data-u1-bericht" in a:
             self.offen.append(["data-u1-bericht", a["data-u1-bericht"], "", self.tiefe])
 
+    def handle_startendtag(self, tag, attrs):
+        # <x/>: Leerelemente zaehlen nicht, andere wie Start + Ende.
+        self.handle_starttag(tag, attrs)
+        if tag not in LEER:
+            self.handle_endtag(tag)
+
     def handle_endtag(self, tag):
-        if self.tiefe == 0:
+        if self.tiefe == 0 or tag in LEER:
             return
         if self.offen and self.offen[-1][3] == self.tiefe:
             art, schluessel, text, _ = self.offen.pop()
@@ -78,9 +94,35 @@ class Abschnitt(html.parser.HTMLParser):
             self.frei.append(data)
 
 
+def git(repo, *args):
+    """Git im Methoden-Repo mit bereinigter Umgebung: Kein GIT_* aus dem Aufrufer (z. B.
+    GIT_GRAFT_FILE, GIT_DIR, GIT_OBJECT_DIRECTORY) lenkt Abstammung oder Inhalte um; Ersatzobjekte
+    (refs/replace) gelten nicht."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return subprocess.run(["git", "--no-replace-objects", "-C", str(repo), *args],
+                          capture_output=True, text=True, env=env)
+
+
+def umgeschrieben(repo):
+    """Grund, wenn das Repo Abstammung umschreibt (info/grafts, refs/replace); sonst None.
+    GIT_NO_REPLACE_OBJECTS schaltet Grafts nicht ab (gemessen mit git 2.50), deshalb abweisen."""
+    pfad = git(repo, "rev-parse", "--git-path", "info/grafts")
+    if pfad.returncode:
+        return "Git-Verzeichnis nicht lesbar"
+    grafts = pathlib.Path(pfad.stdout.strip())
+    if not grafts.is_absolute():
+        grafts = pathlib.Path(repo) / grafts
+    if grafts.exists():
+        return f"Graft-Datei vorhanden ({grafts})"
+    ersatz = git(repo, "for-each-ref", "--count=1", "--format=%(refname)", "refs/replace/")
+    if ersatz.returncode or ersatz.stdout.strip():
+        return "Ersatzobjekte (refs/replace) vorhanden"
+    return None
+
+
 def git_show(repo, stand, pfad):
-    r = subprocess.run(["git", "-C", str(repo), "show", f"{stand}:{pfad}"],
-                       capture_output=True, text=True)
+    r = git(repo, "show", f"{stand}:{pfad}")
     return r.stdout if r.returncode == 0 else None
 
 
@@ -127,10 +169,8 @@ def soll(schluessel, k):
 
 def auf_main(repo, stand):
     for ref in ("origin/main", "main"):
-        if subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "-q", ref],
-                          capture_output=True).returncode == 0:
-            return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", stand, ref],
-                                  capture_output=True).returncode == 0, ref
+        if git(repo, "rev-parse", "--verify", "-q", ref).returncode == 0:
+            return git(repo, "merge-base", "--is-ancestor", stand, ref).returncode == 0, ref
     return False, "(kein main)"
 
 
@@ -151,6 +191,10 @@ def main(argv):
     p.feed(html.read_text(encoding="utf-8"))
     if not p.stand or not re.fullmatch(r"[0-9a-f]{40}", p.stand):
         print("Abbruch: section#u1 mit data-u1-stand (40 Hex) fehlt.")
+        return 2
+    grund = umgeschrieben(repo)
+    if grund:
+        print(f"Abbruch: Methoden-Repo {repo} schreibt Abstammung um: {grund}.")
         return 2
     auswertung = git_show(repo, p.stand, f"{U1}/ergebnisse/auswertung.txt")
     bericht = git_show(repo, p.stand, f"{U1}/README.md")

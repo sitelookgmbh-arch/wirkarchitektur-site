@@ -132,6 +132,52 @@ class U1Check(unittest.TestCase):
         r = self.lauf("--auf-main")
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_leerelemente_beenden_den_abschnitt_nicht(self):
+        # B2: <br> (auch <br/>, <img>) im Abschnitt; danach ein Abschnitt mit fremden Zahlen.
+        t = self.html.read_text(encoding="utf-8")
+        for leer in ("<br>", "<br/>", '<img alt="">'):
+            with self.subTest(leer):
+                p = self.html.with_name("leer.html")
+                p.write_text(t.replace("<p>Wir haben", f"<p>Nachweis{leer}Wir haben", 1)
+                             .replace("</section></body>", "</section><section><p>Seit 2026 sind es 99 Fälle.</p></section></body>"),
+                             encoding="utf-8")
+                r = self.lauf(html=p)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertNotIn("99", r.stdout)
+
+    def test_graft_aus_der_umgebung_wirkt_nicht(self):
+        # B1: GIT_GRAFT_FILE haengt den Stand unter main; --auf-main muss trotzdem nein sagen.
+        git("switch", "-q", "main", cwd=self.repo)
+        (self.repo / "anderes").write_text("x\n")
+        git("add", "-A", cwd=self.repo)
+        git("commit", "-qm", "main weiter", cwd=self.repo)
+        kopf = git("rev-parse", "HEAD", cwd=self.repo)
+        eltern = git("rev-parse", "HEAD~1", cwd=self.repo)
+        graft = pathlib.Path(self.tmp.name) / "grafts"
+        graft.write_text(f"{kopf} {eltern} {self.stand}\n")
+        probe = subprocess.run(["git", "-C", str(self.repo), "merge-base", "--is-ancestor", self.stand, "main"],
+                               env=dict(GITENV, GIT_GRAFT_FILE=str(graft)), capture_output=True)
+        self.assertEqual(probe.returncode, 0, "Graft wirkt in git nicht: Probe wertlos")
+        r = subprocess.run([sys.executable, str(CHECK), str(self.repo), "--html", str(self.html), "--auf-main"],
+                           capture_output=True, text=True, env=dict(os.environ, GIT_GRAFT_FILE=str(graft)))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("liegt auf main: nein", r.stdout)
+
+    def test_umgeschriebene_abstammung_wird_abgewiesen(self):
+        # B1: info/grafts oder refs/replace im Repo -> Abbruch mit Meldung (Rueckgabe 2).
+        grafts = self.repo / ".git" / "info" / "grafts"
+        grafts.parent.mkdir(exist_ok=True)
+        grafts.write_text(f"{self.stand}\n")
+        r = self.lauf("--auf-main")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("Graft-Datei", r.stdout)
+        grafts.unlink()
+        basis = git("rev-parse", "main", cwd=self.repo)
+        git("update-ref", f"refs/replace/{basis}", self.stand, cwd=self.repo)
+        r = self.lauf("--auf-main")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("refs/replace", r.stdout)
+
     def test_echte_seite_hat_markierte_u1_zahlen(self):
         text = (SITE / "index.html").read_text(encoding="utf-8")
         abschnitt = re.search(r'<section id="u1".*?</section>', text, re.S)

@@ -526,7 +526,7 @@ Fail-closed ohne jq:
 $ cd zfdw-ki-leitplanken
 $ python3 untersuchungen/u1-guard-haertung/messung/auswerten.py --pruefen
 U1-Auswertung passt zu den Rohdaten.</code></pre>
-    <figcaption>Wiederholung: rechnet alle Kennzahlen aus den Rohdaten neu und vergleicht sie mit dem Bericht. Die CI des Repos führt dazu die Gegenfälle und die Mutantenkurve neu aus.</figcaption>
+    <figcaption>Wiederholung: rechnet die meisten Kennzahlen aus den Rohdaten neu, übernimmt sieben aus gespeicherten Messergebnissen (Mutantenkurve und Gegenfälle) und vergleicht alle mit dem Bericht. Die CI des Repos führt dazu die Gegenfälle und die Mutantenkurve neu aus.</figcaption>
   </figure>
 
   <p>
@@ -673,7 +673,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>37,0 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>37,1 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
