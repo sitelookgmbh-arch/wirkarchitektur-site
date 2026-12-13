@@ -3,7 +3,8 @@
 
 Der Abschnitt nennt die sitelook GmbH, die Kategorie „offene Prüfwerkstatt“ und das
 Eigeninteresse (der Agenten-Check wird verkauft, „wirtschaftliches Interesse“ im Wortlaut von
-Martins Text vom 13.12.). Die Personenstärke bleibt draussen: kein „Ein-Personen“ im Abschnitt.
+Martins Text vom 13.12.). Die Personenstärke bleibt draussen: kein „Ein-Personen“ und keine
+Personenzahl („zwei Personen“, „3 Mitarbeitende“) im Abschnitt.
 „Unabhängig“ darf die Werkstatt nirgends heissen: weder im Abschnitt „Wer“ noch in einem Satz der
 Site, der von der Werkstatt spricht.
 
@@ -20,6 +21,10 @@ PFLICHT = [
     "wirtschaftliches Interesse",
     "kontrollierten Einsatz von KI-Coding-Agenten",
 ]
+
+PERSONENZAHL = re.compile(
+    r"\b(?:ein|eine|einer|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\d+)[\s-]*"
+    r"(?:Personen|Person|Mitarbeiter(?:innen)?|Mitarbeitende[n]?|Köpfe|Kopf|Leute|Menschen|Mensch)", re.I)
 
 
 def flach(text):
@@ -42,8 +47,8 @@ def befunde(text):
             fehler.append(f"#wer: fehlt „{p}“")
     if re.search(r"unabhängig", wer, re.I):
         fehler.append("#wer: „unabhängig“")
-    if re.search(r"Ein-Personen", wer, re.I):
-        fehler.append("#wer: Personenstärke („Ein-Personen“)")
+    if PERSONENZAHL.search(wer):
+        fehler.append(f"#wer: Personenstärke („{PERSONENZAHL.search(wer).group(0)}“)")
     for satz in re.split(r"(?<=[.!?])\s+", flach(text)):
         if re.search(r"werkstatt", satz, re.I) and re.search(r"unabhängig", satz, re.I):
             fehler.append(f"Satz über die Werkstatt mit „unabhängig“: {satz[:80]}")
@@ -69,6 +74,8 @@ class Wer(unittest.TestCase):
             "Kategorie fehlt": text.replace("offene Prüfwerkstatt der", "Prüfwerkstatt der", 1),
             "Eigeninteresse fehlt": text.replace("Wir verkaufen den Agenten-Check.", "", 1),
             "Personenstärke genannt": text.replace("ist die <strong>offene", "ist die Ein-Personen-Werkstatt, die <strong>offene", 1),
+            "Personenzahl genannt": text.replace("Dieses Interesse legen wir offen.", "Dieses Interesse legen wir offen. Wir sind drei Personen.", 1),
+            "Mitarbeitende gezählt": text.replace("Dieses Interesse legen wir offen.", "Dieses Interesse legen wir offen. Hier arbeiten 2 Mitarbeitende.", 1),
         }
         for name, t in faelle.items():
             with self.subTest(name):
