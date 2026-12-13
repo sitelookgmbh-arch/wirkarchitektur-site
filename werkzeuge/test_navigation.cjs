@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
   console.log(JSON.stringify(result));
   await page.locator('#einstieg a[href="#mit-sitelook"]').click();
   assert.equal(new URL(page.url()).hash,'#mit-sitelook');
-  assert.equal(await page.locator('#mit-sitelook a[href^="mailto:"]').getAttribute('href'),'mailto:info@sitelook.gmbh?subject=Einführung%20Leitplanken');
+  assert.equal(await page.locator('#mit-sitelook a[href^="mailto:"]').getAttribute('href'),'mailto:info@sitelook.gmbh?subject=Einf%C3%BChrung%20Leitplanken');
   assert.equal(await page.locator('#kontakt a[href^="mailto:"]').count(),0);
   assert.equal(await page.locator('#kontakt a').count(),2);
   assert.equal(await page.locator('#einordnung').count(),1);
