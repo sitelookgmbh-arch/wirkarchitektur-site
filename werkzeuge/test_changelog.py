@@ -46,6 +46,19 @@ class CollectorTests(unittest.TestCase):
         return subprocess.run(['bash', str(self.script), *args], cwd=self.root,
                               env=self.env, capture_output=True, text=True)
 
+    def test_echte_fragmente_sind_gueltig(self):
+        # Jedes Fragment des Repos durch denselben Validator wie beim Sammeln (Klasse, nicht Einzelfall).
+        echte = sorted(p for p in (SCRIPT.parents[1] / 'changelog.d').glob('*.md') if p.name != 'README.md')
+        self.assertTrue(echte, 'keine Fragmente gefunden')
+        for p in (self.root / 'changelog.d').glob('*.md'):
+            if p.name != 'README.md':
+                p.unlink()
+        for p in echte:
+            shutil.copyfile(p, self.root / 'changelog.d' / p.name)
+        self.commit()
+        result = self.run_collector('--dry-run', '9.9.9')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def assert_collection(self):
         result = self.run_collector('1.0.0')
         self.assertEqual(result.returncode, 0, result.stderr)
