@@ -5,9 +5,5 @@ Changed
 - Werkbank vollständig: Methode 11 und 12, Stop-Hook, CI-Secret-Scan und Changelog-Sammler
   ergänzt, „fünf Vorlagen“ statt vier; Methodenzeilen 01–06 als Auswahl gekennzeichnet.
 - Neuer Abschnitt „Drei Schichten“: Werkzeug-Guard, pre-commit, Server (CI-Secret-Scan und Push
-  Protection), je mit dem, was sie nicht fangen; Sandbox und Netzausgang als Grenze, nicht als
-  Schicht.
-
-Added
-- CI: Werkbank-Abgleich gegen den Dateibaum des Methoden-Repos (`werkzeuge/werkbank-check.py`,
-  Rot-Beweis `test_werkbank.py`) und ein wöchentlicher Lauf, damit Drift auch ohne Site-PR auffällt.
+  Protection), je mit dem, was sie nicht fangen; die Merge-Sperre gilt nicht für Admins, solange
+  „Do not allow bypassing“ aus ist. Sandbox und Netzausgang als Grenze, nicht als Schicht.

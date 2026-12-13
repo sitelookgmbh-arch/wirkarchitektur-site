@@ -72,6 +72,14 @@ class WerkbankCheck(unittest.TestCase):
         self.assertEqual(aus.returncode, 1)
         self.assertIn('fehlt auf der Seite: methode/11_Nahtstellen-Register.md', aus.stdout)
 
+    def test_fehlende_zeile_methode_12_ist_rot(self):
+        # Zeile auf der Seite entfernt, Datei im Repo vorhanden (nicht nur Datei aus der Attrappe).
+        seite = re.sub(r'\s*<tr data-pfad="methode/12_[^"]+">.*?</tr>', '', self.seite, flags=re.S)
+        self.assertNotEqual(seite, self.seite)
+        aus = self.lauf(seite)
+        self.assertEqual(aus.returncode, 1)
+        self.assertIn('fehlt auf der Seite: methode/12_Lernschleife.md', aus.stdout)
+
     def test_verschwundene_datei_ist_rot(self):
         (self.repo / 'werkzeuge/changelog-sammeln.sh').unlink()
         aus = self.lauf()

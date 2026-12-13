@@ -245,7 +245,8 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           Die dritte Schicht als Skript und Workflow-Vorlage: scannt die Commits eines Pull
           Requests samt Merge-Diffs mit gitleaks, prüft das Binary gegen einen festen SHA-256 und
           verlangt vor jedem Scan, dass ein zur Laufzeit erfundener Token erkannt wird. Wird erst
-          als Pflicht-Check im Branch-Schutz zur Bedingung für den Merge.
+          als Pflicht-Check im Branch-Schutz zur Bedingung für den Merge, und auch dann nicht für
+          Admins, solange „Do not allow bypassing“ aus ist.
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
@@ -269,9 +270,11 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
     </tbody>
   </table>
   <p class="messwerte">
-    Skripte und Methoden 07 bis 12 stehen hier vollständig; von den Methoden 01 bis 06 nennt die
-    Tabelle nur 01, alle zwölf stehen in der <a href="/methode/">Übersicht</a>. Ein CI-Abgleich
-    gegen den Dateibaum des Repos hält die Liste und die Zahlen aktuell.
+    Die Hauptskripte unter <code>hooks/</code> und <code>werkzeuge/</code> und die Methoden 07
+    bis 12 stehen hier vollständig; Prüfskripte unter <code>tests/</code> nennt die Tabelle nur
+    als Auswahl (den Rot-Beweis), von den Methoden 01 bis 06 nur 01, alle zwölf stehen in der
+    <a href="/methode/">Übersicht</a>. Ein CI-Abgleich gegen den Dateibaum von leitplanken
+    <code>main</code> hält die Liste und die Zahlen aktuell.
   </p>
 </section>
 
@@ -409,8 +412,10 @@ Fail-closed ohne jq:
         <td class="wb-name">3 Server</td>
         <td class="wb-was">
           Der CI-Secret-Scan prüft die Commits eines Pull Requests samt Merge-Diffs, egal womit sie
-          entstanden; als Pflicht-Check im Branch-Schutz hält er den Merge zurück, nicht den Push:
-          Ein Geheimnis in einem Branch liegt dann schon auf dem Server. Diese Aufgabe hat die
+          entstanden. Als Pflicht-Check im Branch-Schutz hält er den Merge für Konten ohne
+          Umgehungsrecht zurück; Admins können trotz rotem Check mergen, solange
+          „Do not allow bypassing“ aus ist. Den Push hält er nicht auf: Ein Geheimnis in einem
+          Branch liegt dann schon auf dem Server. Diese Aufgabe hat die
           Push Protection von GitHub: Sie blockt schon den Push, sofern sie ein Inhaltsmuster
           erkennt; Pfadregeln nennt ihre Doku nicht, und Schreibberechtigte können sie mit
           Begründung umgehen (Eintrag im Audit-Log). Fängt nicht: was nie gepusht wird.
@@ -546,7 +551,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>29,5 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>29,9 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
