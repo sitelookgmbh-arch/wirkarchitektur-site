@@ -382,8 +382,10 @@ Fail-closed ohne jq:
 
   <h3 id="schichten">Drei Schichten, keine allein die Sicherung</h3>
   <p>
-    Der Guard ist die erste von drei Schichten, die das Repo belegt. Jede fängt etwas, das die
-    vorige nicht sieht, und jede hat eine bekannte Umgehung, die erst die nächste abfängt.
+    Der Guard ist die erste von drei Schichten, die wir im Repo belegen. Jede fängt etwas, das die
+    vorige nicht sieht. Die ersten beiden haben je eine bekannte Umgehung, die erst die nächste
+    Schicht abfängt. Hinter der dritten steht keine weitere: Was sie nicht fängt, steht in ihrer
+    Zeile.
   </p>
   <table class="werkbank">
     <thead class="nur-vorlesen">
@@ -436,6 +438,106 @@ Fail-closed ohne jq:
     werden dürfen, gehören in Text. Regeln, bei denen ein Verstoß eine Meldepflicht auslöst,
     gehören in Code, der nicht abwägt. Die meisten Projekte legen beides an denselben Ort
     und wundern sich über das Ergebnis.
+  </p>
+</section>
+
+<section id="u1" data-u1-stand="a9b1f99dd413004168c6dfabfef84fb3d16baebe">
+  <h2>Untersuchung U1: Was das KI-Review am Guard fand</h2>
+
+  <p class="lead">
+    Wir haben <span data-u1="runden">18</span> Review-Runden zweier KI-Prüfer an diesem Guard
+    ausgewertet: <span data-u1="befunde">72</span> Befunde, darunter
+    <span data-u1="umgehungen">32</span> Umgehungen. Seit der Guard nur noch ausdrücklich
+    gelistete Befehlsformen zulässt (Positivliste), meldeten die Prüfer in
+    <span data-u1="runden_mit_positivliste#">7</span> weiteren Runden
+    <span data-u1="umgehungen_mit_positivliste">15</span> Umgehungen, davon keine mehr aus den
+    Klassen „Befehlsform“ und „Umgebung“. Das spricht dafür, eine Erkennung nach Wortlaut durch
+    eine Positivliste zu ersetzen, aber nicht dafür, dass der Guard danach dicht ist, und nicht
+    dafür, dass eine bestimmte Zahl von Review-Runden genügt.
+  </p>
+
+  <h3 id="u1-nachweis">Nachweis</h3>
+  <p>
+    Bericht, Rohdaten und Messskripte liegen im Repo unter
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/tree/a9b1f99dd413004168c6dfabfef84fb3d16baebe/untersuchungen/u1-guard-haertung"><code>untersuchungen/u1-guard-haertung/</code></a>, Stand
+    <code>a9b1f99</code>. Es ist eine retrospektive, explorative Fallstudie über einen Fall:
+    Wir haben die Review-Runden an zwei Pull Requests nachträglich kodiert, nicht vorab
+    geplant.
+  </p>
+  <table class="werkbank">
+    <thead class="nur-vorlesen">
+      <tr><th scope="col">Messgröße</th><th scope="col">Ergebnis</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="wb-name">Kodierung</td>
+        <td class="wb-was">
+          Ein Mensch und ein Sprachmodell kodieren getrennt voneinander; über die acht Klassen
+          K1–K8 stimmen sie in <span data-u1="uebereinstimmung_k1_k8">57/72</span> Fällen überein
+          (κ = <span data-u1="kappa_k1_k8">0,74</span>, Krippendorffs α =
+          <span data-u1="alpha_k1_k8">0,74</span>), über die vier Hypothesenklassen in
+          <span data-u1="uebereinstimmung_hypothesenklassen">67/72</span> (α =
+          <span data-u1="alpha_hypothesenklassen">0,90</span>). Nach Krippendorffs Schwellen
+          (unter <span data-u1-bericht="0,667">0,667</span> verwerfen, ab
+          <span data-u1-bericht="0,8">0,8</span> zuverlässig) tragen die acht Klassen nur
+          <strong>vorläufige</strong> Schlüsse, die Hypothesenklassen sind
+          <strong>zuverlässig</strong>.
+        </td>
+      </tr>
+      <tr>
+        <td class="wb-name">Hypothese</td>
+        <td class="wb-was">
+          Ohne Positivliste <span data-u1="umgehungen_ohne_positivliste">17</span> Umgehungen,
+          davon <span data-u1="umgehungen_ohne_positivliste_K1∪K3">9</span> aus Befehlsform und
+          Umgebung (K1∪K3). Mit Positivliste (<code>61081a3</code>)
+          <span data-u1="umgehungen_mit_positivliste">15</span>, davon
+          <span data-u1="umgehungen_mit_positivliste_K1∪K3">0</span> aus K1∪K3; alle lagen in
+          Expansion, Zustand, Messung und Fehlerbehandlung.
+        </td>
+      </tr>
+      <tr>
+        <td class="wb-name">Gegenprobe</td>
+        <td class="wb-was">
+          Die beiden Befunde der Runde A6 wurden nie einzeln bearbeitet. Am damals geprüften Head
+          <code>34038d8</code> lässt der Guard beide durch (Exit
+          <span data-u1="gegenfall_A6-*_@34038d8:exit">0</span>), und Git stagt die geschützte
+          Datei tatsächlich; am Merge <code>3feb81d</code> sperrt er beide (Exit
+          <span data-u1="gegenfall_A6-*_@3feb81d:exit">2</span>). Das ist eine explorative
+          Beobachtung, kein kausaler Nachweis: Der Guard wurde zwischen beiden Ständen nicht nur
+          durch die Positivliste geändert.
+        </td>
+      </tr>
+      <tr>
+        <td class="wb-name">Mutantenkurve</td>
+        <td class="wb-was">
+          Absichtlich eingebaute Fehler, die die Suite erkennen muss, je geprüftem Stand: von
+          <span data-u1="mutantenkurve@anfang">17</span> im Ausgangsstand auf
+          <span data-u1="mutantenkurve@ende">48 + 5</span> am Merge. Die Kurve fällt einmal, bei
+          A5 (<span data-u1="mutantenkurve@A4">24</span> →
+          <span data-u1="mutantenkurve@A5">19</span>). Gezählt sind gebaute Fassungen, nicht
+          unbekannte Umgehungen.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <pre><code>$ git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken
+$ cd zfdw-ki-leitplanken
+$ python3 untersuchungen/u1-guard-haertung/messung/auswerten.py --pruefen
+U1-Auswertung passt zu den Rohdaten.</code></pre>
+    <figcaption>Wiederholung: rechnet die meisten Kennzahlen aus den Rohdaten neu, übernimmt sieben aus gespeicherten Messergebnissen (Mutantenkurve und Gegenfälle) und vergleicht alle mit dem Bericht. Die CI des Repos führt dazu die Gegenfälle und die Mutantenkurve neu aus.</figcaption>
+  </figure>
+
+  <p>
+    <strong>Grenzen.</strong> Ein Guard, ein Repo, ein Betreiber; kleine Fallzahl, keine
+    Inferenzstatistik. Prüfer und Phase sind vermengt, ein Herstellervergleich ist das nicht.
+    Kein Prüfer hat ausgeführt, alle Befunde sind statisch; real geprüft sind nur die
+    Gegenfälle der Runde A6. Der Zweitkodierer ist ein Sprachmodell, kein zweiter Mensch. Und
+    wir sind nicht neutral: Wir haben die Aufträge gestellt, über die Korrekturen entschieden
+    und den Bericht geschrieben. Der Bericht gilt, bis der Guard seine Erkennungslogik
+    grundlegend ändert oder ein neuer Befund „hoch“ eine Klasse trifft, die U1 als geschlossen
+    ausweist; dann messen wir neu.
   </p>
 </section>
 
@@ -497,29 +599,49 @@ Fail-closed ohne jq:
 </section>
 
 <section id="wer">
-  <h2>Wer</h2>
+  <h2>Wer steht hinter Wirkarchitektur?</h2>
   <p>
-    Hinter Wirkarchitektur steht die <strong>sitelook GmbH</strong> in Neuss. Über sie läuft die
-    Arbeit: Entwicklung, Beratung, Schulung — und die Rechnung. Gemacht wird sie von
-    <strong>Martin Eggert</strong>.
+    Wirkarchitektur ist die <strong>offene Prüfwerkstatt der sitelook GmbH</strong> in Neuss. Ihr
+    fachlicher Hintergrund ist die Verbindung von Prozessberatung, industrieller Praxis und
+    Softwareentwicklung. sitelook untersucht betriebliche Abläufe, modelliert sie in BPMN und
+    entwickelt darauf aufbauend Fachanwendungen mit Anbindung an bestehende ERP-Systeme und
+    Benutzerverwaltungen.
+  </p>
+  <h3>Hintergrund und Entwicklung</h3>
+  <ul>
+    <li><strong>Seit 1998 – sitelook in Neuss.</strong> Das Unternehmen verbindet heute
+      Prozessanalyse, Prozessoptimierung und technische Umsetzung für Mittelstand, Industrie und
+      Anlagenbau. Im Mittelpunkt stehen nachvollziehbare Abläufe und Anwendungen, die sich in den
+      betrieblichen Alltag einfügen.</li>
+    <li><strong>Beratung und Umsetzung in der Industrie.</strong> Die Arbeit reicht von der
+      Aufnahme und Modellierung betrieblicher Prozesse über die Gestaltung von Informationsflüssen
+      bis zu Anwendungen für Fertigung, Dokumentation und Auswertung. Daraus entsteht auch der
+      Maßstab für den KI-Einsatz: klare Zuständigkeiten, beherrschbare Zugriffe und überprüfbare
+      Ergebnisse.</li>
+    <li><strong>Seit 2026 – Wirkarchitektur.</strong> Die offene Prüfwerkstatt untersucht den
+      kontrollierten Einsatz von KI-Coding-Agenten. Methoden, Werkzeuge und dokumentierte
+      Prüfungen machen nachvollziehbar, welche Vorgehensweisen tragen, wo sie scheitern und unter
+      welchen Bedingungen sich Ergebnisse übertragen lassen.</li>
+  </ul>
+  <h3>Arbeitsweise und Verantwortung</h3>
+  <p>
+    Wir setzen KI-Coding-Agenten als Entwicklungswerkzeuge innerhalb festgelegter Aufgaben und
+    Berechtigungen ein. Technische Kontrollen, eine Ergebnisprüfung durch ein zweites KI-Modell
+    und die anschließende Freigabe bilden den Rahmen. Die Verantwortung für Anforderungen,
+    Bewertung und Freigabe bleibt bei sitelook. Die zugrunde liegenden Methoden und Werkzeuge sind
+    öffentlich zugänglich und können eigenständig genutzt und geprüft werden.
+  </p>
+  <h3>Unser wirtschaftliches Interesse</h3>
+  <p>
+    Wir verkaufen den Agenten-Check. Die sitelook GmbH hat damit ein wirtschaftliches Interesse an
+    diesem Angebot. Dieses Interesse legen wir offen.
   </p>
   <p>
-    Zu den Namen: <strong>Wirkarchitektur</strong> ist die Marke, <strong>zfdw-ki-leitplanken</strong>
-    das Repo mit Methode und Werkzeugen (der Name stammt aus der Anfangszeit), und die
-    <strong>sitelook GmbH</strong> der Träger, über den alles läuft.
-  </p>
-  <p>
-    Geschrieben wird hier aus der Praxis: Fachanwendungen und die Infrastruktur darunter —
-    Blazor/.NET, nginx, Asset-Pull-Deploys, DNS, das übliche. Dazu eine Herkunft in der
-    technischen Reportage, und aus ihr die eine Regel, die jeden Text auf dieser Seite prägt:
-    <strong>Komplexe Sachverhalte werden verständlich, wenn man die Motivation der Beteiligten
-    begreiflich macht.</strong> Deshalb beginnt jeder Methodentext mit dem Problem und kommt erst
-    danach zur Regel — eine Regel ohne ihren Grund wird beim nächsten Zweifel wegdiskutiert.
-  </p>
-  <p>
-    Und ein Satz, älter als jedes Werkzeug hier: <em>Einer ist keiner.</em> Die Fehler liegen
-    selten in den Teilen, fast immer in den Übergängen zwischen ihnen. Wer das einmal in einer
-    laufenden Produktion gesehen hat, kennt das Muster, lange bevor es Write-Scope heißt.
+    Zu unseren Untersuchungen veröffentlichen wir Methoden, Messbedingungen, Ergebnisse und die zur
+    Veröffentlichung freigegebenen Rohdaten. Wir benennen die Grenzen der Datengrundlage und
+    unterscheiden zwischen gemessenen Ergebnissen und unserer Bewertung. So können Dritte unsere
+    Schlussfolgerungen nachvollziehen und die veröffentlichten Prüfungen auch ohne unsere Mitwirkung
+    wiederholen.
   </p>
 </section>
 
@@ -551,7 +673,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>29,9 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>37,1 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>

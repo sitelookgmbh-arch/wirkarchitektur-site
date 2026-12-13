@@ -94,6 +94,12 @@ jobs:
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/werkbank-check.py ../zfdw-ki-leitplanken
 
+      # Abschnitt „Wer“: Ein-Personen-Werkstatt, Eigeninteresse, Kategorie; „unabhängig“ in Bezug
+      # auf die Werkstatt verboten. Rot-Beweis im Test selbst.
+      - name: Abschnitt Wer
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_wer.py
+
   zahlen:
     name: Zahlen der Startseite gegen echten Lauf
     runs-on: ubuntu-24.04
@@ -126,6 +132,48 @@ jobs:
       - name: Rot-Beweis des Zahlen-Checks
         working-directory: wirkarchitektur-site
         run: werkzeuge/test_zahlen-check.sh
+
+      # Jede U1-Zahl der Startseite gegen ergebnisse/auswertung.txt und README des Berichts am
+      # Stand aus data-u1-stand (git show; die volle Historie enthaelt auch PR-Branches).
+      - name: U1-Zahlen gegen den Bericht (u1-check.py)
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/u1-check.py ../zfdw-ki-leitplanken
+
+      - name: Rot-Beweis des U1-Checks
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_u1_check.py
+
+  merge-bereit:
+    name: Merge-Bereitschaft (Platzhalter, U1-Stand auf leitplanken main)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Bewusst rot, solange ein Platzhalter auf der Seite steht oder der U1-Stand noch nicht auf
+    # leitplanken main liegt. Rot heisst: nicht mergen.
+    steps:
+      - name: Site auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: wirkarchitektur-site
+          persist-credentials: false
+
+      - name: Methoden-Repo auschecken (main, volle Historie)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sitelookgmbh-arch/zfdw-ki-leitplanken
+          ref: main
+          path: zfdw-ki-leitplanken
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Kein Platzhalter auf der Seite
+        if: always()
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_merge_bereit.py
+
+      - name: U1-Stand liegt auf leitplanken main
+        if: always()
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/u1-check.py ../zfdw-ki-leitplanken --auf-main
 
   navigation:
     name: Navigation bei 375 und 1440 px
