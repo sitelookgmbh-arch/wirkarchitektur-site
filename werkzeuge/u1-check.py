@@ -51,16 +51,23 @@ class Abschnitt(html.parser.HTMLParser):
         self.offen = []         # Stapel offener Marken: [art, schluessel, text, tiefe]
         self.code = 0
         self.frei = []
+        # Grenze von #u1: nur Tags mit dem Namen des oeffnenden Elements zaehlen (verschachtelte
+        # section mit). Ausgelassene Endtags (p, li, td …) und Leerelemente verschieben sie nicht.
+        self.name = None
+        self.gleich = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if self.tiefe == 0:
             if tag == "section" and a.get("id") == "u1":
                 self.tiefe = 1
+                self.name, self.gleich = tag, 1
                 self.stand = a.get("data-u1-stand")
             return
         if tag in LEER:
             return
+        if tag == self.name:
+            self.gleich += 1
         self.tiefe += 1
         if tag == "code":
             self.code += 1
@@ -78,6 +85,12 @@ class Abschnitt(html.parser.HTMLParser):
     def handle_endtag(self, tag):
         if self.tiefe == 0 or tag in LEER:
             return
+        if tag == self.name:
+            self.gleich -= 1
+            if self.gleich == 0:
+                # Ende von #u1, gleich wie viele innere Tags offen geblieben sind.
+                self.tiefe, self.offen, self.code = 0, [], 0
+                return
         if self.offen and self.offen[-1][3] == self.tiefe:
             art, schluessel, text, _ = self.offen.pop()
             self.marken.append((art, schluessel, " ".join(text.split())))

@@ -145,6 +145,25 @@ class U1Check(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stdout)
                 self.assertNotIn("99", r.stdout)
 
+    def test_ausgelassene_endtags_und_verschachtelte_section(self):
+        # Fixrunde 2: Die Grenze von #u1 bestimmen nur section-Tags. Danach ein Abschnitt mit einer
+        # fremden Zahl, die nicht erfasst werden darf.
+        t = self.html.read_text(encoding="utf-8")
+        folge = "</section><section><p>Seit 2026 sind es 99 Fälle.</p></section></body>"
+        faelle = {
+            "offenes p": ("</section></body>", "<p>Nachsatz ohne Ende" + folge),
+            "offenes li": ("</section></body>", "<ul><li>Punkt ohne Ende</ul>" + folge.replace("</section><section>", "</section><section>", 1)),
+            "offenes li vor Ende": ("</section></body>", "<ul><li>Punkt ohne Ende" + folge),
+            "verschachtelte section": ("</section></body>", "<section><p>innen</p></section>" + folge),
+        }
+        for name, (alt, neu) in faelle.items():
+            with self.subTest(name):
+                p = self.html.with_name("grenze.html")
+                p.write_text(t.replace(alt, neu, 1), encoding="utf-8")
+                r = self.lauf(html=p)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertNotIn("99", r.stdout)
+
     def test_graft_aus_der_umgebung_wirkt_nicht(self):
         # B1: GIT_GRAFT_FILE haengt den Stand unter main; --auf-main muss trotzdem nein sagen.
         git("switch", "-q", "main", cwd=self.repo)
