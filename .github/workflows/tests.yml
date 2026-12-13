@@ -69,6 +69,12 @@ jobs:
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/test_methodenseiten.py
 
+      # Je Seite genau ein h1, keine Ueberschrift davor, keine uebersprungene Stufe. Rot-Beweis:
+      # die Klasse Regel im Test selbst; gegen impressum, datenschutz und 404 vor Paket 1 rot.
+      - name: Ueberschriften-Hierarchie aller Seiten
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_ueberschriften.py
+
       - name: Drift-Pruefung (methodenseiten.py --pruefen)
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/methodenseiten.py --pruefen ../zfdw-ki-leitplanken
