@@ -267,19 +267,23 @@ def iso_schluessel(control):
 
 
 def iso_zeile(methode_nr):
-    """Eine Zeile „Bezug zu ISO/IEC 42001: …“ fuer die Methode mit der Nummer methode_nr ("01")."""
+    """„Bezug zu ISO/IEC 42001: …“ fuer die Methode mit der Nummer methode_nr ("01").
+
+    Aufklappbar (details/summary), damit die Kurzfassungen per Tastatur und auf dem Touchscreen
+    erreichbar sind; kein title (Codex-Pruefung #26, B1). Ohne Zuordnung eine einfache Zeile."""
     eintraege = sorted((c for c, (_, _, fs) in ISO42001.items() if methode_nr in fs), key=iso_schluessel)
+    link = f'<a href="{ISO_ANKER}">was bei der Organisation bleibt</a>'
     if not eintraege:
-        inhalt = ISO_OHNE_ZUORDNUNG
-    else:
-        teile = []
-        for c in eintraege:
-            bezug, kurz, _ = ISO42001[c]
-            zusatz = " (teilweise)" if bezug == "teilweise" else ""
-            teile.append(f'<span title="{html.escape(kurz, quote=True)}">{c}</span>{zusatz}')
-        inhalt = ", ".join(teile)
-    return (f'<p class="klein">Bezug zu ISO/IEC 42001: {inhalt} · '
-            f'<a href="{ISO_ANKER}">was bei der Organisation bleibt</a></p>')
+        return f'<p class="klein">Bezug zu ISO/IEC 42001: {ISO_OHNE_ZUORDNUNG} · {link}</p>'
+
+    def nummer(c):
+        return c + (" (teilweise)" if ISO42001[c][0] == "teilweise" else "")
+    punkte = "\n".join(f"        <li>{nummer(c)}: {html.escape(ISO42001[c][1])}</li>" for c in eintraege)
+    return (f'<details class="klein">\n'
+            f'      <summary>Bezug zu ISO/IEC 42001: {", ".join(nummer(c) for c in eintraege)}</summary>\n'
+            f'      <ul>\n{punkte}\n      </ul>\n'
+            f'      <p>{link}</p>\n'
+            f'    </details>')
 
 
 def iso_fundstellen_pruefen(repo):

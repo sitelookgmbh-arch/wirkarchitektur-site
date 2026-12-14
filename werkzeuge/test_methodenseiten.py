@@ -4,6 +4,7 @@
 Aufruf:  python3 werkzeuge/test_methodenseiten.py
 Nur Standardbibliothek, synthetische Methode, kein Checkout von zfdw-ki-leitplanken noetig.
 """
+import html
 import pathlib
 import re
 import sys
@@ -163,7 +164,19 @@ SITE = pathlib.Path(__file__).resolve().parent.parent
 
 
 def iso_zeilen(text):
-    return re.findall(r'<p class="klein">Bezug zu ISO/IEC 42001: .*?</p>', text)
+    """Bezugsblock je Seite: details (mit Zuordnung) oder einfache Zeile (ohne)."""
+    return re.findall(r'<details class="klein">\s*<summary>Bezug zu ISO/IEC 42001: .*?</details>'
+                      r'|<p class="klein">Bezug zu ISO/IEC 42001: .*?</p>', text, re.S)
+
+
+def iso_summary(block):
+    treffer = re.search(r"<summary>Bezug zu ISO/IEC 42001: (.*?)</summary>", block)
+    return treffer.group(1) if treffer else ""
+
+
+def iso_eintraege(block):
+    """Listeneintraege (Control, teilweise, Kurzfassung als HTML-Text) im aufgeklappten Teil."""
+    return re.findall(r"<li>(A\.\d+(?:\.\d+)+)( \(teilweise\))?: (.*?)</li>", block)
 
 
 def startseiten_absatz():
@@ -196,9 +209,11 @@ class Iso42001(unittest.TestCase):
         for seite in self.seiten():
             nr = seite.name[:2]
             zeile = iso_zeilen(seite.read_text(encoding="utf-8"))[0]
-            nummern = re.findall(r'<span title="[^"]+">(A\.\d+(?:\.\d+)+)</span>( \(teilweise\))?', zeile)
+            summary = iso_summary(zeile)
+            nummern = re.findall(r"(A\.\d+(?:\.\d+)+)( \(teilweise\))?", summary)
             with self.subTest(seite=seite.name):
-                self.assertEqual(len(nummern), len(re.findall(r"A\.\d+\.\d", zeile)))
+                # Summary und aufgeklappte Liste nennen dieselben Controls in derselben Form.
+                self.assertEqual([(c, t) for c, t, _ in iso_eintraege(zeile)], nummern)
                 for control, teilweise in nummern:
                     self.assertIn(control, ISO_NUMMERN)
                     bezug, _, fundstellen = methodenseiten.ISO42001[control]
@@ -213,6 +228,45 @@ class Iso42001(unittest.TestCase):
                     self.assertIn(methodenseiten.ISO_OHNE_ZUORDNUNG, zeile)
         # A.5.5 (Grenze) und die beiden ohne Fundstelle in einer Methode stehen auf keiner Seite.
         self.assertEqual(ISO_NUMMERN - gesehen, {"A.5.5", "A.7.2", "A.8.3"})
+
+    def test_kurzfassungen_aufklappbar_ohne_title(self):
+        # B1 (Codex-Pruefung #26): Kurzfassungen per details/summary, tastatur- und touchbedienbar,
+        # kein title mehr. Je Seite ausser 02 genau ein details mit summary; 96 Eintraege insgesamt,
+        # jeder mit der Kurzfassung aus der Tabelle.
+        gesamt = 0
+        for seite in self.seiten():
+            text = seite.read_text(encoding="utf-8")
+            block = iso_zeilen(text)[0]
+            with self.subTest(seite=seite.name):
+                self.assertNotIn("title=", block)
+                self.assertNotRegex(text, r'<span title="[^"]*">A\.\d')
+                if seite.name.startswith("02-"):
+                    self.assertNotIn("<details", block)
+                    continue
+                self.assertEqual(text.count('<details class="klein">'), 1)
+                self.assertEqual(block.count("<summary>"), 1)
+                eintraege = iso_eintraege(block)
+                erwartet = [c for c, v in methodenseiten.ISO42001.items() if seite.name[:2] in v[2]]
+                self.assertEqual(len(eintraege), len(erwartet))
+                for control, _, kurz in eintraege:
+                    self.assertEqual(html.unescape(kurz), methodenseiten.ISO42001[control][1])
+                self.assertIn('<a href="/#iso-42001">was bei der Organisation bleibt</a>', block)
+                gesamt += len(eintraege)
+        self.assertEqual(gesamt, sum(len(v[2]) for v in methodenseiten.ISO42001.values()))
+        self.assertEqual(gesamt, 96)
+
+    def test_kurzfassung_wird_im_listentext_maskiert(self):
+        # AK2: Anfuehrungszeichen, &, < und > kommen als Text an, nicht als Markup.
+        alt = methodenseiten.ISO42001
+        try:
+            methodenseiten.ISO42001 = {"A.9.9": ("teilweise", 'Er sagte "x" & <b>y</b> > z', {"03": []})}
+            block = methodenseiten.iso_zeile("03")
+        finally:
+            methodenseiten.ISO42001 = alt
+        self.assertIn("<li>A.9.9 (teilweise): Er sagte &quot;x&quot; &amp; &lt;b&gt;y&lt;/b&gt; &gt; z</li>", block)
+        self.assertNotIn("<b>", block)
+        eintrag = iso_eintraege(block)[0]
+        self.assertEqual(html.unescape(eintrag[2]), 'Er sagte "x" & <b>y</b> > z')
 
     def test_methode_02_ohne_belegte_zuordnung(self):
         text = (SITE / "methode" / "02-schichten-anweisung-hook-skill.html").read_text(encoding="utf-8")
