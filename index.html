@@ -317,6 +317,17 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
     <strong>archiviert</strong> und lebt als GSD Core weiter, und SpecKit ist mit dem
     <code>converge</code>-Schritt <strong>nicht mehr linear</strong>.
   </p>
+
+  <p id="iso-42001">
+    <strong>Bezug zu ISO/IEC 42001.</strong> Wirkarchitektur zeigt mit Fundstellen, welche
+    Controls aus Anhang A sie für Coding-Agenten operativ unterstützt, und benennt ebenso klar, was
+    bei der Organisation bleibt. Anhang A richtet sich an die Organisation. Richtlinie,
+    Zuständigkeiten, Folgenabschätzung und gesellschaftliche Auswirkungen (A.5.5) bleiben dort;
+    Wirkarchitektur unterstützt die Controls dort, wo Coding-Agenten arbeiten. 38 Controls
+    zugeordnet, davon 20 mit direktem Bezug, 17 teilweise, 1 als Grenze. Jede Methodenseite nennt
+    die Controls, für die es in dieser Methode eine Fundstelle gibt. Zuordnung durch Martin Eggert,
+    Stand 14.12.2026.
+  </p>
 </section>
 
 <section id="guard">
@@ -686,7 +697,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>38,3 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>39,0 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
