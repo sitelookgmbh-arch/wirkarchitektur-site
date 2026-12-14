@@ -39,6 +39,279 @@ TITEL_ZUSATZ = " — Wirkarchitektur"
 PRUEFEN = re.compile(r"Prüfen(?!\w)")
 
 
+# ---------- ISO/IEC 42001, Anhang A (U6) ----------
+# Bezug je Methode, Stand 14.12.2026. Quelle ist die Zuordnung von Martin Eggert (internes
+# Arbeitsblatt); die Kurzfassungen sind seine eigenen Worte, kein Normtext, keine offiziellen
+# Titel. Je Control: Einstufung (ja / teilweise / grenze), Kurzfassung, Fundstellen je Methode in
+# zfdw-ki-leitplanken als (Pfad, Zeilen oder None, Stichwort, das in diesen Zeilen stehen muss).
+# Ein Control steht nur auf der Seite einer Methode, in der eine Fundstelle liegt (Pruefregel U6).
+# A.5.5 ist die Grenze und steht nur auf der Startseite; A.7.2 und A.8.3 haben keine Fundstelle
+# in einer Methode. iso_fundstellen_pruefen() laeuft bei jedem Aufruf, auch mit --pruefen:
+# Verschiebt sich eine Zeile im Methoden-Repo, wird die Pruefung rot statt still falsch.
+# Sprachregel: „Bezug zu“, „unterstützt“; die verbotenen Wörter prüft test_methodenseiten.py.
+ISO42001 = {
+    'A.2.2': ('teilweise', 'Leitung verabschiedet eine verbindliche KI-Richtlinie, macht sie bekannt und fordert sie ein.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '8-12', ', wie auch immer das Werkzeug sie nennt)')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '60-73', 'permissions": {')],
+        }),
+    'A.2.3': ('teilweise', 'KI-Vorgaben mit ISMS, Datenschutz, Geheimnisschutz, Verträgen, Urheberrecht und Change-Management abstimmen.',
+        {
+            '04': [('hooks/geschuetzte-pfade.vorlage', None, None)],
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
+            '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
+            '11': [('methode/11_Nahtstellen-Register.md', '71', 'Für automatisierte Übergaben beschreibt')],
+        }),
+    'A.2.4': ('ja', 'Richtlinie turnusmäßig und anlassbezogen (Modelle, Vorfälle, Werkzeuge, Recht) prüfen und fortschreiben.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '44-49', 'Die Regel steht dort wegen …'), ('methode/03_Kontext-Budget.md', '51-55', 'K-Regeln aus der Zeit vor dem Wechsel we')],
+            '07': [('methode/07_Verortung.md', '14', 'Alle Angaben stammen aus den Projekt-Rep')],
+            '09': [('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
+            '12': [('methode/12_Lernschleife.md', '63', 'Freigabe vor der Aktivierung. Der Sammle')],
+        }),
+    'A.3.2': ('teilweise', 'Interne Zuständigkeiten für Governance, Freigabe, Datenschutz, Sicherheit, Entwicklung und Betrieb zuweisen und absichern.',
+        {
+            '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
+            '12': [('methode/12_Lernschleife.md', '108', 'Werden Änderungen an Regeln, Hooks und G')],
+        }),
+    'A.3.3': ('teilweise', 'Niedrigschwelliger, geschützter Meldeweg für Bedenken mit dokumentierter Bearbeitung.',
+        {
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '4', 'vorsichtiger als sie. Sie ist keine Rech')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '55', 'stehen nie auf der Liste der ohne Rückfr'), ('methode/10_Fremdtext-ist-Daten.md', '103', 'Kann der Assistent ohne Rückfrage senden')],
+            '11': [('methode/11_Nahtstellen-Register.md', '33', '1. Jede Nahtstellen-Falle bekommt einen'), ('methode/11_Nahtstellen-Register.md', '51', 'Datei, die in einem Eintrag steht, nimmt')],
+            '12': [('methode/12_Lernschleife.md', '28-30', '2. Aus den Belegen Vorschläge sammeln un')],
+        }),
+    'A.4.2': ('teilweise', 'Aktuelles Verzeichnis der KI-Betriebsmittel (Modelle, Daten, Werkzeuge, Infrastruktur, Zuständigkeiten), gegen Schatten-KI.',
+        {
+            '09': [('methode/09_Systembeschreibung.md', '28', 'Vier Fragen, vier Dateien')],
+            '11': [('methode/11_Nahtstellen-Register.md', '73-75', 'Erfassung, Arbeitsstand, Routing, Überga')],
+        }),
+    'A.4.3': ('ja', 'Freigegebene und getrennte Datenbestände erfassen, mit Schutzbedarf, Zuständigkeit, Nutzungsrechten.',
+        {
+            '04': [('hooks/README.md', '59', 'Die Schutzmuster sucht der Guard in'), ('hooks/README.md', '359', 'Ohne geparste Kommandozeile prüft er nic')],
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
+            '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
+        }),
+    'A.4.4': ('ja', 'Zugelassene Werkzeuge, Agenten, Erweiterungen, MCP-Server, Skripte erfassen, freigeben, versionieren, gegen Änderungen absichern.',
+        {
+            '04': [('hooks/README.md', '359', 'Ohne geparste Kommandozeile prüft er nic')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '55', 'stehen nie auf der Liste der ohne Rückfr'), ('methode/10_Fremdtext-ist-Daten.md', '88-90', '6. Werkzeugbeschreibungen sind auch Frem'), ('methode/10_Fremdtext-ist-Daten.md', '104', 'Steht ein Abrufwerkzeug (Web,')],
+        }),
+    'A.4.5': ('teilweise', 'Isolierte Laufzeitumgebungen, Rechte, Kapazitäts- und Kostengrenzen bereitstellen.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '85', 'dann beim Zuordnen und nochmals beim Emp'), ('methode/03_Kontext-Budget.md', '100', 'Den gesamten fachlichen Auftrag vergleic')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '84', 'Er hat einen harten Kostendeckel (bei Cl'), ('methode/10_Fremdtext-ist-Daten.md', '86', 'Er protokolliert seine Werkzeugaufrufe i')],
+        }),
+    'A.4.6': ('teilweise', 'Kompetenz von Entwicklern, Prüfern, Verantwortlichen sichern, inkl. KI-Kompetenz nach AI Act.',
+        {
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '58-59', 'ein Gegenbeispiel bauen, das gegen die R')],
+            '09': [('methode/09_Systembeschreibung.md', '90', 'Der Nutzen dieser Ebene entsteht nicht b')],
+        }),
+    'A.5.2': ('teilweise', 'Festes Verfahren, wann und wie Auswirkungen vor Einführung oder wesentlicher Änderung bewertet werden.',
+        {
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '78', 'Solange der Mensch jeden Lauf auslöst un'), ('methode/10_Fremdtext-ist-Daten.md', '89', '6. Werkzeugbeschreibungen sind auch Frem'), ('methode/10_Fremdtext-ist-Daten.md', '106', 'Läuft irgendetwas mit Fremdtext unbeaufs')],
+        }),
+    'A.5.3': ('teilweise', 'Ergebnisse, Annahmen, Risiken und Maßnahmen jeder Folgenabschätzung dokumentieren und aufbewahren.',
+        {
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '69-72', '4. Abweichungen werden protokolliert, be')],
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '94', 'Geprüfte Fläche und blinder Fleck')],
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '32', 'Drei Kategorien für die Selbstprüfung')],
+            '11': [('methode/11_Nahtstellen-Register.md', '33', '1. Jede Nahtstellen-Falle bekommt einen')],
+        }),
+    'A.5.4': ('teilweise', 'Auswirkungen auf Einzelpersonen und Gruppen bewerten (Datenschutz, Fehlentscheidungen, Benachteiligung, Grundrechte; Schnittstelle DSFA).',
+        {
+            '04': [('hooks/README.md', '11', ', wenn der Befehl eine geschützte Datei')],
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '58', 'ein Gegenbeispiel bauen, das gegen die R')],
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
+            '08': [('methode/08_Spezifikationsguete.md', '32', 'Grundsätze ordnungsmäßiger Modellierung')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '60-73', 'permissions": {')],
+            '11': [('methode/11_Nahtstellen-Register.md', '79-80', 'Schreibvorgänge und Zustandswechsel gege')],
+        }),
+    'A.5.5': ('grenze', 'Gesellschaftliche Auswirkungen bewerten (Energie, Arbeit und Kompetenz, Abhängigkeiten, breitere Risiken).',
+        {}),
+    'A.6.1.2': ('ja', 'Entwicklungsziele für eigene KI-gestützte Lösungen: Zuverlässigkeit, Datenschutz, Nachvollziehbarkeit von Anfang an.',
+        {
+            '05': [('hooks/tests/rot-beweis.sh', None, None)],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '60-73', 'permissions": {')],
+        }),
+    'A.6.1.3': ('ja', 'Geordnete Entwicklungs- und Änderungsverfahren mit Rollen, Freigaben, Risikoumgang.',
+        {
+            '01': [('vorlagen/sprint-NN.md', None, None)],
+            '12': [('methode/12_Lernschleife.md', '63', 'Freigabe vor der Aktivierung. Der Sammle'), ('methode/12_Lernschleife.md', '81', 'Gegenprobe. Nach Review und menschlicher'), ('methode/12_Lernschleife.md', '108', 'Werden Änderungen an Regeln, Hooks und G')],
+        }),
+    'A.6.2.2': ('ja', 'Anforderungen, Grenzen und Abnahmekriterien vor der Umsetzung festhalten.',
+        {
+            '08': [('methode/08_Spezifikationsguete.md', '32', 'Grundsätze ordnungsmäßiger Modellierung'), ('methode/08_Spezifikationsguete.md', '53', 'Steht der Aufwand für die Spec in einem'), ('methode/08_Spezifikationsguete.md', '64', 'Gleiche Konventionen, gleicher Abstrakti')],
+        }),
+    'A.6.2.3': ('ja', 'Entscheidungen, verworfene Wege, Abhängigkeiten und Stände so dokumentieren, dass sie nicht an Personen hängen.',
+        {
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '69-72', '4. Abweichungen werden protokolliert, be')],
+            '09': [('methode/09_Systembeschreibung.md', '28-35', 'Vier Fragen, vier Dateien')],
+            '11': [('methode/11_Nahtstellen-Register.md', '71', 'Für automatisierte Übergaben beschreibt'), ('methode/11_Nahtstellen-Register.md', '84', 'Ein Adapter ist unabhängig austauschbar,')],
+        }),
+    'A.6.2.4': ('ja', 'Prüfverfahren und Abnahmen für technische Korrektheit und Eignung im Betrieb.',
+        {
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '62', 'blinden Fleck: Dort fehlt ein Testfall.'), ('methode/05_Verifikation-statt-Behauptung.md', '77', 'im Skript selbst und in seiner Ausgabe (')],
+            '11': [('methode/11_Nahtstellen-Register.md', '66', 'Ein synthetischer Fehlerfall: Ein Demo-E'), ('methode/11_Nahtstellen-Register.md', '79-80', 'Schreibvorgänge und Zustandswechsel gege')],
+            '12': [('methode/12_Lernschleife.md', '78-82', 'Als einziges Gegenmittel erhält der Eint')],
+        }),
+    'A.6.2.5': ('ja', 'Einführung und Aktualisierung geordnet steuern, Nachweis, dass der freigegebene Stand aktiv ist.',
+        {
+            '04': [('methode/04_Deterministische-Guards.md', '77', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '359', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '110', 'pruefe "add Pfad im Unterordner"')],
+            '11': [('methode/11_Nahtstellen-Register.md', '18', 'Eine Korrektur ist im Hauptstand, aber d')],
+        }),
+    'A.6.2.6': ('teilweise', 'Betrieb überwachen: Qualitätsabfall, Modellwechsel, Kostenausreißer, wiederkehrende Störungen.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '33', 'Regeln altern mit dem Modell')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '34', 'Gelangt eine eingeschleuste Anweisung in'), ('methode/10_Fremdtext-ist-Daten.md', '84', 'Er hat einen harten Kostendeckel (bei Cl')],
+            '12': [('methode/12_Lernschleife.md', '28-30', '2. Aus den Belegen Vorschläge sammeln un')],
+        }),
+    'A.6.2.7': ('ja', 'Aktuelle technische Unterlagen zu Aufbau, Schnittstellen, Grenzen, Voraussetzungen.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '29', 'Eine Regel steht an genau einer Stelle.')],
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '62', 'blinden Fleck: Dort fehlt ein Testfall.'), ('methode/05_Verifikation-statt-Behauptung.md', '77', 'im Skript selbst und in seiner Ausgabe ('), ('methode/05_Verifikation-statt-Behauptung.md', '137', 'die Stelle der Beschreibung, die ihn bes')],
+            '09': [('methode/09_Systembeschreibung.md', '33', 'Geprüft wird gegen'), ('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
+        }),
+    'A.6.2.8': ('teilweise', 'Läufe, Werkzeugaufrufe, Freigaben, Sicherheitsereignisse nachvollziehbar protokollieren; Aufbewahrung regeln.',
+        {
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '151-153', 'Jedes Akzeptanzkriterium ist abgehakt')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '86', 'Er protokolliert seine Werkzeugaufrufe i')],
+            '12': [('methode/12_Lernschleife.md', '30', 'oder Ergänzungen vor, mit Belegverweisen')],
+        }),
+    'A.7.2': ('ja', 'Festlegen, welche Daten für Training, Auswertung und Kontext zulässig sind und welche Klassen ausgeschlossen bleiben; bei reinem Einsatz fremder Modelle begründen.',
+        {}),
+    'A.7.3': ('ja', 'Zulässige Quellen, Rechte, Lizenzen und Vertraulichkeit klären; gesperrte Quellen benennen.',
+        {
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '60-73', 'permissions": {')],
+        }),
+    'A.7.4': ('ja', 'Qualitätsmaßstäbe für Eingabedaten (aktuell, vollständig, widerspruchsfrei, relevant), Veraltetes bereinigen.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '33', 'Regeln altern mit dem Modell')],
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '137', 'die Stelle der Beschreibung, die ihn bes'), ('methode/05_Verifikation-statt-Behauptung.md', '157', 'Welche Beschreibung wird durch diesen Di')],
+            '08': [('methode/08_Spezifikationsguete.md', '32', 'Grundsätze ordnungsmäßiger Modellierung')],
+            '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben'), ('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
+        }),
+    'A.7.5': ('ja', 'Herkunft, Rechte, Prüfzeitpunkt und Vorrang im Konflikt nachvollziehbar halten.',
+        {
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli'), ('werkzeuge/herkunft-check.sh', None, None)],
+            '07': [('methode/07_Verortung.md', '14-15', 'Alle Angaben stammen aus den Projekt-Rep')],
+            '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
+            '12': [('methode/12_Lernschleife.md', '30', 'oder Ergänzungen vor, mit Belegverweisen')],
+        }),
+    'A.7.6': ('ja', 'Reproduzierbar regeln, wie Rohdaten gefiltert, verdichtet und bereinigt werden, ohne Sinnentstellung oder Abfluss.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '86', 'können Zahlen, Negationen oder Freigabev'), ('methode/03_Kontext-Budget.md', '95', 'Freigabevorbehalte und Referenz auf den')],
+            '06': [('werkzeuge/herkunft-check.sh', None, None)],
+            '09': [('methode/09_Systembeschreibung.md', '4', 'Dazwischen fehlt eine Ebene — und sie be'), ('methode/09_Systembeschreibung.md', '28', 'Vier Fragen, vier Dateien')],
+        }),
+    'A.8.2': ('ja', 'Nutzern verständliche, aktuelle Informationen zu Zweck, Voraussetzungen, Einschränkungen und menschlicher Aufsicht geben.',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '8-12', ', wie auch immer das Werkzeug sie nennt)')],
+            '04': [('hooks/README.md', None, None)],
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '94', 'Geprüfte Fläche und blinder Fleck')],
+            '07': [('methode/07_Verortung.md', '11', 'Grenze verläuft: was die Frameworks lief'), ('methode/07_Verortung.md', '120', 'Wann du besser eines der fünf nimmst')],
+            '09': [('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
+        }),
+    'A.8.3': ('teilweise', 'Erreichbarer, verbindlich bearbeiteter Meldeweg für Externe.',
+        {}),
+    'A.8.4': ('teilweise', 'Festlegen, wann, wie, an wen und in welcher Frist KI-Vorfälle kommuniziert werden, inkl. gesetzlicher Meldepflichten.',
+        {
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '82', 'Stiller Erfolg — die Befundklasse, die n')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '55', 'stehen nie auf der Liste der ohne Rückfr'), ('methode/10_Fremdtext-ist-Daten.md', '103', 'Kann der Assistent ohne Rückfrage senden')],
+            '12': [('methode/12_Lernschleife.md', '76', 'wird derselben ID als Wiederholung zugeo'), ('methode/12_Lernschleife.md', '82', 'mit dem Prüfnachweis auf „abgesichert“ g')],
+        }),
+    'A.8.5': ('teilweise', 'Informations- und Auskunftspflichten gegenüber Behörden, Prüfern, Kunden, Öffentlichkeit ermitteln und erfüllen.',
+        {
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '32', 'Drei Kategorien für die Selbstprüfung')],
+        }),
+    'A.9.2': ('ja', 'Verbindliche Abläufe für den KI-Einsatz: Rollen, Freigabestufen, Umgang mit Abweichungen, laufende Pflege.',
+        {
+            '12': [('methode/12_Lernschleife.md', '63', 'Freigabe vor der Aktivierung. Der Sammle')],
+        }),
+    'A.9.3': ('teilweise', 'Überprüfbare Ziele und Ansprüche für den KI-Einsatz auf Unternehmensebene (Qualität, Datenschutz, Sicherheit, Wirtschaftlichkeit).',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '33', 'Regeln altern mit dem Modell')],
+            '04': [('hooks/tests/test-guard.sh', None, None)],
+            '05': [('hooks/tests/rot-beweis.sh', None, None)],
+            '12': [('methode/12_Lernschleife.md', '28-30', '2. Aus den Belegen Vorschläge sammeln un')],
+        }),
+    'A.9.4': ('ja', 'Zulässige Einsatzfelder, Werkzeuge, Modelle und ausgeschlossene Datenklassen festlegen und im Betrieb absichern (Freigaben, Schulung, Kontrollen).',
+        {
+            '04': [('hooks/tests/test-guard.sh', None, None), ('hooks/ci-secret-scan.sh', None, None)],
+        }),
+    'A.10.2': ('teilweise', 'Verantwortung entlang der Liefer- und Nutzungskette klar abgrenzen: intern, Anbieter, Unterauftragnehmer, Kunden.',
+        {
+            '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
+            '11': [('methode/11_Nahtstellen-Register.md', '53', '3. Wer eine neue Falle bemerkt, trägt si')],
+            '12': [('methode/12_Lernschleife.md', '4', 'werden Vorschläge für technische Prüfung'), ('methode/12_Lernschleife.md', '63', 'Freigabe vor der Aktivierung. Der Sammle')],
+        }),
+    'A.10.3': ('ja', 'Anbieter, Werkzeuge, MCP-Server, Bibliotheken und Quellen vor und während des Einsatzes bewerten (Datenschutz, Training, Sicherheit, Lizenz, Änderungen).',
+        {
+            '03': [('methode/03_Kontext-Budget.md', '44', 'Die Regel steht dort wegen …'), ('methode/03_Kontext-Budget.md', '64', 'klarer Vorgabe, Doku, Aufräumen) auf mit')],
+            '10': [('methode/10_Fremdtext-ist-Daten.md', '27', 'Ein MCP-Server beschreibt seine Werkzeug'), ('methode/10_Fremdtext-ist-Daten.md', '33', 'ändern; der Client lädt sie in jeder Sit'), ('methode/10_Fremdtext-ist-Daten.md', '88-90', '6. Werkzeugbeschreibungen sind auch Frem')],
+        }),
+    'A.10.4': ('ja', 'Kundenanforderungen, Vertraulichkeit, Nutzungsrechte und Transparenz wahren; ehrlich über Arbeitsweise und Grenzen sprechen.',
+        {
+            '04': [('hooks/README.md', '20', 'Schutzmuster, projektspezifisch zu setze'), ('hooks/README.md', '59', 'Die Schutzmuster sucht der Guard in')],
+            '05': [('methode/05_Verifikation-statt-Behauptung.md', '94', 'Geprüfte Fläche und blinder Fleck')],
+            '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli'), ('werkzeuge/herkunft-check.sh', None, None)],
+        }),
+}
+ISO_OHNE_ZUORDNUNG = "derzeit ohne belegte Zuordnung"
+ISO_ANKER = "/#iso-42001"
+
+
+def iso_schluessel(control):
+    return tuple(int(x) for x in control[2:].split("."))
+
+
+def iso_zeile(methode_nr):
+    """„Bezug zu ISO/IEC 42001: …“ fuer die Methode mit der Nummer methode_nr ("01").
+
+    Aufklappbar (details/summary), damit die Kurzfassungen per Tastatur und auf dem Touchscreen
+    erreichbar sind; kein title (Codex-Pruefung #26, B1). Ohne Zuordnung eine einfache Zeile."""
+    eintraege = sorted((c for c, (_, _, fs) in ISO42001.items() if methode_nr in fs), key=iso_schluessel)
+    link = f'<a href="{ISO_ANKER}">was bei der Organisation bleibt</a>'
+    if not eintraege:
+        return f'<p class="klein">Bezug zu ISO/IEC 42001: {ISO_OHNE_ZUORDNUNG} · {link}</p>'
+
+    def nummer(c):
+        return c + (" (teilweise)" if ISO42001[c][0] == "teilweise" else "")
+    punkte = "\n".join(f"        <li>{nummer(c)}: {html.escape(ISO42001[c][1])}</li>" for c in eintraege)
+    return (f'<details class="klein">\n'
+            f'      <summary>Bezug zu ISO/IEC 42001: {", ".join(nummer(c) for c in eintraege)}</summary>\n'
+            f'      <ul>\n{punkte}\n      </ul>\n'
+            f'      <p>{link}</p>\n'
+            f'    </details>')
+
+
+def iso_fundstellen_pruefen(repo):
+    """Fehlerliste: Datei fehlt, Zeilen ausserhalb, Stichwort nicht in den Zeilen, falsche Methode."""
+    fehler = []
+    for c, (_, _, fundstellen) in sorted(ISO42001.items(), key=lambda e: iso_schluessel(e[0])):
+        for methode_nr, liste in fundstellen.items():
+            if not liste:
+                fehler.append(f"{c} → {methode_nr}: keine Fundstelle")
+            for pfad, zeilen, stichwort in liste:
+                if pfad.startswith("methode/") and not pfad.startswith(f"methode/{methode_nr}_"):
+                    fehler.append(f"{c} → {methode_nr}: {pfad} gehoert zu einer anderen Methode")
+                datei = repo / pfad
+                if not datei.is_file():
+                    fehler.append(f"{c} → {methode_nr}: {pfad} fehlt")
+                    continue
+                if zeilen is None:
+                    continue
+                von, _, bis = zeilen.partition("-")
+                von, bis = int(von), int(bis or von)
+                text = datei.read_text(encoding="utf-8").splitlines()
+                if bis > len(text):
+                    fehler.append(f"{c} → {methode_nr}: {pfad}:{zeilen} ausserhalb ({len(text)} Zeilen)")
+                elif stichwort not in "\n".join(text[von - 1:bis]):
+                    fehler.append(f"{c} → {methode_nr}: {pfad}:{zeilen} ohne „{stichwort}“ (verschoben?)")
+    return fehler
+
+
 # ---------- Markdown, nur das Noetigste ----------
 
 def slug_github(text):
@@ -335,6 +608,7 @@ def methodenseite(nr, gesamt, idx, m, datei, datum, vor, nach):
     </ul>
     <p class="callout"><a href="{quelle}">Volltext lesen: methode/{datei.name}</a><br>
     Stand {datum} · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
+    {iso_zeile(datei.name[:2])}
     <p class="klein">{" · ".join(navi)}</p>
   </div>
 </section>
@@ -427,6 +701,12 @@ def main():
         sys.exit(f"Abbruch: kein zfdw-ki-leitplanken unter {repo}")
     ausgabe, block = erzeuge(repo)
     sitemap_neu = sitemap_mit(block)
+    iso_fehler = iso_fundstellen_pruefen(repo)
+    if iso_fehler:
+        print("ISO/IEC 42001 — diese Fundstellen passen nicht mehr zum Repo:")
+        for f in iso_fehler:
+            print("  " + f)
+        sys.exit(1)
 
     if pruefen:
         abweichend = [str(p.relative_to(SITE)) for p, (_, _, inhalt) in ausgabe.items()
