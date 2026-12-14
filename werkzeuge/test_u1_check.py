@@ -203,6 +203,37 @@ class U1Check(unittest.TestCase):
         self.assertIsNotNone(abschnitt)
         self.assertGreaterEqual(abschnitt.group(0).count("data-u1="), 10)
 
+    def test_klonblock_und_links_auf_dem_u1_stand(self):
+        """Der Wiederholungsblock checkt genau data-u1-stand aus; Repo-Links in #u1 zeigen dorthin."""
+        text = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(stand_abweichungen(text), [])
+        # Rot-Beweis an derselben Seite: anderer Checkout-SHA, fehlender Checkout, alter Link.
+        stand = re.search(r'data-u1-stand="([0-9a-f]{40})"', text).group(1)
+        anders = "0" * 40
+        self.assertTrue(stand_abweichungen(text.replace(f"git checkout {stand}", f"git checkout {anders}")))
+        self.assertTrue(stand_abweichungen(re.sub(r"\$ git checkout [0-9a-f]{40}\n", "", text)))
+        self.assertTrue(stand_abweichungen(text.replace(f"/tree/{stand}/", f"/tree/{anders}/", 1)))
+
+    def test_einstieg_ohne_einzigen_teil(self):
+        text = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("einzige Teil", text)
+
+
+def stand_abweichungen(text):
+    """Abweichungen zwischen data-u1-stand, git checkout im Klonblock und Repo-Links in #u1."""
+    abschnitt = re.search(r'<section id="u1" data-u1-stand="([0-9a-f]{40})".*?</section>', text, re.S)
+    if not abschnitt:
+        return ["section#u1 mit data-u1-stand fehlt"]
+    stand, body = abschnitt.group(1), abschnitt.group(0)
+    fehler = []
+    checkouts = re.findall(r"git checkout ([0-9a-f]{7,40})", body)
+    if checkouts != [stand]:
+        fehler.append(f"Klonblock: git checkout {checkouts} statt [{stand}]")
+    for sha in re.findall(r"zfdw-ki-leitplanken/(?:tree|blob)/([0-9a-f]{7,40})/", body):
+        if sha != stand:
+            fehler.append(f"Link auf {sha} statt {stand}")
+    return fehler
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

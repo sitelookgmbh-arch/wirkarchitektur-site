@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
   await page.goto('http://localhost:8765/');
   const result = await page.evaluate(() => ({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,nav:[...document.querySelectorAll('header nav a')].map(a=>a.textContent)}));
   assert.ok(result.scrollWidth <= width);
-  assert.deepEqual(result.nav,['Einstieg','Werkbank','Methode','Guard','Mit sitelook','Kontakt']);
+  assert.deepEqual(result.nav,['Einstieg','Werkbank','Methode','Guard','Untersuchung U1','Mit sitelook','Kontakt']);
   console.log(JSON.stringify(result));
   await page.locator('#einstieg a[href="#mit-sitelook"]').click();
   assert.equal(new URL(page.url()).hash,'#mit-sitelook');

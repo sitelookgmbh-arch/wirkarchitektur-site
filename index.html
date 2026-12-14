@@ -39,6 +39,7 @@
     <a href="#werkbank">Werkbank</a>
     <a href="/methode/">Methode</a>
     <a href="#guard">Guard</a>
+    <a href="#u1">Untersuchung U1</a>
     <a href="#mit-sitelook">Mit sitelook</a>
     <a href="#kontakt">Kontakt</a>
   </nav>
@@ -68,8 +69,9 @@
     <p>
       Für Teams und Einzelne, die mit Claude Code, Codex oder einem anderen Assistenten in einem
       echten Repo arbeiten. Der erste
-      Schritt ist der Guard — der einzige Teil, dessen Fehlen echten Schaden anrichten kann. Er
-      prüft Befehle, die der Assistent über sein Shell-Werkzeug absetzt, und blockt
+      Schritt ist der Guard. Er begrenzt bestimmte Git-Vorgänge des Assistenten und ist die
+      erste von drei Schichten. Er prüft Befehle, die der Assistent über sein Shell-Werkzeug
+      absetzt, und blockt
       <code>git add</code> sowie <code>git commit</code> mit Pfaden oder <code>-a</code>, wenn
       sie eine geschützte Datei neu stagen würden, auch dann, wenn ihr Name im Befehl gar nicht
       vorkommt. Liegt eine geschützte Datei schon unverändert im Index, lässt er jeden Befehl
@@ -449,13 +451,15 @@ Fail-closed ohne jq:
   </p>
 </section>
 
-<section id="u1" data-u1-stand="a9b1f99dd413004168c6dfabfef84fb3d16baebe">
+<section id="u1" data-u1-stand="a02e364079f685f740df55d58d702a61580c22b7">
   <h2>Untersuchung U1: Was das KI-Review am Guard fand</h2>
 
   <p class="lead">
     Wir haben <span data-u1="runden">18</span> Review-Runden zweier KI-Prüfer an diesem Guard
-    ausgewertet: <span data-u1="befunde">72</span> Befunde, darunter
-    <span data-u1="umgehungen">32</span> Umgehungen. Seit der Guard nur noch ausdrücklich
+    ausgewertet: <span data-u1="befunde">72</span> Reviewbefunde, davon
+    <span data-u1="umgehungen">32</span> als Umgehung kodiert. Die Prüfer haben statisch geprüft;
+    zwei dieser historischen Umgehungen, die Gegenprobe der Runde A6, sind zusätzlich durch
+    Ausführung nachvollzogen. Seit der Guard nur noch ausdrücklich
     gelistete Befehlsformen zulässt (Positivliste), meldeten die Prüfer in
     <span data-u1="runden_mit_positivliste#">7</span> weiteren Runden
     <span data-u1="umgehungen_mit_positivliste">15</span> Umgehungen, davon keine mehr aus den
@@ -467,8 +471,8 @@ Fail-closed ohne jq:
   <h3 id="u1-nachweis">Nachweis</h3>
   <p>
     Bericht, Rohdaten und Messskripte liegen im Repo unter
-    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/tree/a9b1f99dd413004168c6dfabfef84fb3d16baebe/untersuchungen/u1-guard-haertung"><code>untersuchungen/u1-guard-haertung/</code></a>, Stand
-    <code>a9b1f99</code>. Es ist eine retrospektive, explorative Fallstudie über einen Fall:
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/tree/a02e364079f685f740df55d58d702a61580c22b7/untersuchungen/u1-guard-haertung"><code>untersuchungen/u1-guard-haertung/</code></a>, Stand
+    <code>a02e364</code>. Es ist eine retrospektive, explorative Fallstudie über einen Fall:
     Wir haben die Review-Runden an zwei Pull Requests nachträglich kodiert, nicht vorab
     geplant.
   </p>
@@ -532,9 +536,10 @@ Fail-closed ohne jq:
   <figure>
     <pre><code>$ git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken
 $ cd zfdw-ki-leitplanken
+$ git checkout a02e364079f685f740df55d58d702a61580c22b7
 $ python3 untersuchungen/u1-guard-haertung/messung/auswerten.py --pruefen
 U1-Auswertung passt zu den Rohdaten.</code></pre>
-    <figcaption>Wiederholung: rechnet die meisten Kennzahlen aus den Rohdaten neu, übernimmt sieben aus gespeicherten Messergebnissen (Mutantenkurve und Gegenfälle) und vergleicht alle mit dem Bericht. Die CI des Repos führt dazu die Gegenfälle und die Mutantenkurve neu aus.</figcaption>
+    <figcaption>Wiederholung am Stand dieser Seite: <code>auswerten.py --pruefen</code> rechnet die meisten Kennzahlen aus den Rohdaten neu, übernimmt sieben aus gespeicherten Messergebnissen (Mutantenkurve und Gegenfälle) und prüft, ob die gespeicherte Auswertung und die Endkodierung dazu passen. Ob der Berichtstext dieselben Zahlen nennt, prüft <code>test_u1.py</code>. Die CI des Repos führt dazu die Gegenfälle und die Mutantenkurve neu aus.</figcaption>
   </figure>
 
   <p>
@@ -681,7 +686,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>37,8 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>38,3 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
