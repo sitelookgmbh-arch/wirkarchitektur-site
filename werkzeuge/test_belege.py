@@ -128,9 +128,25 @@ def fehler_abschnitt(abschnitt, eintraege):
     eintraege: die Belege dieser Seite in Seitenreihenfolge (methodenseiten.belege_fuer). Je
     Listenpunkt darf hoechstens ein q.zitat-original stehen, und nur, wenn der Eintrag ein
     zitat_original hat; sein Inhalt muss genau dessen Text sein. Nur dieses Element ist von der
-    Wortpruefung ausgenommen. Einleitung, Aussage, Grenze, Quelle und Widerspruch werden geprueft."""
+    Wortpruefung ausgenommen. Einleitung, Aussage, Grenze, Quelle und Widerspruch werden geprueft.
+
+    Struktur (Rework #27): Der Generator schreibt genau eine Liste mit genau einem <li> ohne
+    Attribute je Beleg, ohne Verschachtelung. Jede andere Listenstruktur wird abgewiesen, sonst
+    koennte ein inneres </li> einen Listenpunkt vorzeitig beenden (Codex P09/P10/P25)."""
     f = []
+    alle_li = len(re.findall(r"<li\b", abschnitt))
+    nackte_li = len(re.findall(r"<li>", abschnitt))
+    listen = len(re.findall(r"<(?:ul|ol)\b", abschnitt))
+    if listen != 1:
+        f.append(f"{listen} Listen statt genau einer")
+    if alle_li != len(eintraege):
+        f.append(f"{alle_li} <li> im Abschnitt, {len(eintraege)} Belege")
+    if nackte_li != alle_li:
+        f.append(f"{alle_li - nackte_li} <li> mit Attributen")
     punkte = re.findall(r"<li>(.*?)</li>", abschnitt, re.S)
+    for i, punkt in enumerate(punkte, 1):
+        if re.search(r"<(?:ul|ol|li)\b", punkt):
+            f.append(f"Listenpunkt {i} enthält eine Liste oder einen weiteren Listenpunkt")
     if len(punkte) != len(eintraege):
         f.append(f"{len(punkte)} Listenpunkte, {len(eintraege)} Belege")
     ausserhalb = re.sub(r"<li>.*?</li>", " ", abschnitt, flags=re.S)
@@ -347,6 +363,49 @@ class Rotprobe(unittest.TestCase):
         fremd["grenze"] += " Das gilt garantiert."
         fehler = fehler_abschnitt(methodenseiten.belege_abschnitt("02", d), methodenseiten.belege_fuer("02", d))
         self.assertTrue(any(fremd["id"] in x and "garantiert" in x for x in fehler), fehler)
+
+    def abschnitt_mit_zitat(self):
+        """Methode 01, zweiter Beleg (caid-worktrees) mit Originalzitat „garantiert“."""
+        d = copy.deepcopy(self.daten)
+        self.zweiter_beleg(d, "01")["zitat_original"] = {"text": "garantiert", "fundstelle": "S. 1"}
+        return methodenseiten.belege_abschnitt("01", d), methodenseiten.belege_fuer("01", d)
+
+    def test_p09_zitat_in_unterliste(self):
+        abschnitt, eintraege = self.abschnitt_mit_zitat()
+        q = '<q class="zitat-original">garantiert</q>'
+        self.assertEqual(fehler_abschnitt(abschnitt, eintraege), [], "Vorbedingung: regulär grün")
+        verschachtelt = abschnitt.replace(q, f"<ul><li>{q}</li></ul>", 1)
+        self.assertNotEqual(verschachtelt, abschnitt)
+        self.assertTrue(fehler_abschnitt(verschachtelt, eintraege))
+
+    def test_p10_zitat_in_unterliste_mit_attribut(self):
+        abschnitt, eintraege = self.abschnitt_mit_zitat()
+        q = '<q class="zitat-original">garantiert</q>'
+        verschachtelt = abschnitt.replace(q, f'<ul><li class="fremd">{q}</li></ul>', 1)
+        fehler = fehler_abschnitt(verschachtelt, eintraege)
+        self.assertTrue(any("<li>" in x or "Attribut" in x or "Liste" in x for x in fehler), fehler)
+
+    def test_p25_vierter_listenpunkt_durch_verschachtelung(self):
+        abschnitt, eintraege = self.abschnitt_mit_zitat()
+        self.assertEqual(len(eintraege), 3)
+        q = '<q class="zitat-original">garantiert</q>'
+        verschachtelt = abschnitt.replace(q, f"{q}<ul><li>Das wirkt garantiert.</li></ul>", 1)
+        fehler = fehler_abschnitt(verschachtelt, eintraege)
+        self.assertIn("4 <li> im Abschnitt, 3 Belege", fehler)
+
+    def test_p08_zusaetzlicher_listenpunkt(self):
+        abschnitt, eintraege = self.abschnitt_mit_zitat()
+        mehr = abschnitt.replace("</ul>", "  <li>Das wirkt garantiert.</li>\n    </ul>", 1)
+        fehler = fehler_abschnitt(mehr, eintraege)
+        self.assertTrue(any("4" in x and "3 Belege" in x for x in fehler), fehler)
+
+    def test_p21_widerspruch_und_zitat_erlaubt(self):
+        # Methode 03: Hauptbeleg mit Widerspruch und erlaubtem Originalzitat bleibt gruen.
+        d = copy.deepcopy(self.daten)
+        mit = next(x for x in d["belege"] if x.get("widerspruch") and x["methode"] == "03")
+        mit["zitat_original"] = {"text": "garantiert", "fundstelle": "S. 3"}
+        self.assertEqual(fehler_abschnitt(methodenseiten.belege_abschnitt("03", d),
+                                          methodenseiten.belege_fuer("03", d)), [])
 
     def test_zitat_element_muss_zum_eintrag_passen(self):
         # Sonst waere das Element selbst die Luecke: q.zitat-original ohne oder mit fremdem Text.
