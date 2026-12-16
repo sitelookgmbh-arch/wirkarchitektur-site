@@ -65,6 +65,21 @@
 </section>
 
 <section>
+  <h2>Was die Forschung dazu zeigt</h2>
+  <div>
+    <p>Was fremde Studien zu dieser Methode gemessen haben, je mit der Grenze der Messung. Wir zeigen nur Studien ab Oktober 2025 mit DOI oder arXiv-ID und haben jede Zahl im Original nachgelesen. Sie stützen oder begrenzen die Methode; ob sie in einem bestimmten Repo wirkt, zeigen sie nicht. Stand 16.12.2026.</p>
+    <ul>
+      <li>Fehlten der Aufgabe wichtige Angaben, sank die Lösungsquote von Claude Sonnet 4.5 von 70,8 auf 54,8 %; durften die Agenten zurückfragen, kamen sie auf 69,4 bis 70,4 %. <em>Grenze:</em> SWE-bench Verified, künstlich unterspezifiziert; der simulierte Nutzer kannte die volle Aufgabe, die Werte sind also eine Obergrenze für echte Rückfragen.
+      <br><span class="klein">Edwards und Schuster (2026): Ask or Assume? Uncertainty-Aware Clarification-Seeking in Coding Agents. Findings of EMNLP 2026. <a href="https://doi.org/10.18653/2026.findings-emnlp.15">doi:10.18653/2026.findings-emnlp.15</a> · Abschn. 3.2; Abschn. 4, Abb. 2 · Belegkraft hoch</span></li>
+      <li>Mehrdeutige Anforderungen senkten die Quote richtiger Lösungen im Mittel um 7,22 Punkte; die Modelle hielten die meisten Anforderungen für mehrdeutig, mit einer Präzision um 50 %. <em>Grenze:</em> Codeerzeugung auf Funktionsebene ohne Agent und ohne Rückfrage, sechs Modelle mit Stand bis Anfang 2025.
+      <br><span class="klein">Yang u. a. (2026): Clarity Is Not Assumed: Understanding LLM-Based Code Generation under Ambiguous Requirements. ASE 2026. <a href="https://doi.org/10.1145/3832783.3834403">doi:10.1145/3832783.3834403</a> · Abschn. 5.2, Tab. 4; Tab. 6 · Belegkraft mittel</span></li>
+      <li>Bei 250 unterspezifizierten Aufgaben lösten Agenten ohne Klärung 22,4 %, mit Rückfragen 35,6 % (GPT-5, 5,1 Fragen) bzw. 36,8 % (CLARITI, 3,0 Fragen), voll spezifiziert 41,6 %; weniger, gezieltere Fragen reichten. <em>Grenze:</em> Simulierter Nutzer mit Vollwissen, ausführender Agent OpenHands mit einem offenen 36B-Modell, umgeschriebene SWE-bench-Aufgaben.
+      <br><span class="klein">Vijayvargiya u. a. (2026): Asking What Matters: Reward-Driven Clarification for Software Engineering Tasks. Preprint (arXiv). <a href="https://arxiv.org/abs/2604.14624">arXiv:2604.14624</a> · Abschn. 6.4 · Belegkraft mittel</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
   <h2>Im Volltext</h2>
   <div>
     <p>Diese Seite ist der Einstieg. Begründungen, Beispiele und Grenzen stehen im Volltext —

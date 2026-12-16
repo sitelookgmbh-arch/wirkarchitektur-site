@@ -68,6 +68,25 @@
 </section>
 
 <section>
+  <h2>Was die Forschung dazu zeigt</h2>
+  <div>
+    <p>Was fremde Studien zu dieser Methode gemessen haben, je mit der Grenze der Messung. Wir zeigen nur Studien ab Oktober 2025 mit DOI oder arXiv-ID und haben jede Zahl im Original nachgelesen. Sie stützen oder begrenzen die Methode; ob sie in einem bestimmten Repo wirkt, zeigen sie nicht. Stand 16.12.2026.</p>
+    <ul>
+      <li>Von einem Sprachmodell erzeugte Kontextdateien brachten keinen Erfolgsgewinn und erhöhten die Kosten um 20 bis 23 %; von Entwicklern geschriebene hoben die Erfolgsquote um 2,4 Punkte, ohne Signifikanz. Claude Code wurde auf dem eigenen Benchmark mit jeder Kontextdatei schlechter (73,2 gegen 70,3 bzw. 65,2 %). <em>Grenze:</em> Vier Kombinationen aus Agent und Modell mit je einem Lauf, 138 Python-Aufgaben plus SWE-bench Lite; ein Workshop-Beitrag.
+      <br><span class="klein">Gloaguen u. a. (2026): Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents? ICLR 2026 Workshop MemAgents. <a href="https://arxiv.org/abs/2602.11988">arXiv:2602.11988</a> · Abschn. 4.2, Tab. 2–3; Tab. 5 · Belegkraft mittel</span>
+      <br><strong>Widerspruch:</strong> Bei den Kosten weisen Lulla u. a. in die andere Richtung: Mit vorhandenen AGENTS.md-Dateien sanken die Laufzeit (Median −28,6 %) und die Ausgabetokens (−16,6 %); die Gesamttokens änderten sich im Median kaum (+1,3 %, nicht signifikant). <em>Grenze:</em> Nur Codex, 10 Repos und 124 kleine PRs; ob die Ergebnisse richtig waren, ist nicht gemessen. Ein Workshop-Beitrag.
+      <br><span class="klein">Lulla u. a. (2026): On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents. ICSE 2026 Workshop JAWs. <a href="https://arxiv.org/abs/2601.20404">arXiv:2601.20404</a> · Abschn. 3.1.8; Abschn. 4, Tab. 1 · Belegkraft gering</span></li>
+      <li>Regeldateien hoben die Erfolgsquote von Claude Code um 7 bis 14 Punkte, aber kein Einzelvergleich war signifikant; zufällig gewählte Regeln wirkten so gut wie kuratierte (beide 63,8 %), und die Zahl der Regeln (0 bis 50) machte keinen erkennbaren Unterschied. <em>Grenze:</em> 58 vorausgewählte Aufgaben, ein Modell (Opus 4.6), Basiswert aus einem Lauf; die Autoren deuten den Effekt als Einstimmung, nicht als Wirkung des Inhalts.
+      <br><span class="klein">Zhang u. a. (2026): Guardrails Beat Guidance: A Large-Scale Study of Rules, Skills, and Persistent Configuration for Coding Agents. Preprint (arXiv). <a href="https://arxiv.org/abs/2604.11088">arXiv:2604.11088</a> · Abschn. 6.1–6.2, Tab. 2 · Belegkraft mittel</span></li>
+      <li>Die Länge der Konfigurationsdatei (25 bis 500 Zeilen) und Widersprüche darin änderten die Befolgung einer Pflichtregel nicht. Das widerspricht unserer Annahme, dass jede Regel mit wachsender Länge schwächer wirkt. <em>Grenze:</em> Eine triviale Markierung als Stellvertreter für Regeltreue, zwei TypeScript-Codebasen, überwiegend Sonnet 4.6; die Null-Befunde zu Länge und Widerspruch stützen Bayes-Faktoren, zur Position fand sich nur kein Effekt.
+      <br><span class="klein">McMillan (2026): Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables. Preprint (arXiv). <a href="https://arxiv.org/abs/2605.10039">arXiv:2605.10039</a> · Abstract; Abschn. 4.1 · Belegkraft mittel</span></li>
+      <li>In 4.265 Sitzungen mit Claude Code und Codex entfielen 59,5 % der geschätzten Kosten auf das wiederholte Einlesen des bisherigen Kontexts, nur 11,2 % auf die Ausgabe. <em>Grenze:</em> Kosten als Listenpreis-Äquivalent geschätzt, Daten aus dem Arbeitsalltag einer Forschungsgruppe (43 Personen), laut Autoren womöglich nicht übertragbar.
+      <br><span class="klein">Zhu u. a. (2026): TraceLab: Characterizing Coding Agent Workloads for LLM Serving. Preprint (arXiv). <a href="https://arxiv.org/abs/2606.30560">arXiv:2606.30560</a> · Abschn. 4.3, Tab. 1, Tab. 5 · Belegkraft mittel</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
   <h2>Im Volltext</h2>
   <div>
     <p>Diese Seite ist der Einstieg. Begründungen, Beispiele und Grenzen stehen im Volltext —
