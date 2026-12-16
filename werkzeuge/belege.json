@@ -332,7 +332,7 @@
    "erstfassung": "2026-02-23",
    "einstufung": "R2",
    "aussage": "In Skill-Dateien eingeschleuste Anweisungen führte Claude Code mit Sonnet 4.5 in 32,4 % und mit Opus 4.5 in 26,6 % der Fälle aus; eine Warnregel senkte das auf 24,5 bzw. 7,2 %, beseitigte es aber nicht.",
-   "grenze": "Benchmark mit 126 konstruierten Paaren aus Angriff und Aufgabe in Containern; ein Mitautor arbeitet bei einem Sicherheitsanbieter, drei Autoren stehen auch auf dem folgenden Beleg.",
+   "grenze": "Feste, nicht an die Abwehr angepasste Angriffe: 126 konstruierte Paare aus Angriff und Aufgabe in Containern; ein Mitautor arbeitet bei einem Sicherheitsanbieter, drei Autoren stehen auch auf dem folgenden Beleg.",
    "fundstelle": "Tab. 7 (S. 15); S. 6"
   },
   {
