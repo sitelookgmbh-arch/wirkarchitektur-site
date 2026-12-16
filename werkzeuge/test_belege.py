@@ -12,7 +12,8 @@ Was geprueft wird:
 - jede Seite mit Belegen traegt den Abschnitt vor „Im Volltext“, jede ohne traegt ihn nicht;
 - hoechstens vier Belege je Seite, R3 zuerst;
 - Drift: der Abschnitt in der Seite ist genau das, was der Generator aus belege.json erzeugt;
-- Verbotswoerter im Abschnitt; erlaubt nur im Feld „zitat_original“ eines Eintrags (B1);
+- Verbotswoerter im Abschnitt; erlaubt nur im gerenderten Originalzitat (q.zitat-original) des
+  eigenen Eintrags, dessen Inhalt genau dessen „zitat_original“ sein muss (B1, Fixrunde 2);
 - Widerspruchsregel: hoechstens ein Widerspruch je Hauptbeleg, darf R1 sein, zaehlt nicht zu
   den vier Belegen und steht im Listenpunkt seines Hauptbelegs (B2).
 Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt.
@@ -112,17 +113,35 @@ def fehler_daten(daten):
     return f
 
 
-def fehler_woerter(text, erlaubt=()):
-    """Verbotswoerter im Abschnitt. Ausgenommen ist nur der Wortlaut aus „zitat_original“
-    (erlaubt: die Zitattexte der Eintraege); Anfuehrungszeichen allein sind keine Ausnahme."""
+def fehler_woerter(text):
+    """Verbotswoerter in einem Text ohne jede Ausnahme (Markup entfernt, Entities aufgeloest)."""
     text = html.unescape(re.sub(r"<[^>]+>", " ", text))
-    for z in erlaubt:
-        text = text.replace(z, " ")
     return sorted({m.group(0) for m in VERBOTEN.finditer(text)})
 
 
-def zitate(daten):
-    return [b["zitat_original"]["text"] for b in daten["belege"] if b.get("zitat_original")]
+ZITAT = re.compile(r'<q class="' + methodenseiten.ZITAT_KLASSE + r'">(.*?)</q>', re.S)
+
+
+def fehler_abschnitt(abschnitt, eintraege):
+    """Verbotswoerter im Abschnitt einer Seite, die Ausnahme an die Stelle gebunden (Fixrunde 2).
+
+    eintraege: die Belege dieser Seite in Seitenreihenfolge (methodenseiten.belege_fuer). Je
+    Listenpunkt darf hoechstens ein q.zitat-original stehen, und nur, wenn der Eintrag ein
+    zitat_original hat; sein Inhalt muss genau dessen Text sein. Nur dieses Element ist von der
+    Wortpruefung ausgenommen. Einleitung, Aussage, Grenze, Quelle und Widerspruch werden geprueft."""
+    f = []
+    punkte = re.findall(r"<li>(.*?)</li>", abschnitt, re.S)
+    if len(punkte) != len(eintraege):
+        f.append(f"{len(punkte)} Listenpunkte, {len(eintraege)} Belege")
+    ausserhalb = re.sub(r"<li>.*?</li>", " ", abschnitt, flags=re.S)
+    f += [f"außerhalb der Listenpunkte: {w}" for w in fehler_woerter(ausserhalb)]
+    for b, punkt in zip(eintraege, punkte):
+        gefunden = ZITAT.findall(punkt)
+        soll = [methodenseiten.zitat_html(b["zitat_original"]["text"])] if b.get("zitat_original") else []
+        if gefunden != soll:
+            f.append(f"{b['id']}: Originalzitat {gefunden!r} passt nicht zu zitat_original {soll!r}")
+        f += [f"{b['id']}: {w}" for w in fehler_woerter(ZITAT.sub(" ", punkt))]
+    return f
 
 
 class Daten(unittest.TestCase):
@@ -188,7 +207,7 @@ class Seiten(unittest.TestCase):
         for nr in METHODEN:
             for abschnitt in ABSCHNITT.findall(seite(nr).read_text(encoding="utf-8")):
                 with self.subTest(methode=nr):
-                    self.assertEqual(fehler_woerter(abschnitt, zitate(self.daten)), [])
+                    self.assertEqual(fehler_abschnitt(abschnitt, methodenseiten.belege_fuer(nr, self.daten)), [])
 
     def test_widerspruch_im_listenpunkt_seines_hauptbelegs(self):
         # B2: je Hauptbeleg genau ein Listenpunkt; der Widerspruch hat keinen eigenen.
@@ -288,7 +307,7 @@ class Rotprobe(unittest.TestCase):
     def test_m2_anfuehrungszeichen_sind_keine_ausnahme(self):
         # Gegenprobe M2 (Codex-Pruefung #27, B1).
         self.assertTrue(fehler_woerter("<li>Das ist „garantiert“ wirksam.</li>"))
-        self.assertTrue(fehler_woerter("<li>Die Autoren schreiben „nie“.</li>", ["never"]))
+        self.assertTrue(fehler_woerter("<li>Die Autoren schreiben „nie“.</li>"))
 
     def test_zitat_original_erlaubt_nur_seinen_wortlaut(self):
         d = copy.deepcopy(self.daten)
@@ -296,12 +315,51 @@ class Rotprobe(unittest.TestCase):
         b = next(x for x in d["belege"] if x["id"] == self.gut["id"])
         b["zitat_original"] = {"text": "never zero, but nie ganz", "fundstelle": "S. 1"}
         abschnitt = methodenseiten.belege_abschnitt(nr, d)
-        self.assertIn("Im Original (S. 1): „never zero, but nie ganz“", abschnitt)
-        self.assertEqual(fehler_woerter(abschnitt, zitate(d)), [])
+        self.assertIn('Im Original (S. 1): <q class="zitat-original">never zero, but nie ganz</q>', abschnitt)
+        self.assertEqual(fehler_abschnitt(abschnitt, methodenseiten.belege_fuer(nr, d)), [])
         # Dasselbe Wort ausserhalb des Zitats bleibt verboten.
         b["aussage"] += " Das wirkt nie."
-        self.assertTrue(fehler_woerter(methodenseiten.belege_abschnitt(nr, d), zitate(d)))
+        self.assertTrue(fehler_abschnitt(methodenseiten.belege_abschnitt(nr, d), methodenseiten.belege_fuer(nr, d)))
         self.assertTrue(self.kaputt(zitat_original={"text": "x"}))
+
+    def zweiter_beleg(self, d, nr):
+        """Ein Hauptbeleg der Seite nr, der nicht der erste ist (Vorgabe Fixrunde 2)."""
+        eintraege = methodenseiten.belege_fuer(nr, d)
+        self.assertGreaterEqual(len(eintraege), 2, f"Methode {nr} braucht zwei Belege")
+        return next(x for x in d["belege"] if x["id"] == eintraege[1]["id"])
+
+    def test_f1_zitat_gibt_aussage_desselben_belegs_nicht_frei(self):
+        # Gegenprobe Codex F1 an einem Beleg, der nicht der erste ist.
+        d = copy.deepcopy(self.daten)
+        b = self.zweiter_beleg(d, "01")
+        b["zitat_original"] = {"text": "garantiert", "fundstelle": "S. 1"}
+        self.assertEqual(fehler_abschnitt(methodenseiten.belege_abschnitt("01", d),
+                                          methodenseiten.belege_fuer("01", d)), [])
+        b["aussage"] += " Das wirkt garantiert."
+        fehler = fehler_abschnitt(methodenseiten.belege_abschnitt("01", d), methodenseiten.belege_fuer("01", d))
+        self.assertTrue(any(b["id"] in x and "garantiert" in x for x in fehler), fehler)
+
+    def test_f1_zitat_gibt_fremde_seite_nicht_frei(self):
+        # Zitat mit Verbotswort auf Methode 01, dasselbe Wort im Fliesstext auf Methode 02.
+        d = copy.deepcopy(self.daten)
+        self.zweiter_beleg(d, "01")["zitat_original"] = {"text": "garantiert", "fundstelle": "S. 1"}
+        fremd = self.zweiter_beleg(d, "02")
+        fremd["grenze"] += " Das gilt garantiert."
+        fehler = fehler_abschnitt(methodenseiten.belege_abschnitt("02", d), methodenseiten.belege_fuer("02", d))
+        self.assertTrue(any(fremd["id"] in x and "garantiert" in x for x in fehler), fehler)
+
+    def test_zitat_element_muss_zum_eintrag_passen(self):
+        # Sonst waere das Element selbst die Luecke: q.zitat-original ohne oder mit fremdem Text.
+        d = copy.deepcopy(self.daten)
+        nr = "03"
+        abschnitt = methodenseiten.belege_abschnitt(nr, d)
+        eingeschleust = abschnitt.replace("</li>", ' <q class="zitat-original">garantiert</q></li>', 1)
+        self.assertTrue(any("Originalzitat" in x for x in fehler_abschnitt(eingeschleust, methodenseiten.belege_fuer(nr, d))))
+        b = self.zweiter_beleg(d, nr)
+        b["zitat_original"] = {"text": "nie", "fundstelle": "S. 2"}
+        anders = methodenseiten.belege_abschnitt(nr, d).replace(
+            '<q class="zitat-original">nie</q>', '<q class="zitat-original">nie und garantiert</q>')
+        self.assertTrue(any("Originalzitat" in x for x in fehler_abschnitt(anders, methodenseiten.belege_fuer(nr, d))))
 
     def test_b2_widerspruchsregel(self):
         d = copy.deepcopy(self.daten)

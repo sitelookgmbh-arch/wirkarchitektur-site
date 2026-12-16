@@ -274,14 +274,24 @@ ISO_ANKER = "/#iso-42001"
 # Hauptbelegs, dem er widerspricht – hoechstens einer je Hauptbeleg (ein Objekt, keine Liste),
 # gekennzeichnet mit „Widerspruch:“ im selben Listenpunkt. Er darf R1 sein und zaehlt nicht zu
 # den hoechstens vier Belegen je Seite.
-# Woertliche Zitate (B1): Nur das optionale Feld „zitat_original“ ({"text", "fundstelle"}) gibt
-# Originalwortlaut wieder; nur dort ist ein Verbotswort erlaubt.
+# Woertliche Zitate (B1, Fixrunde 2): Nur das optionale Feld „zitat_original“ ({"text",
+# "fundstelle"}) gibt Originalwortlaut wieder. Es steht im Listenpunkt seines Belegs in einem
+# eigenen Element <q class="zitat-original">; nur innerhalb dieses Elements, und nur mit genau dem
+# Text des eigenen Eintrags, ist ein Verbotswort erlaubt.
 # Pruefregeln: werkzeuge/test_belege.py.
 BELEGE_DATEI = SITE / "werkzeuge" / "belege.json"
 BELEGE_MAX = 4
 BELEGE_TITEL = "Was die Forschung dazu zeigt"
 # Belegkraft neutral benannt: Ein Beleg kann die Methode auch begrenzen oder ihr widersprechen.
 BELEGKRAFT = {"R3": "Belegkraft hoch", "R2": "Belegkraft mittel", "R1": "Belegkraft gering"}
+
+
+ZITAT_KLASSE = "zitat-original"
+
+
+def zitat_html(text):
+    """Inhalt des Elements q.zitat-original, wie ihn Generator und Test gleich bilden."""
+    return typografie(html.escape(text, quote=False))
 
 
 def lade_belege(datei=None):
@@ -324,7 +334,7 @@ def belege_abschnitt(methode_nr, daten=None):
         if b.get("zitat_original"):
             z = b["zitat_original"]
             zitat = (f'\n      <br><span class="klein">Im Original ({t(z["fundstelle"])}): '
-                     f'„{t(z["text"])}“</span>')
+                     f'<q class="{ZITAT_KLASSE}">{zitat_html(z["text"])}</q></span>')
         if w:
             gegen = (f'\n      <br><strong>Widerspruch:</strong> {t(w["aussage"])} <em>Grenze:</em> {t(w["grenze"])}'
                      f'\n      <br><span class="klein">{beleg_quelle(w)} · {t(w["fundstelle"])} · '

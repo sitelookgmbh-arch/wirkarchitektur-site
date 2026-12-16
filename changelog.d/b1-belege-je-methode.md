@@ -6,6 +6,7 @@ Added
   offen, dass die gemessene Länge der Konfigurationsdatei unserer Annahme widerspricht.
   Quelle ist `werkzeuge/belege.json`; der Generator erzeugt den Abschnitt, `test_belege.py`
   prüft Kennungen, Grenze, Einstufung, gültiges Datum, Drift und Verbotswörter, je mit
-  Gegenprobe. Wörtlicher Originaltext steht nur im Feld `zitat_original`; nur dort ist ein
-  Verbotswort erlaubt. Ein Widerspruch steht höchstens einmal je Beleg in dessen Listenpunkt
+  Gegenprobe. Wörtlicher Originaltext steht nur im Feld `zitat_original` und erscheint im
+  Listenpunkt seines Belegs als `<q class="zitat-original">`; nur dort, und nur mit genau diesem
+  Text, ist ein Verbotswort erlaubt. Ein Widerspruch steht höchstens einmal je Beleg in dessen Listenpunkt
   und zählt nicht zu den vier Belegen.
