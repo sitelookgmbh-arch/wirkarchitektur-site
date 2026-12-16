@@ -5,4 +5,7 @@ Added
   sie widersprechen (Kontextdateien: Gloaguen u. a. gegen Lulla u. a.); auf Methode 03 steht
   offen, dass die gemessene Länge der Konfigurationsdatei unserer Annahme widerspricht.
   Quelle ist `werkzeuge/belege.json`; der Generator erzeugt den Abschnitt, `test_belege.py`
-  prüft Kennungen, Grenze, Einstufung, Datum, Drift und Verbotswörter, je mit Gegenprobe.
+  prüft Kennungen, Grenze, Einstufung, gültiges Datum, Drift und Verbotswörter, je mit
+  Gegenprobe. Wörtlicher Originaltext steht nur im Feld `zitat_original`; nur dort ist ein
+  Verbotswort erlaubt. Ein Widerspruch steht höchstens einmal je Beleg in dessen Listenpunkt
+  und zählt nicht zu den vier Belegen.

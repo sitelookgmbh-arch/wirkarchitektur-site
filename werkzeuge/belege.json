@@ -48,9 +48,9 @@
    "arxiv": "2511.04824",
    "erstfassung": "2025-11-06",
    "einstufung": "R2",
-   "aussage": "In Agenten-Commits steckt Umbau, den niemand beauftragt hat: 36,6 % der erkannten Refactorings lagen in Commits ohne erklärte Refactoring-Absicht.",
-   "grenze": "Beobachtungsstudie an Java-Projekten des AIDev-Datensatzes, zu 89,3 % Codex-Commits; die Absicht wurde per Schlüsselwortsuche in Commit-Nachrichten bestimmt.",
-   "fundstelle": "Abschn. 5.1, Tab. 4 (arXiv-Fassung v2)"
+   "aussage": "36,6 % der erkannten Refactorings lagen in Agenten-Commits, deren Nachricht kein Refactoring erwähnt.",
+   "grenze": "Beobachtungsstudie an Java-Projekten des AIDev-Datensatzes, zu 89,3 % Codex-Commits; die Absicht wurde per Schlüsselwortsuche in Commit-Nachrichten bestimmt, unausgesprochene Absicht kann dieser Ansatz übersehen.",
+   "fundstelle": "Abschn. 5.1.3 (Finding 1), Tab. 4; Abschn. 4.2.4, 7.1 (arXiv-Fassung v2)"
   },
   {
    "id": "mcmillan-regeltreue",
@@ -117,9 +117,9 @@
    "arxiv": "2604.11088",
    "erstfassung": "2026-04-13",
    "einstufung": "R2",
-   "aussage": "Regeldateien hoben die Erfolgsquote von Claude Code um 7 bis 14 Punkte, aber kein Einzelvergleich war signifikant; zufällig gewählte Regeln wirkten so gut wie kuratierte (beide 63,8 %), und die Zahl der Regeln (0 bis 50) machte keinen erkennbaren Unterschied.",
-   "grenze": "58 vorausgewählte Aufgaben, ein Modell (Opus 4.6), Basiswert aus einem Lauf; die Autoren deuten den Effekt als Einstimmung, nicht als Wirkung des Inhalts.",
-   "fundstelle": "Abschn. 6.1–6.2, Tab. 2"
+   "aussage": "Kein Einzelvergleich war bei n = 58 signifikant. Alle Regelbedingungen lagen 6,9 bis 13,8 Punkte über der Basis von 50,0 %; die Richtung stützt ein Vorzeichentest über sieben Bedingungen. Zufällige und kuratierte Regeln lagen gleichauf bei 63,8 %, und bei 0 bis 50 Regeln blieben die Quoten im Band 59 bis 67 %.",
+   "grenze": "58 vorausgewählte Aufgaben, ein Modell (Opus 4.6), Basiswert aus einem Lauf; die Autoren deuten den Effekt als Einstimmung, nicht als Wirkung des Inhalts. Die Autoren sind beim AWS Generative AI Innovation Center und bei HSBC.",
+   "fundstelle": "Abschn. 6.1 (Finding 1), 6.2; Anh. B, Tab. 2"
   },
   {
    "id": "mcmillan-laenge",
@@ -317,9 +317,9 @@
    "arxiv": "2605.11229",
    "erstfassung": "2026-05-11",
    "einstufung": "R2",
-   "aussage": "4.174 öffentliche GitHub-Workflows mit Agenten ließen sich über Fremdeingaben wie Kommentare kapern; darunter brachte ein Issue-Kommentar die offizielle Claude-Code-Action trotz Abwehr im Prompt und im Code zum Abfluss von Zugangsdaten.",
+   "aussage": "4.174 öffentliche GitHub-Workflows mit Agenten ließen sich im Test über Fremdeingaben wie Kommentare kapern; darunter brachte ein Issue-Kommentar die offizielle Claude-Code-Action trotz Abwehr im Prompt und im Code zum Abfluss von Zugangsdaten.",
    "grenze": "Kaperbar war ein Workflow nur, wenn Fremdeingabe den Prompt erreicht und der Agent genug Rechte hat; geprüft mit synthetischen Geheimnissen, tatsächliche Ausnutzung nicht gemessen, Einzelfälle aus einer Auswahlliste.",
-   "fundstelle": "Abschn. Evaluation (S. 11); Tab. 2"
+   "fundstelle": "Abschn. 5.1.1; Tab. 2"
   },
   {
    "id": "skill-inject",
@@ -374,7 +374,7 @@
    "erstfassung": "2026-05-21",
    "einstufung": "R2",
    "aussage": "Ob ein Skill nach gemessenem Nutzen stillgelegt werden kann, hängt am Bewerter: Wertet ein LLM-Bewerter Fehlschläge zu oft als bestanden (ab 45 % in der Standardeinstellung), legt das Verfahren bei keiner Stichprobengröße etwas still; ein zu strenger legt wahllos still (10,3 statt 1,3 Skills je Lauf).",
-   "grenze": "Die Schwelle ist ein Theorem mit Laufnachweis auf kleinen Ausschnitten; Autorengruppe eines Cloud-Anbieters, dieselbe wie bei Zhang u. a. auf Methode 03.",
+   "grenze": "Die Schwelle ist ein Theorem mit Laufnachweis auf kleinen Ausschnitten. Die Autoren sind beim AWS Generative AI Innovation Center und bei HSBC. Es ist dieselbe Gruppe wie bei Zhang u. a. auf Methode 03.",
    "fundstelle": "Prop. 2; Abschn. 6, Anh. D"
   },
   {

@@ -269,7 +269,13 @@ ISO_ANKER = "/#iso-42001"
 # ---------- Fremde Belege je Methode (Sprint 03, B1) ----------
 # Quelle ist werkzeuge/belege.json, gepflegt aus der internen Wissensbasis; jeder Eintrag ist am
 # Original geprueft (Fundstelle im Eintrag). Nur R3 (tragend) und R2 (stuetzend), erste
-# Veroeffentlichung ab 10/2025. Ein Widerspruch steht beim Beleg, dem er widerspricht.
+# Veroeffentlichung ab 10/2025.
+# Widerspruchsregel (Codex-Pruefung #27, B2): Ein Widerspruch steht im Feld „widerspruch“ des
+# Hauptbelegs, dem er widerspricht – hoechstens einer je Hauptbeleg (ein Objekt, keine Liste),
+# gekennzeichnet mit „Widerspruch:“ im selben Listenpunkt. Er darf R1 sein und zaehlt nicht zu
+# den hoechstens vier Belegen je Seite.
+# Woertliche Zitate (B1): Nur das optionale Feld „zitat_original“ ({"text", "fundstelle"}) gibt
+# Originalwortlaut wieder; nur dort ist ein Verbotswort erlaubt.
 # Pruefregeln: werkzeuge/test_belege.py.
 BELEGE_DATEI = SITE / "werkzeuge" / "belege.json"
 BELEGE_MAX = 4
@@ -314,6 +320,11 @@ def belege_abschnitt(methode_nr, daten=None):
     for b in eintraege:
         w = b.get("widerspruch")
         gegen = ""
+        zitat = ""
+        if b.get("zitat_original"):
+            z = b["zitat_original"]
+            zitat = (f'\n      <br><span class="klein">Im Original ({t(z["fundstelle"])}): '
+                     f'„{t(z["text"])}“</span>')
         if w:
             gegen = (f'\n      <br><strong>Widerspruch:</strong> {t(w["aussage"])} <em>Grenze:</em> {t(w["grenze"])}'
                      f'\n      <br><span class="klein">{beleg_quelle(w)} · {t(w["fundstelle"])} · '
@@ -321,7 +332,7 @@ def belege_abschnitt(methode_nr, daten=None):
         punkte.append(
             f'      <li>{t(b["aussage"])} <em>Grenze:</em> {t(b["grenze"])}'
             f'\n      <br><span class="klein">{beleg_quelle(b)} · {t(b["fundstelle"])} · '
-            f'{BELEGKRAFT[b["einstufung"]]}</span>{gegen}</li>')
+            f'{BELEGKRAFT[b["einstufung"]]}</span>{zitat}{gegen}</li>')
     liste = "\n".join(punkte)
     return f"""
 <section>

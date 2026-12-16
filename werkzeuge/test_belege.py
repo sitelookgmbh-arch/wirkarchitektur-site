@@ -12,10 +12,14 @@ Was geprueft wird:
 - jede Seite mit Belegen traegt den Abschnitt vor „Im Volltext“, jede ohne traegt ihn nicht;
 - hoechstens vier Belege je Seite, R3 zuerst;
 - Drift: der Abschnitt in der Seite ist genau das, was der Generator aus belege.json erzeugt;
-- Verbotswoerter im Abschnitt (ausser in woertlichen Zitaten „…“).
+- Verbotswoerter im Abschnitt; erlaubt nur im Feld „zitat_original“ eines Eintrags (B1);
+- Widerspruchsregel: hoechstens ein Widerspruch je Hauptbeleg, darf R1 sein, zaehlt nicht zu
+  den vier Belegen und steht im Listenpunkt seines Hauptbelegs (B2).
 Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt.
 """
 import copy
+import datetime
+import html
 import pathlib
 import re
 import sys
@@ -29,8 +33,7 @@ METHODEN = [f"{i:02d}" for i in range(1, 13)]
 DOI = re.compile(r"^10\.\d{4,9}/\S+$")
 # Neues arXiv-Schema (seit 2015): JJMM.NNNNN, fuenf Ziffern nach dem Punkt.
 ARXIV = re.compile(r"^\d{4}\.\d{5}$")
-ERSTFASSUNG = re.compile(r"^(\d{4})-(\d{2})(-\d{2})?$")
-GRENZE_DATUM = (2025, 10)
+GRENZE_DATUM = datetime.date(2025, 10, 1)
 VERBOTEN = re.compile(r"\b(beweist|garantiert|immer|nie|sicher|konform|zertifiziert|erfüllt)\b",
                       re.IGNORECASE)
 ABSCHNITT = re.compile(r"<section>\s*<h2>" + re.escape(methodenseiten.BELEGE_TITEL)
@@ -57,11 +60,18 @@ def fehler_eintrag(b, widerspruch=False):
     erlaubt = ("R3", "R2", "R1") if widerspruch else ("R3", "R2")
     if b.get("einstufung") not in erlaubt:
         f.append(f"{name}: Einstufung {b.get('einstufung')!r} nicht in {erlaubt}")
-    m = ERSTFASSUNG.match(str(b.get("erstfassung", "")))
-    if not m:
-        f.append(f"{name}: Erstfassung fehlt oder Format falsch")
-    elif (int(m.group(1)), int(m.group(2))) < GRENZE_DATUM:
-        f.append(f"{name}: Erstfassung {b['erstfassung']} vor 2025-10")
+    # B3: echtes Kalenderdatum JJJJ-MM-TT, nicht nur das Muster.
+    try:
+        erst = datetime.date.fromisoformat(str(b.get("erstfassung", "")))
+    except ValueError:
+        f.append(f"{name}: Erstfassung fehlt oder ist kein gültiges Datum JJJJ-MM-TT")
+    else:
+        if erst < GRENZE_DATUM:
+            f.append(f"{name}: Erstfassung {b['erstfassung']} vor 2025-10-01")
+    z = b.get("zitat_original")
+    if z is not None and not (isinstance(z, dict) and str(z.get("text", "")).strip()
+                              and str(z.get("fundstelle", "")).strip()):
+        f.append(f"{name}: zitat_original braucht text und fundstelle")
     for feld in ("autoren", "titel", "ort", "aussage", "grenze", "fundstelle"):
         if not str(b.get(feld, "")).strip():
             f.append(f"{name}: Feld {feld} leer")
@@ -79,8 +89,15 @@ def fehler_daten(daten):
         if b.get("methode") not in METHODEN:
             f.append(f"{b.get('id')}: Methode {b.get('methode')!r} unbekannt")
         f += fehler_eintrag(b)
-        if b.get("widerspruch"):
-            f += fehler_eintrag(b["widerspruch"], widerspruch=True)
+        w = b.get("widerspruch")
+        if w is not None:
+            # B2: hoechstens ein Widerspruch je Hauptbeleg, als Objekt; kein Widerspruch im Widerspruch.
+            if not isinstance(w, dict):
+                f.append(f"{b.get('id')}: höchstens ein Widerspruch je Hauptbeleg (Objekt, keine Liste)")
+            else:
+                f += fehler_eintrag(w, widerspruch=True)
+                if "widerspruch" in w:
+                    f.append(f"{b.get('id')}: Widerspruch mit eigenem Widerspruch")
     mit = {b["methode"] for b in daten["belege"]}
     ohne = set(daten.get("ohne_beleg", {}))
     for nr in METHODEN:
@@ -95,14 +112,17 @@ def fehler_daten(daten):
     return f
 
 
-def ohne_zitate(text):
-    """Text ohne Markup und ohne woertliche Zitate in deutschen Anfuehrungszeichen."""
-    text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"„[^“]*“", " ", text)
+def fehler_woerter(text, erlaubt=()):
+    """Verbotswoerter im Abschnitt. Ausgenommen ist nur der Wortlaut aus „zitat_original“
+    (erlaubt: die Zitattexte der Eintraege); Anfuehrungszeichen allein sind keine Ausnahme."""
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    for z in erlaubt:
+        text = text.replace(z, " ")
+    return sorted({m.group(0) for m in VERBOTEN.finditer(text)})
 
 
-def fehler_woerter(text):
-    return sorted({m.group(0) for m in VERBOTEN.finditer(ohne_zitate(text))})
+def zitate(daten):
+    return [b["zitat_original"]["text"] for b in daten["belege"] if b.get("zitat_original")]
 
 
 class Daten(unittest.TestCase):
@@ -168,7 +188,21 @@ class Seiten(unittest.TestCase):
         for nr in METHODEN:
             for abschnitt in ABSCHNITT.findall(seite(nr).read_text(encoding="utf-8")):
                 with self.subTest(methode=nr):
-                    self.assertEqual(fehler_woerter(abschnitt), [])
+                    self.assertEqual(fehler_woerter(abschnitt, zitate(self.daten)), [])
+
+    def test_widerspruch_im_listenpunkt_seines_hauptbelegs(self):
+        # B2: je Hauptbeleg genau ein Listenpunkt; der Widerspruch hat keinen eigenen.
+        for nr in METHODEN:
+            eintraege = methodenseiten.belege_fuer(nr, self.daten)
+            if not eintraege:
+                continue
+            abschnitt = ABSCHNITT.findall(seite(nr).read_text(encoding="utf-8"))[0]
+            punkte = re.findall(r"<li>.*?</li>", abschnitt, re.S)
+            with self.subTest(methode=nr):
+                self.assertEqual(len(punkte), len(eintraege))
+                for b, punkt in zip(eintraege, punkte):
+                    hat = bool(b.get("widerspruch"))
+                    self.assertEqual(punkt.count("<strong>Widerspruch:</strong>"), 1 if hat else 0)
 
 
 class Rotprobe(unittest.TestCase):
@@ -209,9 +243,15 @@ class Rotprobe(unittest.TestCase):
         self.assertEqual(fehler_eintrag(b, widerspruch=True), [])
 
     def test_erstfassung_vor_oktober_2025(self):
-        self.assertTrue(self.kaputt(erstfassung="2025-09"))
+        self.assertTrue(self.kaputt(erstfassung="2025-09-30"))
+        self.assertTrue(self.kaputt(erstfassung="2025-10"))
         self.assertTrue(self.kaputt(erstfassung="2025"))
         self.assertEqual(self.kaputt(erstfassung="2025-10-01"), [])
+
+    def test_m3_ungueltiges_datum(self):
+        # Gegenprobe M3 (Codex-Pruefung #27, B3): Muster passt, Datum gibt es nicht.
+        self.assertTrue(self.kaputt(erstfassung="2025-13-40"))
+        self.assertTrue(self.kaputt(erstfassung="2026-02-30"))
 
     def test_methode_doppelt_oder_vergessen(self):
         d = copy.deepcopy(self.daten)
@@ -242,9 +282,45 @@ class Rotprobe(unittest.TestCase):
                      "garantiert", "konform", "zertifiziert", "Erfüllt."):
             with self.subTest(satz=satz):
                 self.assertTrue(fehler_woerter(f"<li>{satz}</li>"))
-        # Wortteile und woertliche Zitate sind erlaubt.
+        # Wortteile sind erlaubt.
         self.assertEqual(fehler_woerter("<li>Sicherheitshinweise, unsicher, Linie</li>"), [])
-        self.assertEqual(fehler_woerter("<li>Die Autoren schreiben „never“ und „nie“.</li>"), [])
+
+    def test_m2_anfuehrungszeichen_sind_keine_ausnahme(self):
+        # Gegenprobe M2 (Codex-Pruefung #27, B1).
+        self.assertTrue(fehler_woerter("<li>Das ist „garantiert“ wirksam.</li>"))
+        self.assertTrue(fehler_woerter("<li>Die Autoren schreiben „nie“.</li>", ["never"]))
+
+    def test_zitat_original_erlaubt_nur_seinen_wortlaut(self):
+        d = copy.deepcopy(self.daten)
+        nr = self.gut["methode"]
+        b = next(x for x in d["belege"] if x["id"] == self.gut["id"])
+        b["zitat_original"] = {"text": "never zero, but nie ganz", "fundstelle": "S. 1"}
+        abschnitt = methodenseiten.belege_abschnitt(nr, d)
+        self.assertIn("Im Original (S. 1): „never zero, but nie ganz“", abschnitt)
+        self.assertEqual(fehler_woerter(abschnitt, zitate(d)), [])
+        # Dasselbe Wort ausserhalb des Zitats bleibt verboten.
+        b["aussage"] += " Das wirkt nie."
+        self.assertTrue(fehler_woerter(methodenseiten.belege_abschnitt(nr, d), zitate(d)))
+        self.assertTrue(self.kaputt(zitat_original={"text": "x"}))
+
+    def test_b2_widerspruchsregel(self):
+        d = copy.deepcopy(self.daten)
+        mit = next(x for x in d["belege"] if x.get("widerspruch"))
+        w = mit["widerspruch"]
+        self.assertEqual(w["einstufung"], "R1", "Vorbedingung: R1-Widerspruch vorhanden")
+        self.assertEqual(fehler_daten(d), [])
+        mit["widerspruch"] = [w, w]
+        self.assertTrue(any("höchstens ein Widerspruch" in x for x in fehler_daten(d)))
+        mit["widerspruch"] = dict(w, widerspruch=dict(w))
+        self.assertTrue(any("eigenem Widerspruch" in x for x in fehler_daten(d)))
+        # Ein Widerspruch zaehlt nicht zu den vier Belegen: vier Hauptbelege mit Widerspruch gehen.
+        d = copy.deepcopy(self.daten)
+        nr = mit["methode"]
+        vorhanden = [x for x in d["belege"] if x["methode"] == nr]
+        for i in range(methodenseiten.BELEGE_MAX - len(vorhanden)):
+            d["belege"].append(dict(copy.deepcopy(mit), id=f"zusatz-{i}"))
+        self.assertEqual([x for x in fehler_daten(d) if "mehr als" in x], [])
+        self.assertEqual(methodenseiten.belege_abschnitt(nr, d).count("<li>"), methodenseiten.BELEGE_MAX)
 
     def test_drift_wird_erkannt(self):
         d = copy.deepcopy(self.daten)
