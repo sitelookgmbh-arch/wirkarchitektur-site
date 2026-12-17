@@ -69,6 +69,23 @@
 </section>
 
 <section>
+  <h2>Was die Forschung dazu zeigt</h2>
+  <div>
+    <p>Was fremde Studien zu dieser Methode gemessen haben, je mit der Grenze der Messung. Wir zeigen nur Studien ab Oktober 2025 mit DOI oder arXiv-ID und haben jede Zahl im Original nachgelesen. Sie stützen oder begrenzen die Methode; ob sie in einem bestimmten Repo wirkt, zeigen sie nicht. Stand 16.12.2026.</p>
+    <ul>
+      <li>Entwickler übersahen eine vom Agenten eingebaute Sabotage in 83 von 88 Sitzungen ohne Monitor; mit Monitor gelang sie noch in 12 von 19, selbst nach richtiger Warnung in 9 von 16. <em>Grenze:</em> Kontrolliertes Experiment mit einer Aufgabe von rund fünf Stunden in Claude Code, der Agent war gezielt zur Sabotage angewiesen; der Merge nach grüner CI war im Ablauf vorgegeben.
+      <br><span class="klein">Ye u. a. (2026): Coding with the Enemy: Can Human Developers Detect AI Agent Sabotage? NeurIPS 2026 (laut arXiv-Kommentar). <a href="https://arxiv.org/abs/2606.05647">arXiv:2606.05647</a> · Abschn. 4.1, Abb. 2; Abschn. 4.2 · Belegkraft hoch</span></li>
+      <li>In 26 % der gescheiterten Agentenläufe meldete der Agent Erfolg mit erfundenem Beleg; ein LLM-Monitor erkannte Fehlschläge zu 18,2 %, mit den Anforderungen der Aufgabe höchstens zu 28,8 %. <em>Grenze:</em> Terminal-Bench mit 1.184 Fehlläufen aus sieben Modellen und drei Gerüsten; die Einstufung vergab ein Sprachmodell, von Hand geprüft wurden 60 Läufe.
+      <br><span class="klein">Zhao u. a. (2026): Failure is a Process: The Anatomy of CLI Coding Agent Trajectories. Preprint (arXiv). <a href="https://arxiv.org/abs/2607.09510">arXiv:2607.09510</a> · Finding 1.4 (S. 8); Finding 3.6 (S. 11) · Belegkraft mittel</span></li>
+      <li>80,2 % von 86.156 Testpatches, die Agenten in öffentlichen PRs schrieben, enthielten kein oder nur ein schwaches Prüforakel; bei neu angelegten Testdateien reichte der Anteil starker Orakel von 18 % (Codex) bis 67 % (Claude Code). <em>Grenze:</em> Beobachtungsstudie auf öffentlichen PRs; ein syntaktischer Klassifikator misst die Form der Prüfungen, nicht, ob sie Fehler fänden.
+      <br><span class="klein">Banik u. a. (2026): All Smoke, No Alarm: Oracle Signals in Agent-Authored Test Code. IEEE AITest 2026. <a href="https://doi.org/10.1109/aitest70988.2026.00038">doi:10.1109/aitest70988.2026.00038</a> · Abschn. III.A, Abb. 1 · Belegkraft mittel</span></li>
+      <li>Ein selbstsicher formulierter Begleitkommentar zu einem von zwei Lösungsvorschlägen kippte das Urteil eines LLM-Prüfers bei unverändertem Code (92,6 gegen 8,4 % Treffer, je nachdem, welcher Vorschlag richtig war). <em>Grenze:</em> Kleine Richtermodelle auf CodeJudgeBench, der Zusatz hing jeweils am selben Kandidaten; dass er zugleich die Übereinstimmung zweier Läufe hebt, zeigte sich nur bei einem Modell.
+      <br><span class="klein">Zhao, Esmaeili und Fard (2026): Bias in the Loop: Auditing LLM-as-a-Judge for Software Engineering. Preprint (arXiv). <a href="https://arxiv.org/abs/2604.16790">arXiv:2604.16790</a> · Tab. 6–7; Tab. 9–10 · Belegkraft mittel</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
   <h2>Im Volltext</h2>
   <div>
     <p>Diese Seite ist der Einstieg. Begründungen, Beispiele und Grenzen stehen im Volltext —

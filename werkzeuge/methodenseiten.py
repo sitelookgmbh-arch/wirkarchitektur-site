@@ -9,6 +9,9 @@ Methode dieselbe Form haben — Frage, wichtigster Satz, Kurzfassung, erster Abs
 Problems, Pruefliste, Abschnittsliste. Der Volltext bleibt im Repo, eine Regel steht an
 genau einer Stelle.
 
+Dazu kommt je Methode der Abschnitt „Was die Forschung dazu zeigt“ aus werkzeuge/belege.json
+(fremde Belege mit Grenze und Fundstelle, Sprint 03 B1); er steht nicht im Methoden-Repo.
+
 Aufruf:
   werkzeuge/methodenseiten.py [PFAD-ZUM-REPO]            Seiten + Sitemap-Block schreiben
   werkzeuge/methodenseiten.py --pruefen [PFAD-ZUM-REPO]  Exit 1, wenn eine Seite nicht
@@ -18,6 +21,7 @@ PFAD-ZUM-REPO: lokaler Checkout von zfdw-ki-leitplanken, Standard ../zfdw-ki-lei
 Nur Standardbibliothek.
 """
 import html
+import json
 import pathlib
 import re
 import subprocess
@@ -260,6 +264,97 @@ ISO42001 = {
 }
 ISO_OHNE_ZUORDNUNG = "derzeit ohne belegte Zuordnung"
 ISO_ANKER = "/#iso-42001"
+
+
+# ---------- Fremde Belege je Methode (Sprint 03, B1) ----------
+# Quelle ist werkzeuge/belege.json, gepflegt aus der internen Wissensbasis; jeder Eintrag ist am
+# Original geprueft (Fundstelle im Eintrag). Nur R3 (tragend) und R2 (stuetzend), erste
+# Veroeffentlichung ab 10/2025.
+# Widerspruchsregel (Codex-Pruefung #27, B2): Ein Widerspruch steht im Feld „widerspruch“ des
+# Hauptbelegs, dem er widerspricht – hoechstens einer je Hauptbeleg (ein Objekt, keine Liste),
+# gekennzeichnet mit „Widerspruch:“ im selben Listenpunkt. Er darf R1 sein und zaehlt nicht zu
+# den hoechstens vier Belegen je Seite.
+# Woertliche Zitate (B1, Fixrunde 2): Nur das optionale Feld „zitat_original“ ({"text",
+# "fundstelle"}) gibt Originalwortlaut wieder. Es steht im Listenpunkt seines Belegs in einem
+# eigenen Element <q class="zitat-original">; nur innerhalb dieses Elements, und nur mit genau dem
+# Text des eigenen Eintrags, ist ein Verbotswort erlaubt.
+# Pruefregeln: werkzeuge/test_belege.py.
+BELEGE_DATEI = SITE / "werkzeuge" / "belege.json"
+BELEGE_MAX = 4
+BELEGE_TITEL = "Was die Forschung dazu zeigt"
+# Belegkraft neutral benannt: Ein Beleg kann die Methode auch begrenzen oder ihr widersprechen.
+BELEGKRAFT = {"R3": "Belegkraft hoch", "R2": "Belegkraft mittel", "R1": "Belegkraft gering"}
+
+
+ZITAT_KLASSE = "zitat-original"
+
+
+def zitat_html(text):
+    """Inhalt des Elements q.zitat-original, wie ihn Generator und Test gleich bilden."""
+    return typografie(html.escape(text, quote=False))
+
+
+def lade_belege(datei=None):
+    return json.loads((datei or BELEGE_DATEI).read_text(encoding="utf-8"))
+
+
+def belege_fuer(methode_nr, daten=None):
+    """Belege einer Methode, R3 vor R2, sonst in der Reihenfolge der Datei."""
+    daten = daten or lade_belege()
+    eintraege = [b for b in daten["belege"] if b["methode"] == methode_nr]
+    return sorted(eintraege, key=lambda b: b["einstufung"] != "R3")
+
+
+def beleg_link(b):
+    if b.get("doi"):
+        return f'<a href="https://doi.org/{html.escape(b["doi"])}">doi:{html.escape(b["doi"])}</a>'
+    return f'<a href="https://arxiv.org/abs/{html.escape(b["arxiv"])}">arXiv:{html.escape(b["arxiv"])}</a>'
+
+
+def beleg_quelle(b):
+    t = lambda s: typografie(html.escape(s, quote=False))
+    titel = t(b["titel"]) + ("" if b["titel"][-1:] in "?!." else ".")
+    return f'{t(b["autoren"])} ({b["jahr"]}): {titel} {t(b["ort"])}. {beleg_link(b)}'
+
+
+def belege_abschnitt(methode_nr, daten=None):
+    """Abschnitt „Was die Forschung dazu zeigt“; leer, wenn die Methode keinen Beleg hat."""
+    daten = daten or lade_belege()
+    eintraege = belege_fuer(methode_nr, daten)
+    if not eintraege:
+        return ""
+    if len(eintraege) > BELEGE_MAX:
+        sys.exit(f"Abbruch: Methode {methode_nr} hat {len(eintraege)} Belege, höchstens {BELEGE_MAX}.")
+    t = lambda s: typografie(html.escape(s, quote=False))
+    punkte = []
+    for b in eintraege:
+        w = b.get("widerspruch")
+        gegen = ""
+        zitat = ""
+        if b.get("zitat_original"):
+            z = b["zitat_original"]
+            zitat = (f'\n      <br><span class="klein">Im Original ({t(z["fundstelle"])}): '
+                     f'<q class="{ZITAT_KLASSE}">{zitat_html(z["text"])}</q></span>')
+        if w:
+            gegen = (f'\n      <br><strong>Widerspruch:</strong> {t(w["aussage"])} <em>Grenze:</em> {t(w["grenze"])}'
+                     f'\n      <br><span class="klein">{beleg_quelle(w)} · {t(w["fundstelle"])} · '
+                     f'{BELEGKRAFT[w["einstufung"]]}</span>')
+        punkte.append(
+            f'      <li>{t(b["aussage"])} <em>Grenze:</em> {t(b["grenze"])}'
+            f'\n      <br><span class="klein">{beleg_quelle(b)} · {t(b["fundstelle"])} · '
+            f'{BELEGKRAFT[b["einstufung"]]}</span>{zitat}{gegen}</li>')
+    liste = "\n".join(punkte)
+    return f"""
+<section>
+  <h2>{BELEGE_TITEL}</h2>
+  <div>
+    <p>{t(daten["einleitung"])} Stand {daten["stand"]}.</p>
+    <ul>
+{liste}
+    </ul>
+  </div>
+</section>
+"""
 
 
 def iso_schluessel(control):
@@ -589,6 +684,7 @@ def methodenseite(nr, gesamt, idx, m, datei, datum, vor, nach):
   </ul>
 </section>
 """)
+    teile.append(belege_abschnitt(nr))
     abschnitte = "\n".join(
         f'      <li><a href="{quelle}#{slug_github(a)}">{inline(a)}</a></li>' for a in m["abschnitte"] if a != m["pruef_titel"])
     navi = []

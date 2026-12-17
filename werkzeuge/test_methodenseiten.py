@@ -332,5 +332,10 @@ class Iso42001(unittest.TestCase):
         self.assertEqual(methodenseiten.iso_fundstellen_pruefen(SITE.parent / "zfdw-ki-leitplanken"), [])
 
 
+# Belege je Methode (Sprint 03, B1): eigene Datei, laeuft hier mit, damit die CI sie ohne
+# zusaetzlichen Schritt ausfuehrt.
+from test_belege import Daten, Rotprobe, Seiten  # noqa: E402,F401
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
