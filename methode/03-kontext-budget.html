@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>03 — Kontext-Budget — Wirkarchitektur</title>
-<meta name="description" content="Die Anweisungsdatei wird bei jedem Turn vollständig geladen. Je länger sie wird, desto weniger wirkt jede einzelne Regel darin.">
+<meta name="description" content="Die Anweisungsdatei steht in jeder Sitzung im Kontext, ob sie gerade gebraucht wird oder nicht.">
 <link rel="canonical" href="https://wirkarchitektur.de/methode/03-kontext-budget">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://wirkarchitektur.de/methode/03-kontext-budget">
 <meta property="og:title" content="03 — Kontext-Budget — Wirkarchitektur">
-<meta property="og:description" content="Die Anweisungsdatei wird bei jedem Turn vollständig geladen. Je länger sie wird, desto weniger wirkt jede einzelne Regel darin.">
+<meta property="og:description" content="Die Anweisungsdatei steht in jeder Sitzung im Kontext, ob sie gerade gebraucht wird oder nicht.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
 <meta property="og:image:width" content="1200">
@@ -34,15 +34,15 @@
 
 <main id="inhalt">
 <section class="hero">
-  <p class="meta">Methode 03 von 12 · Stand 2026-11-07</p>
+  <p class="meta">Methode 03 von 12 · Stand 2026-12-20</p>
   <h1>03 — Kontext-Budget</h1>
-  <p class="lead">Die Anweisungsdatei wird bei jedem Turn vollständig geladen. Je länger sie wird, desto weniger wirkt jede einzelne Regel darin. Kürze ist hier kein Stil, sondern Funktion.</p>
+  <p class="lead">Die Anweisungsdatei steht in jeder Sitzung im Kontext, ob sie gerade gebraucht wird oder nicht. Dass eine kürzere Datei die einzelnen Regeln wirksamer macht, ist nicht belegt. Knapp heißt hier: Jeder Eintrag hat einen Anlass, steht an einer Stelle und wird gebraucht.</p>
 </section>
 
 <section>
   <h2>Die Frage</h2>
   <div>
-    <p>Warum wirkt eine lange Anweisungsdatei weniger — und welche Regeln veralten mit dem Modell?</p>
+    <p>Was gehört in eine Datei, die immer im Kontext steht — und welche Regeln veralten mit dem Modell?</p>
     <p class="callout">Sie ist immer da — das macht sie wertvoll und jede Zeile teuer.</p>
   </div>
 </section>
@@ -78,7 +78,7 @@
       <br><span class="klein">Lulla u. a. (2026): On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents. ICSE 2026 Workshop JAWs. <a href="https://arxiv.org/abs/2601.20404">arXiv:2601.20404</a> · Abschn. 3.1.8; Abschn. 4, Tab. 1 · Belegkraft gering</span></li>
       <li>Kein Einzelvergleich war bei n = 58 signifikant. Alle Regelbedingungen lagen 6,9 bis 13,8 Punkte über der Basis von 50,0 %; die Richtung stützt ein Vorzeichentest über sieben Bedingungen. Zufällige und kuratierte Regeln lagen gleichauf bei 63,8 %, und bei 0 bis 50 Regeln blieben die Quoten im Band 59 bis 67 %. <em>Grenze:</em> 58 vorausgewählte Aufgaben, ein Modell (Opus 4.6), Basiswert aus einem Lauf; die Autoren deuten den Effekt als Einstimmung, nicht als Wirkung des Inhalts. Die Autoren sind beim AWS Generative AI Innovation Center und bei HSBC.
       <br><span class="klein">Zhang u. a. (2026): Guardrails Beat Guidance: A Large-Scale Study of Rules, Skills, and Persistent Configuration for Coding Agents. Preprint (arXiv). <a href="https://arxiv.org/abs/2604.11088">arXiv:2604.11088</a> · Abschn. 6.1 (Finding 1), 6.2; Anh. B, Tab. 2 · Belegkraft mittel</span></li>
-      <li>Die Länge der Konfigurationsdatei (25 bis 500 Zeilen) und Widersprüche darin änderten die Befolgung einer Pflichtregel nicht. Das widerspricht unserer Annahme, dass jede Regel mit wachsender Länge schwächer wirkt. <em>Grenze:</em> Eine triviale Markierung als Stellvertreter für Regeltreue, zwei TypeScript-Codebasen, überwiegend Sonnet 4.6; die Null-Befunde zu Länge und Widerspruch stützen Bayes-Faktoren, zur Position fand sich nur kein Effekt.
+      <li>Die Länge der Konfigurationsdatei (25 bis 500 Zeilen) und Widersprüche darin änderten die Befolgung einer Pflichtregel nicht. Darauf stützt sich Methode 03, wenn sie keinen Längeneffekt mehr behauptet. <em>Grenze:</em> Eine triviale Markierung als Stellvertreter für Regeltreue, zwei TypeScript-Codebasen, überwiegend Sonnet 4.6; die Null-Befunde zu Länge und Widerspruch stützen Bayes-Faktoren, zur Position fand sich nur kein Effekt.
       <br><span class="klein">McMillan (2026): Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables. Preprint (arXiv). <a href="https://arxiv.org/abs/2605.10039">arXiv:2605.10039</a> · Abstract; Abschn. 4.1 · Belegkraft mittel</span></li>
       <li>In 4.265 Sitzungen mit Claude Code und Codex entfielen 59,5 % der geschätzten Kosten auf das wiederholte Einlesen des bisherigen Kontexts, nur 11,2 % auf die Ausgabe. <em>Grenze:</em> Kosten als Listenpreis-Äquivalent geschätzt, Daten aus dem Arbeitsalltag einer Forschungsgruppe (43 Personen), laut Autoren womöglich nicht übertragbar.
       <br><span class="klein">Zhu u. a. (2026): TraceLab: Characterizing Coding Agent Workloads for LLM Serving. Preprint (arXiv). <a href="https://arxiv.org/abs/2606.30560">arXiv:2606.30560</a> · Abschn. 4.3, Tab. 1, Tab. 5 · Belegkraft mittel</span></li>
@@ -94,12 +94,13 @@
     <ul>
       <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md#das-problem">Das Problem</a></li>
       <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md#die-regel">Die Regel</a></li>
+      <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md#was-gemessen-ist">Was gemessen ist</a></li>
       <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md#regeln-altern-mit-dem-modell">Regeln altern mit dem Modell</a></li>
       <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md#was-in-die-anweisungsdatei-gehört">Was in die Anweisungsdatei gehört</a></li>
       <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md#kontext-an-übergaben-begrenzen">Kontext an Übergaben begrenzen</a></li>
     </ul>
     <p class="callout"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/03_Kontext-Budget.md">Volltext lesen: methode/03_Kontext-Budget.md</a><br>
-    Stand 2026-11-07 · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
+    Stand 2026-12-20 · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
     <details class="klein">
       <summary>Bezug zu ISO/IEC 42001: A.2.2 (teilweise), A.2.4, A.4.5 (teilweise), A.6.2.6 (teilweise), A.6.2.7, A.7.4, A.7.6, A.8.2, A.9.3 (teilweise), A.10.3</summary>
       <ul>
