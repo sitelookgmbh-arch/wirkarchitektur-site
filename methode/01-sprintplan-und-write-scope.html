@@ -34,7 +34,7 @@
 
 <main id="inhalt">
 <section class="hero">
-  <p class="meta">Methode 01 von 12 · Stand 2026-08-26</p>
+  <p class="meta">Methode 01 von 12 · Stand 2026-12-19</p>
   <h1>01 — Sprintplan mit Write-Scope</h1>
   <p class="lead">Arbeit, die größer ist als ein Commit, bekommt eine Datei. Diese Datei nennt das Ziel, die ausdrücklichen Nicht-Ziele und <strong>welche Datei wer schreiben darf</strong> — und sie ist zugleich der Stand. Damit überlebt das Vorhaben jeden Kontext-Reset.</p>
 </section>
@@ -49,7 +49,7 @@
 
 <section>
   <h2>Das Problem</h2>
-  <p>Ein KI-Assistent hat kein Gedächtnis über die Sitzung hinaus. Was nur im Chat-Verlauf steht, ist nach <code>/clear</code>, nach einem Kontext-Kompakt oder am nächsten Morgen weg. Zurück bleibt der Code — und der sagt nicht, was <strong>nicht</strong> dazugehören sollte.</p>
+  <p>Der Chat-Verlauf eines KI-Assistenten überlebt einen Neustart nicht verlässlich. Was nur dort steht, ist nach <code>/clear</code>, nach einem Kontext-Kompakt oder am nächsten Morgen weg oder nur noch verkürzt da. Manche Werkzeuge führen inzwischen ein eigenes Gedächtnis über Sitzungen hinweg. Den Plan ersetzt es nicht: Es liegt nicht im Repo, ist nicht versioniert, und andere können es nicht prüfen. Zurück bleibt der Code — und der sagt nicht, was <strong>nicht</strong> dazugehören sollte.</p>
 </section>
 
 <section>
@@ -57,11 +57,13 @@
   <ul>
     <li><code>docs/plan/sprint-NN-&lt;slug&gt;.md</code> existiert, und <code>status</code> entspricht der Realität.</li>
     <li><code>git diff --name-only main...HEAD</code> gegen die Write-Scope-Tabelle gehalten: keine Datei im Diff, die dort nicht steht. Handarbeit, zehn Sekunden — ein Skript dafür ist mehr Wartungslast als Ertrag.</li>
+    <li>Für jede Datei im Write-Scope wurde im Testverzeichnis nach Prüfungen gesucht, die ihren Inhalt festhalten; gefundene stehen mit im Scope.</li>
     <li>Jedes Akzeptanzkriterium ist abgehakt <strong>oder</strong> im <code>## Ergebnis</code> als bewusst offen benannt.</li>
     <li>Jeder ausgelassene Schritt hat eine Zeile in der Abweichungstabelle.</li>
     <li><code>## Ergebnis</code> ist gefüllt, <strong>bevor</strong> <code>status: abgeschlossen</code> gesetzt wird.</li>
     <li>Die Sprint-Datei beschreibt die <strong>Änderung</strong> — nicht noch einmal den Gesamtzustand.</li>
     <li><code>VERSION</code> wurde außerhalb des Release-Sprints nicht angefasst.</li>
+    <li>Vor mehr Parallelität liegen je Phase Median und Anzahl messbarer Fälle vor; nicht Messbares ist als unbekannt ausgewiesen.</li>
   </ul>
 </section>
 
@@ -92,7 +94,7 @@
       <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/01_Sprintplan-und-Write-Scope.md#verwandt">Verwandt</a></li>
     </ul>
     <p class="callout"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/01_Sprintplan-und-Write-Scope.md">Volltext lesen: methode/01_Sprintplan-und-Write-Scope.md</a><br>
-    Stand 2026-08-26 · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
+    Stand 2026-12-19 · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
     <details class="klein">
       <summary>Bezug zu ISO/IEC 42001: A.5.3 (teilweise), A.6.1.3, A.6.2.3, A.6.2.8 (teilweise)</summary>
       <ul>
