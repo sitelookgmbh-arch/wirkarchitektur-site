@@ -92,13 +92,13 @@ ISO42001 = {
         }),
     'A.4.3': ('ja', 'Freigegebene und getrennte Datenbestände erfassen, mit Schutzbedarf, Zuständigkeit, Nutzungsrechten.',
         {
-            '04': [('hooks/README.md', '59', 'Die Schutzmuster sucht der Guard in'), ('hooks/README.md', '359', 'Ohne geparste Kommandozeile prüft er nic')],
+            '04': [('hooks/README.md', '59', 'Die Schutzmuster sucht der Guard in'), ('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic')],
             '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
             '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
         }),
     'A.4.4': ('ja', 'Zugelassene Werkzeuge, Agenten, Erweiterungen, MCP-Server, Skripte erfassen, freigeben, versionieren, gegen Änderungen absichern.',
         {
-            '04': [('hooks/README.md', '359', 'Ohne geparste Kommandozeile prüft er nic')],
+            '04': [('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '55', 'stehen nie auf der Liste der ohne Rückfr'), ('methode/10_Fremdtext-ist-Daten.md', '88-90', '6. Werkzeugbeschreibungen sind auch Frem'), ('methode/10_Fremdtext-ist-Daten.md', '104', 'Steht ein Abrufwerkzeug (Web,')],
         }),
     'A.4.5': ('teilweise', 'Isolierte Laufzeitumgebungen, Rechte, Kapazitäts- und Kostengrenzen bereitstellen.',
@@ -117,7 +117,7 @@ ISO42001 = {
         }),
     'A.5.3': ('teilweise', 'Ergebnisse, Annahmen, Risiken und Maßnahmen jeder Folgenabschätzung dokumentieren und aufbewahren.',
         {
-            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '69-72', '4. Abweichungen werden protokolliert, be')],
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '80-83', '4. Abweichungen werden protokolliert, be')],
             '05': [('methode/05_Verifikation-statt-Behauptung.md', '94', 'Geprüfte Fläche und blinder Fleck')],
             '06': [('methode/06_Herkunft-und-Weitergabe.md', '32', 'Drei Kategorien für die Selbstprüfung')],
             '11': [('methode/11_Nahtstellen-Register.md', '33', '1. Jede Nahtstellen-Falle bekommt einen')],
@@ -149,7 +149,7 @@ ISO42001 = {
         }),
     'A.6.2.3': ('ja', 'Entscheidungen, verworfene Wege, Abhängigkeiten und Stände so dokumentieren, dass sie nicht an Personen hängen.',
         {
-            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '69-72', '4. Abweichungen werden protokolliert, be')],
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '80-83', '4. Abweichungen werden protokolliert, be')],
             '09': [('methode/09_Systembeschreibung.md', '28-35', 'Vier Fragen, vier Dateien')],
             '11': [('methode/11_Nahtstellen-Register.md', '71', 'Für automatisierte Übergaben beschreibt'), ('methode/11_Nahtstellen-Register.md', '84', 'Ein Adapter ist unabhängig austauschbar,')],
         }),
@@ -161,7 +161,7 @@ ISO42001 = {
         }),
     'A.6.2.5': ('ja', 'Einführung und Aktualisierung geordnet steuern, Nachweis, dass der freigegebene Stand aktiv ist.',
         {
-            '04': [('methode/04_Deterministische-Guards.md', '77', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '359', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '110', 'pruefe "add Pfad im Unterordner"')],
+            '04': [('methode/04_Deterministische-Guards.md', '80', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '114', 'pruefe "add Pfad im Unterordner"')],
             '11': [('methode/11_Nahtstellen-Register.md', '18', 'Eine Korrektur ist im Hauptstand, aber d')],
         }),
     'A.6.2.6': ('teilweise', 'Betrieb überwachen: Qualitätsabfall, Modellwechsel, Kostenausreißer, wiederkehrende Störungen.',
@@ -178,7 +178,7 @@ ISO42001 = {
         }),
     'A.6.2.8': ('teilweise', 'Läufe, Werkzeugaufrufe, Freigaben, Sicherheitsereignisse nachvollziehbar protokollieren; Aufbewahrung regeln.',
         {
-            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '151-153', 'Jedes Akzeptanzkriterium ist abgehakt')],
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '180-182', 'Jedes Akzeptanzkriterium ist abgehakt')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '86', 'Er protokolliert seine Werkzeugaufrufe i')],
             '12': [('methode/12_Lernschleife.md', '30', 'oder Ergänzungen vor, mit Belegverweisen')],
         }),

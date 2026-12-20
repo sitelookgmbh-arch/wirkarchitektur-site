@@ -51,8 +51,9 @@
   <h1>Leitplanken für Repos,<br>in denen eine KI mitschreibt.</h1>
   <p class="lead">
     Ein Assistent mit Schreibrecht auf deinem Arbeitsbaum ist kein Autocomplete. Er ist ein
-    Prozess mit Werkzeugzugriff, ohne Gedächtnis über die Sitzung hinaus und ohne Gefühl
-    für Scope. Das ist beherrschbar — aber nicht mit besseren Prompts, sondern mit
+    Prozess mit Werkzeugzugriff und ohne Gefühl für Scope, und sein Chat-Verlauf überlebt
+    einen Neustart nicht verlässlich; ein eigenes Gedächtnis mancher Werkzeuge ersetzt den
+    Plan im Repo nicht. Das ist beherrschbar — aber nicht mit besseren Prompts, sondern mit
     Struktur, die auch dann hält, wenn der Kontext weg ist.
   </p>
   <p class="lead">
@@ -128,9 +129,11 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">zfdw-ki-leitplanken</a></td>
         <td class="wb-was">
           <span data-anzahl="methode">Zwölf Methodentexte</span>, <span data-anzahl="vorlagen">fünf Vorlagen</span>,
-          <span data-anzahl="commands">vier Slash-Commands</span>, zwei Hooks mit Testsuite und Rot-Beweis,
-          ein CI-Secret-Scan, ein Herkunfts-Gate und ein Changelog-Sammler. Keine Laufzeit, keine
-          Dependencies, kein Installer.
+          <span data-anzahl="commands">vier Slash-Commands</span>, zwei Hooks für den Assistenten
+          und zwei git-Hooks mit Testsuite und Rot-Beweis, ein CI-Secret-Scan, ein Herkunfts-Gate
+          und ein Changelog-Sammler. Kein Installer: Methoden und Vorlagen brauchen nichts, der
+          Guard braucht <code>bash</code>, <code>git</code> und <code>jq</code>, der pre-commit-Hook
+          zusätzlich gitleaks, die CI-Prüfung zusätzlich Python ab 3.11.
           <a href="/methode/">Alle zwölf Methoden im Überblick</a>.
         </td>
         <td class="wb-lic">Apache-2.0</td>
@@ -144,8 +147,8 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
           Misst bei jedem Befehl, was er neu stagen würde; was schon unverändert im Index liegt,
           lässt er durch, das prüft der pre-commit-Hook. Fällt ohne <code>jq</code> closed.
-          79 Testfälle, davon 23 bewusste Nicht-Treffer
-          (Stand: gemessen an <code>main</code> @ <code>250522c</code>, 13.12.2026; die nächste
+          84 Testfälle, davon 24 bewusste Nicht-Treffer
+          (Stand: gemessen an <code>main</code> @ <code>a95601c</code>, 20.12.2026; die nächste
           Fassung des Guards ändert die Zahl).
         </td>
         <td class="wb-lic">im Repo</td>
@@ -161,8 +164,8 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
       <tr data-pfad="hooks/tests/rot-beweis.sh">
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/tests/rot-beweis.sh">rot-beweis.sh</a></td>
         <td class="wb-was">
-          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 53 absichtlich
-          veränderte Fassungen: 48 des Guards und 5 der Prüfwerkzeuge. Die des Guards, darunter (Auswahl):
+          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 55 absichtlich
+          veränderte Fassungen: 50 des Guards und 5 der Prüfwerkzeuge. Die des Guards, darunter (Auswahl):
           lässt alles durch, blockt alles, ohne <code>jq</code> still offen, <code>commit -a</code>
           blind, verliert die breite Messung, sieht den Index nicht, übersieht die
           Codex-Musterdatei, misst ein gezieltes <code>git add</code> mit <code>-A</code>, lässt
@@ -173,7 +176,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           verändern die Tests selbst, etwa eine Kontrolle, die einen Git-Fehler als „leer“ liest.
           Es verlangt, dass jede Mutante bemerkt wird. Jede ist ein Fehler, den der Guard oder
           seine Tests hatten oder haben könnten.
-          (Stand: gemessen an <code>main</code> @ <code>250522c</code>, 13.12.2026.)
+          (Stand: gemessen an <code>main</code> @ <code>a95601c</code>, 20.12.2026.)
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
@@ -371,8 +374,8 @@ Gemessen statt geschaetzt:
 Fail-closed ohne jq:
   ok    ohne jq blockt der Guard                       (Code 2)
 ...
-79 bestanden, 0 fehlgeschlagen</code></pre>
-    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>250522c</code>, 13.12.2026.</figcaption>
+84 bestanden, 0 fehlgeschlagen</code></pre>
+    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>a95601c</code>, 20.12.2026.</figcaption>
   </figure>
 
   <p>
@@ -697,8 +700,8 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>39,0 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
-    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 13.12.2026).
+    Diese Seite: <strong>39,3 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 20.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
 </section>
