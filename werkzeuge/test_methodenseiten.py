@@ -279,7 +279,7 @@ class Iso42001(unittest.TestCase):
         self.assertIn(ISO_LEITSATZ, text)
         self.assertIn("Anhang A richtet sich an die Organisation", text)
         self.assertIn("gesellschaftliche Auswirkungen (A.5.5)", text)
-        self.assertIn("Zuordnung durch Martin Eggert, Stand 14.12.2026", text)
+        self.assertIn("Eigene Zuordnung, Stand 14.12.2026", text)
         z = ISO_ZAEHLUNG
         self.assertIn(f"{len(ISO_NUMMERN)} Controls zugeordnet, davon {z['ja']} mit direktem Bezug, "
                       f"{z['teilweise']} teilweise, {z['grenze']} als Grenze", text)

@@ -44,8 +44,8 @@ PRUEFEN = re.compile(r"Prüfen(?!\w)")
 
 
 # ---------- ISO/IEC 42001, Anhang A (U6) ----------
-# Bezug je Methode, Stand 14.12.2026. Quelle ist die Zuordnung von Martin Eggert (internes
-# Arbeitsblatt); die Kurzfassungen sind seine eigenen Worte, kein Normtext, keine offiziellen
+# Bezug je Methode, Stand 14.12.2026. Quelle ist eine eigene Zuordnung (internes
+# Arbeitsblatt); die Kurzfassungen sind eigene Worte, kein Normtext, keine offiziellen
 # Titel. Je Control: Einstufung (ja / teilweise / grenze), Kurzfassung, Fundstellen je Methode in
 # zfdw-ki-leitplanken als (Pfad, Zeilen oder None, Stichwort, das in diesen Zeilen stehen muss).
 # Ein Control steht nur auf der Seite einer Methode, in der eine Fundstelle liegt (Pruefregel U6).
