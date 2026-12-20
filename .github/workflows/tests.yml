@@ -80,6 +80,12 @@ jobs:
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/test_ueberschriften.py
 
+      # Seite „Was wir nicht wissen“: jede Quellenangabe gegen ihren Eintrag in belege.json
+      # (offene_fragen), Aufbau je Frage, Umfang, Wortwahl. Rot-Beweis im Test selbst.
+      - name: Seite Was wir nicht wissen
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_offene_fragen.py
+
       - name: Drift-Pruefung (methodenseiten.py --pruefen)
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/methodenseiten.py --pruefen ../zfdw-ki-leitplanken

@@ -1,14 +1,19 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const BASIS = 'http://localhost:'+(process.env.NAV_PORT || 8765);
+// Cloudflare Pages liefert /seite aus seite.html; der lokale http.server kann das nicht.
+// Die Route bildet es nach, damit die echten Links (ohne .html) geklickt werden koennen.
+const ohneEndung = (url) => { const u = new URL(url); return u.origin === BASIS && u.pathname !== '/' && !u.pathname.endsWith('/') && !u.pathname.split('/').pop().includes('.'); };
 (async () => {
  const browser = await chromium.launch({headless:true});
  const page = await browser.newPage();
+ await page.route(ohneEndung, route => route.continue({url: route.request().url().replace(/(\?|#|$)/, '.html$1')}));
  for (const width of [375,1440]) {
   await page.setViewportSize({width,height:900});
-  await page.goto('http://localhost:8765/');
+  await page.goto(BASIS+'/');
   const result = await page.evaluate(() => ({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,nav:[...document.querySelectorAll('header nav a')].map(a=>a.textContent)}));
   assert.ok(result.scrollWidth <= width);
-  assert.deepEqual(result.nav,['Einstieg','Werkbank','Methode','Guard','Untersuchung U1','Mit sitelook','Kontakt']);
+  assert.deepEqual(result.nav,['Einstieg','Werkbank','Methode','Guard','Untersuchung U1','Was wir nicht wissen','Mit sitelook','Kontakt']);
   console.log(JSON.stringify(result));
   await page.locator('#einstieg a[href="#mit-sitelook"]').click();
   assert.equal(new URL(page.url()).hash,'#mit-sitelook');
@@ -17,14 +22,38 @@ const assert = require('node:assert/strict');
   assert.equal(await page.locator('#kontakt a').count(),2);
   assert.equal(await page.locator('#einordnung').count(),1);
   assert.equal(await page.locator('#offen').count(),1);
-  await page.goto('http://localhost:8765/');
+  await page.goto(BASIS+'/');
+  // Seite „Was wir nicht wissen“: ueber die Hauptnavigation erreichbar und bei dieser Breite bedienbar.
+  await page.locator('header nav a', {hasText:'Was wir nicht wissen'}).click();
+  await page.waitForURL(BASIS+'/was-wir-nicht-wissen');
+  assert.equal(await page.locator('h1').textContent(),'Was wir nicht wissen');
+  const unterseite = await page.evaluate(() => ({scrollWidth:document.documentElement.scrollWidth,fragen:document.querySelectorAll('main section[data-frage]').length,belege:document.querySelectorAll('main [data-beleg] a[href^="https://"]').length}));
+  assert.ok(unterseite.scrollWidth <= width, `Seite breiter als ${width}px: ${unterseite.scrollWidth}`);
+  assert.equal(unterseite.fragen,4);
+  assert.equal(unterseite.belege,9);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.className),'skip');
+  await page.keyboard.press('Enter');
+  assert.equal(new URL(page.url()).hash,'#inhalt');
+  console.log(JSON.stringify({width,unterseite}));
  }
- for (const path of ['impressum.html','datenschutz.html','404.html','methode/index.html','methode/01-sprintplan-und-write-scope.html']) {
-  await page.goto('http://localhost:8765/'+path);
+ for (const path of ['impressum.html','datenschutz.html','404.html','was-wir-nicht-wissen.html','methode/index.html','methode/01-sprintplan-und-write-scope.html']) {
+  await page.goto(BASIS+'/'+path);
   assert.equal(await page.locator('footer a[href="/#mit-sitelook"]').count(),1);
   assert.equal(await page.locator('footer a[href="/#kontakt"]').count(),1);
-  if (['impressum.html','datenschutz.html'].includes(path)) assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://wirkarchitektur.de/og-wirkarchitektur.png');
+  if (['impressum.html','datenschutz.html','was-wir-nicht-wissen.html'].includes(path)) assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://wirkarchitektur.de/og-wirkarchitektur.png');
  }
- console.log('Sprungziel, CTA, Kontakt, erhaltene Abschnitte, Unterseiten-Fußzeilen und OG: OK');
+ // Fusszeile: jede handgeschriebene Seite fuehrt per Klick auf „Was wir nicht wissen“, die Methodenseiten bleiben unveraendert.
+ for (const path of ['','impressum.html','datenschutz.html','404.html','was-wir-nicht-wissen.html']) {
+  await page.goto(BASIS+'/'+path);
+  await page.locator('footer a[href="/was-wir-nicht-wissen"]').click();
+  await page.waitForURL(BASIS+'/was-wir-nicht-wissen');
+  assert.equal(await page.locator('h1').textContent(),'Was wir nicht wissen', path);
+ }
+ for (const path of ['methode/index.html','methode/01-sprintplan-und-write-scope.html']) {
+  await page.goto(BASIS+'/'+path);
+  assert.equal(await page.locator('a[href="/was-wir-nicht-wissen"]').count(),0, path);
+ }
+ console.log('Sprungziel, CTA, Kontakt, erhaltene Abschnitte, Unterseiten-Fußzeilen, OG und „Was wir nicht wissen“: OK');
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
