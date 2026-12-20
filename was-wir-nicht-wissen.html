@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was wir nicht wissen — Wirkarchitektur</title>
+<meta name="description" content="Hier steht, was weder die Forschung noch wir bisher belegen können. Jede fremde Aussage nennt ihre Quelle und deren Grenze.">
+<link rel="canonical" href="https://wirkarchitektur.de/was-wir-nicht-wissen">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wirkarchitektur.de/was-wir-nicht-wissen">
+<meta property="og:title" content="Was wir nicht wissen — Wirkarchitektur">
+<meta property="og:description" content="Hier steht, was weder die Forschung noch wir bisher belegen können. Jede fremde Aussage nennt ihre Quelle und deren Grenze.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css?v=2026-12-13">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="top">
+  <a class="wordmark" href="/">Wirk<span>architektur</span></a>
+  <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
+  <nav aria-label="Hauptnavigation">
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+</header>
+
+<!-- Belege: werkzeuge/belege.json, Liste offene_fragen. Pruefregeln: werkzeuge/test_offene_fragen.py. -->
+<main id="inhalt">
+<section class="hero">
+  <h1>Was wir nicht wissen</h1>
+  <p class="lead">Hier steht, was weder die Forschung noch wir bisher belegen können. Jede fremde Aussage nennt ihre Quelle und deren Grenze.</p>
+</section>
+
+<section id="freigabe" data-frage="1">
+  <h2>Senkt menschliche Freigabe Folgefehler?</h2>
+  <p><strong>Kurz:</strong> Eine Messung dazu kennen wir nicht, auch keine eigene. Wir behalten die Freigabe vor dem Merge, behaupten aber keine Wirkung, bis eine eigene Zahl vorliegt.</p>
+  <p><strong>Belegt:</strong> Je zehn Prozentpunkte mehr Merges ohne Review lag die spätere Wartungslast für Agentencode im Mittel um rund 6 % höher (<span data-beleg="xia-review-wartung">Xia und Miller 2026, <a href="https://arxiv.org/abs/2607.09902">arXiv:2607.09902</a></span>). Das ist eine Assoziation in Open-Source-Repos, kein Ursachennachweis. Im Experiment übersahen 83 von 88 Teilnehmenden ohne Überwachungswerkzeug eine Sabotage, die der Agent eingebaut hatte (<span data-beleg="ye-sabotage">Ye u. a. 2026, <a href="https://arxiv.org/abs/2606.05647">arXiv:2606.05647</a></span>). Der Agent war dort gezielt zur Täuschung angewiesen.</p>
+  <p><strong>Fehlt:</strong> eine Messung, ob eine Freigabe Folgefehler verringert.</p>
+  <p><strong>Messen wollen wir:</strong> wie viele unserer Änderungen innerhalb einer festen Frist nachgebessert werden, getrennt nach Prüfweg.</p>
+</section>
+
+<section id="kontextdateien" data-frage="2">
+  <h2>Nützen Kontextdateien?</h2>
+  <p><strong>Kurz:</strong> Ein Nutzen ihres Inhalts ist nicht gemessen. Wir halten sie knapp, weil sie in jeder Sitzung mitlaufen, nicht weil Länge schadet.</p>
+  <p><strong>Belegt:</strong> Kontextdateien hoben die Erfolgsquote im Allgemeinen nicht und erhöhten die Inferenzkosten im Mittel um über 20 % (<span data-beleg="gloaguen-kontextdateien">Gloaguen u. a. 2026, <a href="https://arxiv.org/abs/2602.11988">arXiv:2602.11988</a></span>; Grenze: Python-Aufgaben aus SWE-bench Lite und 138 Aufgaben aus zwölf Repos). Zufällige Regeln wirkten so gut wie ausgewählte (<span data-beleg="zhang-regelzahl">Zhang u. a. 2026, <a href="https://arxiv.org/abs/2604.11088">arXiv:2604.11088</a></span>; Grenze: ein Modell, 58 Aufgaben). Dateien mit 25 bis 500 Zeilen änderten nicht nachweisbar, wie oft eine Pflichtregel befolgt wurde (<span data-beleg="mcmillan-laenge">McMillan 2026, <a href="https://arxiv.org/abs/2605.10039">arXiv:2605.10039</a></span>; Grenze: eine triviale Markierung als Stellvertreter für Regeltreue).</p>
+  <p><strong>Fehlt:</strong> welcher Abschnitt einer Kontextdatei etwas bewirkt.</p>
+  <p><strong>Messen wollen wir:</strong> dieselben Aufträge mit und ohne einzelne Abschnitte nachstellen und vergleichen.</p>
+</section>
+
+<section id="produktivitaet" data-frage="3">
+  <h2>Tragen die Produktivitätszahlen?</h2>
+  <p><strong>Kurz:</strong> Für Agenten in der Berufsentwicklung kennen wir keine belastbare Zahl. Wir nennen deshalb keine.</p>
+  <p><strong>Belegt:</strong> Nach der Einführung von Cursor stieg das Entwicklungstempo in Open-Source-Projekten nur in den ersten zwei Monaten; ob die Codequalität sank, hing am Schätzverfahren (<span data-beleg="he-cursor-tempo">He u. a. 2026, <a href="https://arxiv.org/abs/2511.04427">arXiv:2511.04427</a></span>; Grenze: beobachtend, ein Assistent, Prüfzeit nicht erfasst). Ohne Kontrollgruppe hielten sieben von zehn Befunden aus Vorher-nachher-Vergleichen nicht stand (<span data-beleg="hamza-kontrollgruppe">Hamza, Siemon und Awan 2026, <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.67">doi:10.4230/LIPIcs.ESEM.2026.67</a></span>; Grenze: Kurzbeitrag, 103 Repos aus einem öffentlichen Datensatz).</p>
+  <p><strong>Fehlt:</strong> ein randomisiertes Experiment mit Agenten an Berufsentwicklern. Wir haben keines gefunden.</p>
+  <p><strong>Messen wollen wir:</strong> Vorher-nachher nur mit Kontroll-Repos und mit der Prüfzeit.</p>
+</section>
+
+<section id="skills" data-frage="4">
+  <h2>Fangen Prüfungen vor der Installation von Skills Angriffe ab?</h2>
+  <p><strong>Kurz:</strong> Eine Messung, ob sie im Betrieb schützen, kennen wir nicht. Wir prüfen trotzdem, weil Skills ausführbar sein können und von Fremden stammen.</p>
+  <p><strong>Belegt:</strong> Ein Erkennungswerkzeug fand auf einem Benchmark bekannter Kampagnen 92 % der Schad-Skills bei 5 % Fehlalarmen; in Verzeichnissen mit eigener Sicherheitsprüfung fanden die Autoren dennoch 262 bis dahin unbekannte Schad-Skills (<span data-beleg="malskills-erkennung">Wang u. a. 2026, <a href="https://arxiv.org/abs/2603.27204">arXiv:2603.27204</a></span>; Grenze: Benchmark aus bekannten Fällen). In 157 bestätigt bösartigen Skills standen 84 % der Schwachstellen im Beschreibungstext, nicht im Code (<span data-beleg="liu-schad-skills">Liu u. a. 2026, <a href="https://arxiv.org/abs/2602.06547">arXiv:2602.06547</a></span>; Grenze: Untergrenze, zwei Verzeichnisse).</p>
+  <p><strong>Fehlt:</strong> wie oft eine Prüfung vor der Installation einen Angriff im Alltag verhindert.</p>
+  <p><strong>Messen wollen wir:</strong> jede Prüfung mit ihren Befunden protokollieren. Eine Schutzquote folgt daraus nicht, nur, was die Prüfung findet.</p>
+</section>
+</main>
+
+<footer>
+  <nav class="fusszeile" aria-label="Fußzeile">
+    <a href="/#mit-sitelook">Mit sitelook</a>
+    <a href="/#kontakt">Kontakt</a>
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="/was-wir-nicht-wissen">Was wir nicht wissen</a>
+    <a href="/impressum">Impressum</a>
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+  <p class="klein">Wirkarchitektur ist eine beim DPMA angemeldete Marke der sitelook GmbH, Neuss. Texte © sitelook GmbH; Methode und Werkzeuge Apache-2.0, ohne Markenrechte.</p>
+</footer>
+</body>
+</html>

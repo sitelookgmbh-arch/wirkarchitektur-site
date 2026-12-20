@@ -391,5 +391,94 @@
    "grenze": "Eine Kampagne auf Terminal-Bench 2 mit GPT-5.4, ein Forschungsprototyp.",
    "fundstelle": "Abschn. 4.4.2; Anh. D"
   }
+ ],
+ "offene_fragen": [
+  {
+   "id": "xia-review-wartung",
+   "frage": 1,
+   "autoren": "Xia und Miller",
+   "jahr": 2026,
+   "titel": "Do These Violent Delights Have Violent Ends? Measuring the Post-Merge Fate of Agentic Code",
+   "ort": "Preprint (arXiv)",
+   "arxiv": "2607.09902",
+   "erstfassung": "2026-07-10",
+   "einstufung": "R2",
+   "aussage": "Je zehn Prozentpunkte mehr Merges ohne Review lag die spätere Wartungslast für Agentencode im Mittel um rund 6 % höher.",
+   "grenze": "Eine Assoziation in 182 Open-Source-Repos, kein Ursachennachweis; das Modell erklärt rund 6 % der Streuung.",
+   "fundstelle": "Abstract; Abschn. VI, Tab. VI"
+  },
+  {
+   "verweis": "ye-sabotage",
+   "frage": 1
+  },
+  {
+   "verweis": "gloaguen-kontextdateien",
+   "frage": 2
+  },
+  {
+   "verweis": "zhang-regelzahl",
+   "frage": 2
+  },
+  {
+   "verweis": "mcmillan-laenge",
+   "frage": 2
+  },
+  {
+   "id": "he-cursor-tempo",
+   "frage": 3,
+   "autoren": "He u. a.",
+   "jahr": 2026,
+   "titel": "Speed at the Cost of Quality: How Cursor AI Increases Short-Term Velocity and Long-Term Complexity in Open-Source Projects",
+   "ort": "MSR 2026",
+   "arxiv": "2511.04427",
+   "doi": "10.1145/3793302.3793349",
+   "erstfassung": "2025-11-06",
+   "einstufung": "R2",
+   "aussage": "Nach der Einführung von Cursor stieg das Entwicklungstempo in Open-Source-Projekten nur in den ersten zwei Monaten; ob die Codequalität sank, hing am Schätzverfahren.",
+   "grenze": "Beobachtend, ein Assistent; die Zeit für Prüfungen erfasst die Studie nicht.",
+   "fundstelle": "Abschn. 1; Abschn. 4.1; Anh. B"
+  },
+  {
+   "id": "hamza-kontrollgruppe",
+   "frage": 3,
+   "autoren": "Hamza, Siemon und Awan",
+   "jahr": 2026,
+   "titel": "Does Working with AI Agents Change How Developers Code, Test, and Review?",
+   "ort": "ESEM 2026",
+   "doi": "10.4230/LIPIcs.ESEM.2026.67",
+   "erstfassung": "2026-10-05",
+   "einstufung": "R2",
+   "aussage": "Ohne Kontrollgruppe hielten sieben von zehn Befunden aus Vorher-nachher-Vergleichen nicht stand.",
+   "grenze": "Kurzbeitrag; 103 Repos mit Agenten und 148 Kontroll-Repos aus dem öffentlichen Datensatz AIDev, sieben Monate Beobachtung.",
+   "fundstelle": "Abschn. 3; Abschn. 4"
+  },
+  {
+   "id": "malskills-erkennung",
+   "frage": 4,
+   "autoren": "Wang u. a.",
+   "jahr": 2026,
+   "titel": "MalSkills: Detecting Malicious Skills in the Agentic Supply Chain via Neuro-symbolic Reasoning",
+   "ort": "ASE 2026 (laut arXiv-Kommentar)",
+   "arxiv": "2603.27204",
+   "erstfassung": "2026-03-28",
+   "einstufung": "R2",
+   "aussage": "Das Werkzeug fand auf einem Benchmark bekannter Kampagnen 92 % der Schad-Skills bei 5 % Fehlalarmen; in Verzeichnissen mit eigener Sicherheitsprüfung fanden die Autoren 262 bis dahin unbekannte Schad-Skills.",
+   "grenze": "Benchmark aus bekannten Fällen; wie viel die Prüfung im Betrieb abwehrt, misst die Studie nicht.",
+   "fundstelle": "Abschn. 5.2, Tab. 3; Abschn. 5.5"
+  },
+  {
+   "id": "liu-schad-skills",
+   "frage": 4,
+   "autoren": "Liu u. a.",
+   "jahr": 2026,
+   "titel": "\"Do Not Mention This to the User\": Detecting and Understanding Malicious Agent Skills in the Wild",
+   "ort": "USENIX Security 2026 (laut arXiv-Kommentar)",
+   "arxiv": "2602.06547",
+   "erstfassung": "2026-02-06",
+   "einstufung": "R2",
+   "aussage": "In 157 bestätigt bösartigen Skills standen 84 % der Schwachstellen (532 von 632) im Beschreibungstext SKILL.md, nicht im Code.",
+   "grenze": "Untergrenze, Daten aus zwei Verzeichnissen.",
+   "fundstelle": "Abstract; Abschn. 3; Abschn. 4.1"
+  }
  ]
 }
