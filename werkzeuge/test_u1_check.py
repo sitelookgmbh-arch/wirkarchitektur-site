@@ -143,7 +143,7 @@ class U1Check(unittest.TestCase):
                              encoding="utf-8")
                 r = self.lauf(html=p)
                 self.assertEqual(r.returncode, 0, r.stdout)
-                self.assertNotIn("99", r.stdout)
+                self.assertNotIn("99", zahlenzeilen(r.stdout))
 
     def test_ausgelassene_endtags_und_verschachtelte_section(self):
         # Fixrunde 2: Die Grenze von #u1 bestimmen nur section-Tags. Danach ein Abschnitt mit einer
@@ -162,7 +162,18 @@ class U1Check(unittest.TestCase):
                 p.write_text(t.replace(alt, neu, 1), encoding="utf-8")
                 r = self.lauf(html=p)
                 self.assertEqual(r.returncode, 0, r.stdout)
-                self.assertNotIn("99", r.stdout)
+                self.assertNotIn("99", zahlenzeilen(r.stdout))
+
+    def test_kennung_in_der_kopfzeile_ist_kein_treffer(self):
+        # Die Kopfzeile nennt die Commit-Kennung des Test-Repos; sie ist zufaellig und darf
+        # die Pruefung auf fremde Zahlen nicht ausloesen. Fest vorgegeben, nicht vom Zufall abhaengig.
+        kopf = "U1-Zahlen auf leer.html gegen zfdw-ki-leitplanken @ b899548:\n"
+        zeilen = "  ok      befunde                                    72\n"
+        self.assertIn("99", kopf + zeilen, "Probe wertlos: Kennung ohne 99")
+        self.assertNotIn("99", zahlenzeilen(kopf + zeilen))
+        # Gegenprobe: Eine 99 in einer Zahlenzeile bleibt ein Treffer.
+        self.assertIn("99", zahlenzeilen(kopf + "  FALSCH  Zahl ohne Pruefung im Abschnitt: 99\n"))
+        self.assertIn("99", zahlenzeilen(kopf + "  ok      befunde                                    99\n"))
 
     def test_graft_aus_der_umgebung_wirkt_nicht(self):
         # B1: GIT_GRAFT_FILE haengt den Stand unter main; --auf-main muss trotzdem nein sagen.
@@ -217,6 +228,16 @@ class U1Check(unittest.TestCase):
     def test_einstieg_ohne_einzigen_teil(self):
         text = (SITE / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("einzige Teil", text)
+
+
+def zahlenzeilen(ausgabe):
+    """Die Zahlenzeilen der Ausgabe von u1-check.py, ohne die Kopfzeile mit der Commit-Kennung.
+
+    Zahlenzeilen sind eingerueckt; die Kopfzeile „U1-Zahlen auf … @ <Kennung>:“ nicht. Die
+    eingerueckte Zeile „Stand <Kennung> liegt auf …“ (nur mit --auf-main) zaehlt ebenfalls nicht.
+    """
+    return "\n".join(z for z in ausgabe.splitlines()
+                     if z.startswith("  ") and not re.match(r"\s+\S+\s+Stand [0-9a-f]{7} liegt auf ", z))
 
 
 def stand_abweichungen(text):
