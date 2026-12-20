@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie oft bessern wir nach? — Wirkarchitektur</title>
+<meta name="description" content="Eine erste Zahl aus unserem eigenen Betrieb, mit ihren Grenzen.">
+<link rel="canonical" href="https://wirkarchitektur.de/nachbesserungen">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wirkarchitektur.de/nachbesserungen">
+<meta property="og:title" content="Wie oft bessern wir nach? — Wirkarchitektur">
+<meta property="og:description" content="Eine erste Zahl aus unserem eigenen Betrieb, mit ihren Grenzen.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css?v=2026-12-13">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="top">
+  <a class="wordmark" href="/">Wirk<span>architektur</span></a>
+  <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
+  <nav aria-label="Hauptnavigation">
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+</header>
+
+<!-- Zahlen: werkzeuge/test_nachbesserungen.py prueft Anteile, Spanne und den Link auf das Messskript. -->
+<main id="inhalt">
+<section class="hero">
+  <h1>Wie oft bessern wir nach?</h1>
+  <p class="lead">Eine erste Zahl aus unserem eigenen Betrieb, mit ihren Grenzen.</p>
+  <p data-kurz><strong>Kurz:</strong> Von <span data-nenner>472</span> Änderungen in einem unserer Repos wurden <span data-spanne>17 bis 21 %</span> innerhalb von 30 Tagen nachgebessert. Ob das viel oder wenig ist, wissen wir nicht, denn uns fehlt ein Vergleich.</p>
+</section>
+
+<section id="gezaehlt">
+  <h2>Was wir gezählt haben</h2>
+  <p>Grundlage ist ein internes Repo mit Betriebswerkzeugen, an dem KI-Agenten mitschreiben. Gezählt sind alle <span data-nenner>472</span> Änderungen, die vom 4. Juni bis 14. November 2026 übernommen wurden. Eine Änderung gilt als nachgebessert, wenn eine spätere Korrektur innerhalb von 30 Tagen mindestens eine ihrer Zeilen ändert oder löscht.</p>
+</section>
+
+<section id="spanne">
+  <h2>Warum eine Spanne</h2>
+  <div>
+    <p>Das Ergebnis hängt daran, was als Korrektur zählt:</p>
+    <table class="werkbank" data-zaehlung>
+      <thead class="nur-vorlesen">
+        <tr><th scope="col">Als Korrektur zählt</th><th scope="col">Nachgebessert</th><th scope="col">Anteil</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Der Titel weist sie als Korrektur aus</td><td class="wb-lic" data-anzahl>81 von 472</td><td class="wb-lic" data-anteil>17,2 %</td></tr>
+        <tr><td>Zusätzlich: Der Branch heißt <code>fix/…</code></td><td class="wb-lic" data-anzahl>100 von 472</td><td class="wb-lic" data-anteil>21,2 %</td></tr>
+      </tbody>
+    </table>
+    <p>In zwei Stichproben zu je zehn Änderungen haben wir die weitere Zählung von Hand geprüft, einmal mit 30 und einmal mit 90 Tagen Frist. Sie stimmte jeweils in neun Fällen. Die beiden anderen hatte sie wegen des Branch-Namens zu Unrecht mitgezählt.</p>
+  </div>
+</section>
+
+<section id="grenzen">
+  <h2>Was die Zahl nicht sagt</h2>
+  <ul>
+    <li><strong>Sie zählt Nachbesserungen, keine Fehler.</strong> Geplante Folgearbeiten können enthalten sein. Korrekturen vor der Übernahme fehlen, ebenso solche, die nur Zeilen ergänzen.</li>
+    <li><strong>Sie beantwortet nicht, ob eine menschliche Freigabe Folgefehler senkt.</strong> Dafür bräuchte es eine Vergleichsgruppe.</li>
+    <li><strong>Sie gilt für ein Repo in einem Betrieb.</strong> Auf andere lässt sie sich nicht übertragen.</li>
+  </ul>
+</section>
+
+<section id="nachmessen">
+  <h2>Nachmessen</h2>
+  <p>Das Repo ist nicht öffentlich, unser Ergebnis lässt sich also von außen nicht nachprüfen. Das <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/werkzeuge/nachbesserungen.py" data-skript>Messskript</a> ist öffentlich und läuft mit Git und GitHub auch auf anderen Repos. Stand der Messung ist der 14. Dezember 2026.</p>
+</section>
+</main>
+
+<footer>
+  <nav class="fusszeile" aria-label="Fußzeile">
+    <a href="/#mit-sitelook">Mit sitelook</a>
+    <a href="/#kontakt">Kontakt</a>
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="/was-wir-nicht-wissen">Was wir nicht wissen</a>
+    <a href="/impressum">Impressum</a>
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+  <p class="klein">Wirkarchitektur ist eine beim DPMA angemeldete Marke der sitelook GmbH, Neuss. Texte © sitelook GmbH; Methode und Werkzeuge Apache-2.0, ohne Markenrechte.</p>
+</footer>
+</body>
+</html>

@@ -86,6 +86,12 @@ jobs:
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/test_offene_fragen.py
 
+      # Seite „Wie oft bessern wir nach?“: Anteile, Spanne und Nenner gegen die Tabelle, Link auf das
+      # Messskript gegen leitplanken main, nur ueber Frage 1 und Sitemap erreichbar. Rot-Beweis im Test.
+      - name: Seite Wie oft bessern wir nach
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_nachbesserungen.py
+
       - name: Drift-Pruefung (methodenseiten.py --pruefen)
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/methodenseiten.py --pruefen ../zfdw-ki-leitplanken

@@ -332,6 +332,49 @@ class Iso42001(unittest.TestCase):
         self.assertEqual(methodenseiten.iso_fundstellen_pruefen(SITE.parent / "zfdw-ki-leitplanken"), [])
 
 
+class Beispiele(unittest.TestCase):
+    """Zeile „Ausgefülltes Beispiel ansehen“ unter dem Volltext-Link, nur wo BEISPIELE sie nennt."""
+
+    def test_nur_methode_01_traegt_die_zeile(self):
+        ziel = methodenseiten.GITHUB + "beispiele/"
+        for seite in sorted((SITE / "methode").glob("[0-9][0-9]-*.html")):
+            with self.subTest(seite=seite.name):
+                anzahl = seite.read_text(encoding="utf-8").count(ziel)
+                self.assertEqual(anzahl, 1 if seite.name.startswith("01-") else 0)
+
+    def test_zeile_steht_unter_dem_volltext_link(self):
+        seite = (SITE / "methode" / "01-sprintplan-und-write-scope.html").read_text(encoding="utf-8")
+        volltext = seite.index("Volltext lesen: methode/01_")
+        beispiel = seite.index("Ausgefülltes Beispiel ansehen (frei erfunden)</a>")
+        iso = seite.index("Bezug zu ISO/IEC 42001")
+        self.assertLess(volltext, beispiel)
+        self.assertLess(beispiel, iso)
+
+    def test_pruefung_wird_rot(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = pathlib.Path(d)
+            (repo / "beispiele").mkdir()
+            (repo / "beispiele" / "da.md").write_text("x\n", encoding="utf-8")
+            faelle = {
+                "gruen": ("beispiele/da.md", 0),
+                "datei fehlt": ("beispiele/fehlt.md", 1),
+                "falscher ordner": ("methode/da.md", 1),
+            }
+            alt = methodenseiten.BEISPIELE
+            try:
+                for name, (pfad, erwartet) in faelle.items():
+                    with self.subTest(fall=name):
+                        methodenseiten.BEISPIELE = {"01": (pfad, "Beispiel")}
+                        self.assertEqual(len(methodenseiten.beispiele_pruefen(repo)), erwartet)
+            finally:
+                methodenseiten.BEISPIELE = alt
+
+    @unittest.skipUnless((SITE.parent / "zfdw-ki-leitplanken" / "beispiele").is_dir(),
+                         "kein Checkout von zfdw-ki-leitplanken neben der Site (in CI vorhanden)")
+    def test_beispiele_gegen_leitplanken(self):
+        self.assertEqual(methodenseiten.beispiele_pruefen(SITE.parent / "zfdw-ki-leitplanken"), [])
+
+
 # Belege je Methode (Sprint 03, B1): eigene Datei, laeuft hier mit, damit die CI sie ohne
 # zusaetzlichen Schritt ausfuehrt.
 from test_belege import Daten, Rotprobe, Seiten  # noqa: E402,F401

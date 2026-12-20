@@ -117,7 +117,7 @@ ISO42001 = {
         }),
     'A.5.3': ('teilweise', 'Ergebnisse, Annahmen, Risiken und Maßnahmen jeder Folgenabschätzung dokumentieren und aufbewahren.',
         {
-            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '80-83', '4. Abweichungen werden protokolliert, be')],
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '81-84', '4. Abweichungen werden protokolliert, be')],
             '05': [('methode/05_Verifikation-statt-Behauptung.md', '94', 'Geprüfte Fläche und blinder Fleck')],
             '06': [('methode/06_Herkunft-und-Weitergabe.md', '32', 'Drei Kategorien für die Selbstprüfung')],
             '11': [('methode/11_Nahtstellen-Register.md', '33', '1. Jede Nahtstellen-Falle bekommt einen')],
@@ -149,7 +149,7 @@ ISO42001 = {
         }),
     'A.6.2.3': ('ja', 'Entscheidungen, verworfene Wege, Abhängigkeiten und Stände so dokumentieren, dass sie nicht an Personen hängen.',
         {
-            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '80-83', '4. Abweichungen werden protokolliert, be')],
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '81-84', '4. Abweichungen werden protokolliert, be')],
             '09': [('methode/09_Systembeschreibung.md', '28-35', 'Vier Fragen, vier Dateien')],
             '11': [('methode/11_Nahtstellen-Register.md', '71', 'Für automatisierte Übergaben beschreibt'), ('methode/11_Nahtstellen-Register.md', '84', 'Ein Adapter ist unabhängig austauschbar,')],
         }),
@@ -178,7 +178,7 @@ ISO42001 = {
         }),
     'A.6.2.8': ('teilweise', 'Läufe, Werkzeugaufrufe, Freigaben, Sicherheitsereignisse nachvollziehbar protokollieren; Aufbewahrung regeln.',
         {
-            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '180-182', 'Jedes Akzeptanzkriterium ist abgehakt')],
+            '01': [('methode/01_Sprintplan-und-Write-Scope.md', '181-183', 'Jedes Akzeptanzkriterium ist abgehakt')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '86', 'Er protokolliert seine Werkzeugaufrufe i')],
             '12': [('methode/12_Lernschleife.md', '30', 'oder Ergänzungen vor, mit Belegverweisen')],
         }),
@@ -263,6 +263,13 @@ ISO42001 = {
         }),
 }
 ISO_OHNE_ZUORDNUNG = "derzeit ohne belegte Zuordnung"
+
+# Ausgefuelltes Beispiel je Methode: Zeile unter dem Volltext-Link. Bisher nur Methode 01.
+# beispiele_pruefen() laeuft bei jedem Aufruf, auch mit --pruefen: Fehlt die Datei im Repo, Exit 1.
+BEISPIELE = {
+    "01": ("beispiele/sprint-04-raumbuchung-ueberschneidung.md",
+           "Ausgefülltes Beispiel ansehen (frei erfunden)"),
+}
 ISO_ANKER = "/#iso-42001"
 
 
@@ -379,6 +386,24 @@ def iso_zeile(methode_nr):
             f'      <ul>\n{punkte}\n      </ul>\n'
             f'      <p>{link}</p>\n'
             f'    </details>')
+
+
+def beispiel_zeile(methode_nr):
+    if methode_nr not in BEISPIELE:
+        return ""
+    pfad, text = BEISPIELE[methode_nr]
+    return f'<p><a href="{GITHUB}{pfad}">{html.escape(text)}</a></p>\n    '
+
+
+def beispiele_pruefen(repo):
+    """Fehlerliste: Beispieldatei fehlt im Repo oder gehoert nicht unter beispiele/."""
+    fehler = []
+    for nr, (pfad, _) in sorted(BEISPIELE.items()):
+        if not pfad.startswith("beispiele/"):
+            fehler.append(f"{nr}: {pfad} liegt nicht unter beispiele/")
+        elif not (repo / pfad).is_file():
+            fehler.append(f"{nr}: {pfad} fehlt")
+    return fehler
 
 
 def iso_fundstellen_pruefen(repo):
@@ -704,7 +729,7 @@ def methodenseite(nr, gesamt, idx, m, datei, datum, vor, nach):
     </ul>
     <p class="callout"><a href="{quelle}">Volltext lesen: methode/{datei.name}</a><br>
     Stand {datum} · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
-    {iso_zeile(datei.name[:2])}
+    {beispiel_zeile(datei.name[:2])}{iso_zeile(datei.name[:2])}
     <p class="klein">{" · ".join(navi)}</p>
   </div>
 </section>
@@ -801,6 +826,12 @@ def main():
     if iso_fehler:
         print("ISO/IEC 42001 — diese Fundstellen passen nicht mehr zum Repo:")
         for f in iso_fehler:
+            print("  " + f)
+        sys.exit(1)
+    beispiel_fehler = beispiele_pruefen(repo)
+    if beispiel_fehler:
+        print("Beispiele — diese Verweise passen nicht mehr zum Repo:")
+        for f in beispiel_fehler:
             print("  " + f)
         sys.exit(1)
 

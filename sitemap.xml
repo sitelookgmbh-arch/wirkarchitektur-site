@@ -2,9 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://wirkarchitektur.de/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wirkarchitektur.de/was-wir-nicht-wissen</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://wirkarchitektur.de/nachbesserungen</loc><lastmod>2026-12-20</lastmod></url>
   <!-- methode:start (erzeugt von werkzeuge/methodenseiten.py) -->
   <url><loc>https://wirkarchitektur.de/methode/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://wirkarchitektur.de/methode/01-sprintplan-und-write-scope</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://wirkarchitektur.de/methode/01-sprintplan-und-write-scope</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wirkarchitektur.de/methode/02-schichten-anweisung-hook-skill</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wirkarchitektur.de/methode/03-kontext-budget</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wirkarchitektur.de/methode/04-deterministische-guards</loc><lastmod>2026-12-19</lastmod></url>
