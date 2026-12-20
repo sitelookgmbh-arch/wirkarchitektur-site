@@ -29,6 +29,13 @@ const ohneEndung = (url) => { const u = new URL(url); return u.origin === BASIS 
   assert.deepEqual(await page.locator('main > section').nth(1).evaluate(s => s.id),'drei-fragen');
   assert.deepEqual(await page.locator('#drei-fragen h3').allTextContents(),['Was darf der Agent ändern?','Woran ist zu erkennen, dass etwas fertig ist?','Was ist nicht belegt?']);
   assert.equal(await page.locator('main > section').nth(2).locator('h2').textContent(),'Leitplanken für Repos,in denen eine KI mitschreibt.');
+  // Abstand: „Mehr dazu“ steht nicht dichter an der naechsten Frage als die Frage an ihrer Antwort.
+  const abstaende = await page.evaluate(() => {
+   const r = e => e.getBoundingClientRect();
+   const h3 = [...document.querySelectorAll('#drei-fragen h3')];
+   return h3.slice(0, -1).map((h, i) => ({frageAntwort: r(h.nextElementSibling).top - r(h).bottom, mehrNaechste: r(h3[i + 1]).top - r(h3[i + 1].previousElementSibling).bottom}));
+  });
+  for (const a of abstaende) assert.ok(a.mehrNaechste >= a.frageAntwort, `bei ${width}px: „Mehr dazu“ → nächste Frage ${a.mehrNaechste}px, Frage → Antwort ${a.frageAntwort}px`);
   const einstiegsLinks = await page.locator('#drei-fragen a').evaluateAll(as => as.map(a => a.getAttribute('href')));
   assert.deepEqual(einstiegsLinks,['/methode/01-sprintplan-und-write-scope','/methode/04-deterministische-guards','/methode/05-verifikation-statt-behauptung','/was-wir-nicht-wissen']);
   for (const [i,ziel] of einstiegsLinks.entries()) {
