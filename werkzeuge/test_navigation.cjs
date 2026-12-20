@@ -22,6 +22,23 @@ const ohneEndung = (url) => { const u = new URL(url); return u.origin === BASIS 
   assert.equal(await page.locator('#kontakt a').count(),2);
   assert.equal(await page.locator('#einordnung').count(),1);
   assert.equal(await page.locator('#offen').count(),1);
+  // Einstieg fuer Entscheider: ein h1 vor dem Technikteil, drei Fragen, vier Links auf vorhandene Seiten.
+  await page.goto(BASIS+'/');
+  assert.equal(await page.locator('h1').count(),1);
+  assert.equal(await page.locator('main > section').first().locator('h1').textContent(),'Wer behält die Kontrolle, wenn KI am Code mitschreibt?');
+  assert.deepEqual(await page.locator('main > section').nth(1).evaluate(s => s.id),'drei-fragen');
+  assert.deepEqual(await page.locator('#drei-fragen h3').allTextContents(),['Was darf der Agent ändern?','Woran ist zu erkennen, dass etwas fertig ist?','Was ist nicht belegt?']);
+  assert.equal(await page.locator('main > section').nth(2).locator('h2').textContent(),'Leitplanken für Repos,in denen eine KI mitschreibt.');
+  const einstiegsLinks = await page.locator('#drei-fragen a').evaluateAll(as => as.map(a => a.getAttribute('href')));
+  assert.deepEqual(einstiegsLinks,['/methode/01-sprintplan-und-write-scope','/methode/04-deterministische-guards','/methode/05-verifikation-statt-behauptung','/was-wir-nicht-wissen']);
+  for (const [i,ziel] of einstiegsLinks.entries()) {
+   await page.goto(BASIS+'/');
+   const antwort = page.waitForResponse(r => r.request().isNavigationRequest() && new URL(r.url()).pathname.startsWith(ziel));
+   await page.locator('#drei-fragen a').nth(i).click();
+   assert.equal((await antwort).status(),200, ziel);
+   await page.waitForURL(BASIS+ziel);
+   assert.equal(await page.locator('main h1').count(),1, ziel);
+  }
   await page.goto(BASIS+'/');
   // Seite „Was wir nicht wissen“: ueber die Hauptnavigation erreichbar und bei dieser Breite bedienbar.
   await page.locator('header nav a', {hasText:'Was wir nicht wissen'}).click();
