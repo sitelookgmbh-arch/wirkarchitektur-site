@@ -14,12 +14,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirkarchitektur — Werkstatt der sitelook GmbH</title>
-<meta name="description" content="Werkzeuge und Methode für die Arbeit mit KI-Assistenten in echten Repos. Guards, die die Wirkung prüfen statt den Wortlaut. Apache-2.0, öffentlich, nachbaubar.">
+<meta name="description" content="Wer behält die Kontrolle, wenn KI am Code mitschreibt? Wir prüfen, welche Regeln dabei tragen und wo sie scheitern. Methode und Werkzeuge sind öffentlich.">
 <link rel="canonical" href="https://wirkarchitektur.de/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wirkarchitektur.de/">
 <meta property="og:title" content="Wirkarchitektur — Werkstatt der sitelook GmbH">
-<meta property="og:description" content="Werkzeuge und Methode für die Arbeit mit KI-Assistenten in echten Repos. Guards, die die Wirkung prüfen statt den Wortlaut. Apache-2.0, öffentlich, nachbaubar.">
+<meta property="og:description" content="Wer behält die Kontrolle, wenn KI am Code mitschreibt? Wir prüfen, welche Regeln dabei tragen und wo sie scheitern. Methode und Werkzeuge sind öffentlich.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
 <meta property="og:image:width" content="1200">
@@ -49,7 +49,27 @@
 <main id="inhalt">
 
 <section class="hero">
-  <h1>Leitplanken für Repos,<br>in denen eine KI mitschreibt.</h1>
+  <h1>Wer behält die Kontrolle, wenn KI am Code mitschreibt?</h1>
+  <p class="lead">KI-Agenten ändern Dateien und führen Befehle aus. Wir prüfen, welche Regeln dabei tragen und wo sie scheitern. Methode und Werkzeuge sind öffentlich und frei nutzbar.</p>
+</section>
+
+<section id="drei-fragen">
+  <h2>Drei Fragen vor dem Einsatz</h2>
+  <div>
+    <h3>Was darf der Agent ändern?</h3>
+    <p>Das steht fest, bevor er anfängt: Ein Plan nennt das Ziel, die Nicht-Ziele und die Dateien, die geändert werden dürfen. Für geschützte Dateien reicht eine Textregel nicht. Dort prüft zusätzlich ein Programm, und seine Grenzen stehen offen im Repo.</p>
+    <p>Mehr dazu: <a href="/methode/01-sprintplan-und-write-scope">Sprintplan mit Write-Scope</a> · <a href="/methode/04-deterministische-guards">Deterministische Guards</a></p>
+    <h3>Woran ist zu erkennen, dass etwas fertig ist?</h3>
+    <p>Nicht an der Meldung des Agenten. Zu jedem Arbeitsschritt gehört eine Prüfung, die auch fehlschlagen kann. Bei uns prüft danach ein zweites KI-Modell, und ein Mensch gibt frei.</p>
+    <p>Mehr dazu: <a href="/methode/05-verifikation-statt-behauptung">Verifikation statt Behauptung</a></p>
+    <h3>Was ist nicht belegt?</h3>
+    <p>Ob die menschliche Freigabe Folgefehler senkt: Eine Messung dazu kennen wir nicht, auch keine eigene. Für die Produktivität von Agenten in der Berufsentwicklung kennen wir keine belastbare Zahl und nennen deshalb keine.</p>
+    <p>Mehr dazu: <a href="/was-wir-nicht-wissen">Was wir nicht wissen</a></p>
+  </div>
+</section>
+
+<section id="leitplanken">
+  <h2>Leitplanken für Repos,<br>in denen eine KI mitschreibt.</h2>
   <p class="lead">
     Ein Assistent mit Schreibrecht auf deinem Arbeitsbaum ist kein Autocomplete. Er ist ein
     Prozess mit Werkzeugzugriff und ohne Gefühl für Scope, und sein Chat-Verlauf überlebt
@@ -701,7 +721,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>39,5 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>41,0 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 20.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
