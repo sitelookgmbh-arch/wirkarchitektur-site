@@ -68,7 +68,7 @@ ISO42001 = {
         }),
     'A.2.4': ('ja', 'Richtlinie turnusmäßig und anlassbezogen (Modelle, Vorfälle, Werkzeuge, Recht) prüfen und fortschreiben.',
         {
-            '03': [('methode/03_Kontext-Budget.md', '44-49', 'Die Regel steht dort wegen …'), ('methode/03_Kontext-Budget.md', '51-55', 'K-Regeln aus der Zeit vor dem Wechsel we')],
+            '03': [('methode/03_Kontext-Budget.md', '63-68', 'Die Regel steht dort wegen …'), ('methode/03_Kontext-Budget.md', '70-74', 'K-Regeln aus der Zeit vor dem Wechsel we')],
             '07': [('methode/07_Verortung.md', '14', 'Alle Angaben stammen aus den Projekt-Rep')],
             '09': [('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
             '12': [('methode/12_Lernschleife.md', '63', 'Freigabe vor der Aktivierung. Der Sammle')],
@@ -103,7 +103,7 @@ ISO42001 = {
         }),
     'A.4.5': ('teilweise', 'Isolierte Laufzeitumgebungen, Rechte, Kapazitäts- und Kostengrenzen bereitstellen.',
         {
-            '03': [('methode/03_Kontext-Budget.md', '85', 'dann beim Zuordnen und nochmals beim Emp'), ('methode/03_Kontext-Budget.md', '100', 'Den gesamten fachlichen Auftrag vergleic')],
+            '03': [('methode/03_Kontext-Budget.md', '104', 'dann beim Zuordnen und nochmals beim Emp'), ('methode/03_Kontext-Budget.md', '119', 'Den gesamten fachlichen Auftrag vergleic')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '84', 'Er hat einen harten Kostendeckel (bei Cl'), ('methode/10_Fremdtext-ist-Daten.md', '86', 'Er protokolliert seine Werkzeugaufrufe i')],
         }),
     'A.4.6': ('teilweise', 'Kompetenz von Entwicklern, Prüfern, Verantwortlichen sichern, inkl. KI-Kompetenz nach AI Act.',
@@ -127,7 +127,7 @@ ISO42001 = {
             '04': [('hooks/README.md', '11', ', wenn der Befehl eine geschützte Datei')],
             '05': [('methode/05_Verifikation-statt-Behauptung.md', '58', 'ein Gegenbeispiel bauen, das gegen die R')],
             '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
-            '08': [('methode/08_Spezifikationsguete.md', '32', 'Grundsätze ordnungsmäßiger Modellierung')],
+            '08': [('methode/08_Spezifikationsguete.md', '33', 'Grundsätze ordnungsmäßiger Modellierung')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '60-73', 'permissions": {')],
             '11': [('methode/11_Nahtstellen-Register.md', '79-80', 'Schreibvorgänge und Zustandswechsel gege')],
         }),
@@ -145,7 +145,7 @@ ISO42001 = {
         }),
     'A.6.2.2': ('ja', 'Anforderungen, Grenzen und Abnahmekriterien vor der Umsetzung festhalten.',
         {
-            '08': [('methode/08_Spezifikationsguete.md', '32', 'Grundsätze ordnungsmäßiger Modellierung'), ('methode/08_Spezifikationsguete.md', '53', 'Steht der Aufwand für die Spec in einem'), ('methode/08_Spezifikationsguete.md', '64', 'Gleiche Konventionen, gleicher Abstrakti')],
+            '08': [('methode/08_Spezifikationsguete.md', '33', 'Grundsätze ordnungsmäßiger Modellierung'), ('methode/08_Spezifikationsguete.md', '54', 'Steht der Aufwand für die Spec in einem'), ('methode/08_Spezifikationsguete.md', '65', 'Gleiche Konventionen, gleicher Abstrakti')],
         }),
     'A.6.2.3': ('ja', 'Entscheidungen, verworfene Wege, Abhängigkeiten und Stände so dokumentieren, dass sie nicht an Personen hängen.',
         {
@@ -166,13 +166,13 @@ ISO42001 = {
         }),
     'A.6.2.6': ('teilweise', 'Betrieb überwachen: Qualitätsabfall, Modellwechsel, Kostenausreißer, wiederkehrende Störungen.',
         {
-            '03': [('methode/03_Kontext-Budget.md', '33', 'Regeln altern mit dem Modell')],
+            '03': [('methode/03_Kontext-Budget.md', '52', 'Regeln altern mit dem Modell')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '34', 'Gelangt eine eingeschleuste Anweisung in'), ('methode/10_Fremdtext-ist-Daten.md', '84', 'Er hat einen harten Kostendeckel (bei Cl')],
             '12': [('methode/12_Lernschleife.md', '28-30', '2. Aus den Belegen Vorschläge sammeln un')],
         }),
     'A.6.2.7': ('ja', 'Aktuelle technische Unterlagen zu Aufbau, Schnittstellen, Grenzen, Voraussetzungen.',
         {
-            '03': [('methode/03_Kontext-Budget.md', '29', 'Eine Regel steht an genau einer Stelle.')],
+            '03': [('methode/03_Kontext-Budget.md', '32', 'Eine Regel steht an genau einer Stelle.')],
             '05': [('methode/05_Verifikation-statt-Behauptung.md', '62', 'blinden Fleck: Dort fehlt ein Testfall.'), ('methode/05_Verifikation-statt-Behauptung.md', '77', 'im Skript selbst und in seiner Ausgabe ('), ('methode/05_Verifikation-statt-Behauptung.md', '137', 'die Stelle der Beschreibung, die ihn bes')],
             '09': [('methode/09_Systembeschreibung.md', '33', 'Geprüft wird gegen'), ('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
         }),
@@ -191,9 +191,9 @@ ISO42001 = {
         }),
     'A.7.4': ('ja', 'Qualitätsmaßstäbe für Eingabedaten (aktuell, vollständig, widerspruchsfrei, relevant), Veraltetes bereinigen.',
         {
-            '03': [('methode/03_Kontext-Budget.md', '33', 'Regeln altern mit dem Modell')],
+            '03': [('methode/03_Kontext-Budget.md', '52', 'Regeln altern mit dem Modell')],
             '05': [('methode/05_Verifikation-statt-Behauptung.md', '137', 'die Stelle der Beschreibung, die ihn bes'), ('methode/05_Verifikation-statt-Behauptung.md', '157', 'Welche Beschreibung wird durch diesen Di')],
-            '08': [('methode/08_Spezifikationsguete.md', '32', 'Grundsätze ordnungsmäßiger Modellierung')],
+            '08': [('methode/08_Spezifikationsguete.md', '33', 'Grundsätze ordnungsmäßiger Modellierung')],
             '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben'), ('methode/09_Systembeschreibung.md', '54', 'Stand eines Abschnitts steht in seiner e')],
         }),
     'A.7.5': ('ja', 'Herkunft, Rechte, Prüfzeitpunkt und Vorrang im Konflikt nachvollziehbar halten.',
@@ -205,7 +205,7 @@ ISO42001 = {
         }),
     'A.7.6': ('ja', 'Reproduzierbar regeln, wie Rohdaten gefiltert, verdichtet und bereinigt werden, ohne Sinnentstellung oder Abfluss.',
         {
-            '03': [('methode/03_Kontext-Budget.md', '86', 'können Zahlen, Negationen oder Freigabev'), ('methode/03_Kontext-Budget.md', '95', 'Freigabevorbehalte und Referenz auf den')],
+            '03': [('methode/03_Kontext-Budget.md', '105', 'können Zahlen, Negationen oder Freigabev'), ('methode/03_Kontext-Budget.md', '114', 'Freigabevorbehalte und Referenz auf den')],
             '06': [('werkzeuge/herkunft-check.sh', None, None)],
             '09': [('methode/09_Systembeschreibung.md', '4', 'Dazwischen fehlt eine Ebene — und sie be'), ('methode/09_Systembeschreibung.md', '28', 'Vier Fragen, vier Dateien')],
         }),
@@ -235,7 +235,7 @@ ISO42001 = {
         }),
     'A.9.3': ('teilweise', 'Überprüfbare Ziele und Ansprüche für den KI-Einsatz auf Unternehmensebene (Qualität, Datenschutz, Sicherheit, Wirtschaftlichkeit).',
         {
-            '03': [('methode/03_Kontext-Budget.md', '33', 'Regeln altern mit dem Modell')],
+            '03': [('methode/03_Kontext-Budget.md', '52', 'Regeln altern mit dem Modell')],
             '04': [('hooks/tests/test-guard.sh', None, None)],
             '05': [('hooks/tests/rot-beweis.sh', None, None)],
             '12': [('methode/12_Lernschleife.md', '28-30', '2. Aus den Belegen Vorschläge sammeln un')],
@@ -252,7 +252,7 @@ ISO42001 = {
         }),
     'A.10.3': ('ja', 'Anbieter, Werkzeuge, MCP-Server, Bibliotheken und Quellen vor und während des Einsatzes bewerten (Datenschutz, Training, Sicherheit, Lizenz, Änderungen).',
         {
-            '03': [('methode/03_Kontext-Budget.md', '44', 'Die Regel steht dort wegen …'), ('methode/03_Kontext-Budget.md', '64', 'klarer Vorgabe, Doku, Aufräumen) auf mit')],
+            '03': [('methode/03_Kontext-Budget.md', '63', 'Die Regel steht dort wegen …'), ('methode/03_Kontext-Budget.md', '83', 'klarer Vorgabe, Doku, Aufräumen) auf mit')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '27', 'Ein MCP-Server beschreibt seine Werkzeug'), ('methode/10_Fremdtext-ist-Daten.md', '33', 'ändern; der Client lädt sie in jeder Sit'), ('methode/10_Fremdtext-ist-Daten.md', '88-90', '6. Werkzeugbeschreibungen sind auch Frem')],
         }),
     'A.10.4': ('ja', 'Kundenanforderungen, Vertraulichkeit, Nutzungsrechte und Transparenz wahren; ehrlich über Arbeitsweise und Grenzen sprechen.',

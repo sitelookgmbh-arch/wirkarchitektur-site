@@ -131,7 +131,7 @@
    "arxiv": "2605.10039",
    "erstfassung": "2026-05-11",
    "einstufung": "R2",
-   "aussage": "Die Länge der Konfigurationsdatei (25 bis 500 Zeilen) und Widersprüche darin änderten die Befolgung einer Pflichtregel nicht. Das widerspricht unserer Annahme, dass jede Regel mit wachsender Länge schwächer wirkt.",
+   "aussage": "Die Länge der Konfigurationsdatei (25 bis 500 Zeilen) und Widersprüche darin änderten die Befolgung einer Pflichtregel nicht. Darauf stützt sich Methode 03, wenn sie keinen Längeneffekt mehr behauptet.",
    "grenze": "Eine triviale Markierung als Stellvertreter für Regeltreue, zwei TypeScript-Codebasen, überwiegend Sonnet 4.6; die Null-Befunde zu Länge und Widerspruch stützen Bayes-Faktoren, zur Position fand sich nur kein Effekt.",
    "fundstelle": "Abstract; Abschn. 4.1"
   },
