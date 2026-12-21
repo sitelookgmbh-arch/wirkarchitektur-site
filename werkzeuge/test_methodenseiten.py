@@ -375,6 +375,95 @@ class Beispiele(unittest.TestCase):
         self.assertEqual(methodenseiten.beispiele_pruefen(SITE.parent / "zfdw-ki-leitplanken"), [])
 
 
+def fallkarte(methoden):
+    zeile = ", ".join(f"[{nr} X](../../methode/{nr}_X.md)" for nr in methoden)
+    return f"# PF\n\n| Feld | Wert |\n|---|---|\n| Methode(n) | {zeile} |\n"
+
+
+class Praxisfaelle(unittest.TestCase):
+    """Abschnitt „Praxisfälle“ auf der Übersicht, Zeile auf den Methodenseiten 04 und 05."""
+
+    def test_uebersicht_traegt_den_abschnitt_vor_der_reihenfolge(self):
+        seite = (SITE / "methode" / "index.html").read_text(encoding="utf-8")
+        tabelle = seite.index("<h2>Übersicht</h2>")
+        abschnitt = seite.index("<h2>Praxisfälle</h2>")
+        reihenfolge = seite.index("<h2>Reihenfolge</h2>")
+        self.assertLess(tabelle, abschnitt)
+        self.assertLess(abschnitt, reihenfolge)
+        teil = seite[abschnitt:reihenfolge]
+        self.assertIn(html.escape(methodenseiten.PRAXISFAELLE_EINLEITUNG), teil)
+        for kennung, pfad, text, _ in methodenseiten.PRAXISFAELLE:
+            with self.subTest(fall=kennung):
+                self.assertIn(f'<li><a href="{methodenseiten.GITHUB}{pfad}">{kennung}: {text}</a></li>', teil)
+        self.assertIn(f'<a href="{methodenseiten.GITHUB}praxisfaelle/README.md">Alle Praxisfälle im Repo</a>', teil)
+
+    def test_einleitung_nennt_die_richtige_anzahl(self):
+        zahlwort = {1: "Ein", 2: "Zwei", 3: "Drei", 4: "Vier", 5: "Fünf"}
+        self.assertTrue(methodenseiten.PRAXISFAELLE_EINLEITUNG.startswith(
+            zahlwort[len(methodenseiten.PRAXISFAELLE)] + " "))
+
+    def test_nur_methoden_04_und_05_tragen_die_zeile(self):
+        erwartet = {"04": ["PF-01"], "05": ["PF-01", "PF-05", "PF-25"]}
+        for seite in sorted((SITE / "methode").glob("[0-9][0-9]-*.html")):
+            nr = seite.name[:2]
+            with self.subTest(seite=seite.name):
+                text = seite.read_text(encoding="utf-8")
+                gefunden = re.findall(r'praxisfaelle/pf-\d\d-[^"]+">(PF-\d\d):', text)
+                self.assertEqual(gefunden, erwartet.get(nr, []))
+                if nr == "04":
+                    self.assertIn("<p>Praxisfall zu dieser Methode: <a", text)
+                if nr == "05":
+                    self.assertIn("<p>Praxisfälle zu dieser Methode: <a", text)
+
+    def test_zeile_steht_unter_dem_volltext_link(self):
+        seite = (SITE / "methode" / "05-verifikation-statt-behauptung.html").read_text(encoding="utf-8")
+        volltext = seite.index("Volltext lesen: methode/05_")
+        praxis = seite.index("Praxisfälle zu dieser Methode:")
+        iso = seite.index("Bezug zu ISO/IEC 42001")
+        self.assertLess(volltext, praxis)
+        self.assertLess(praxis, iso)
+
+    def test_pruefung_wird_rot(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = pathlib.Path(d)
+            (repo / "praxisfaelle" / "pf-99").mkdir(parents=True)
+            (repo / "praxisfaelle" / "README.md").write_text("x\n", encoding="utf-8")
+            (repo / "praxisfaelle" / "pf-99" / "README.md").write_text(fallkarte(["04", "05"]), encoding="utf-8")
+            (repo / "praxisfaelle" / "pf-98.md").write_text("# PF ohne Feld\n", encoding="utf-8")
+            faelle = {
+                "gruen": ("praxisfaelle/pf-99/README.md", ("04", "05"), 0),
+                "fall fehlt": ("praxisfaelle/pf-00/README.md", ("05",), 1),
+                "methode passt nicht": ("praxisfaelle/pf-99/README.md", ("05", "06"), 1),
+                "feld fehlt": ("praxisfaelle/pf-98.md", ("05",), 1),
+                "falscher ordner": ("beispiele/pf-99/README.md", ("05",), 1),
+            }
+            alt = methodenseiten.PRAXISFAELLE
+            try:
+                for name, (pfad, methoden, erwartet) in faelle.items():
+                    with self.subTest(fall=name):
+                        methodenseiten.PRAXISFAELLE = [("PF-99", pfad, "Text", methoden)]
+                        self.assertEqual(len(methodenseiten.praxisfaelle_pruefen(repo)), erwartet)
+            finally:
+                methodenseiten.PRAXISFAELLE = alt
+
+    def test_pruefung_wird_rot_ohne_uebersicht_im_repo(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = pathlib.Path(d)
+            (repo / "praxisfaelle" / "pf-99").mkdir(parents=True)
+            (repo / "praxisfaelle" / "pf-99" / "README.md").write_text(fallkarte(["05"]), encoding="utf-8")
+            alt = methodenseiten.PRAXISFAELLE
+            try:
+                methodenseiten.PRAXISFAELLE = [("PF-99", "praxisfaelle/pf-99/README.md", "Text", ("05",))]
+                self.assertEqual(methodenseiten.praxisfaelle_pruefen(repo), ["praxisfaelle/README.md fehlt"])
+            finally:
+                methodenseiten.PRAXISFAELLE = alt
+
+    @unittest.skipUnless((SITE.parent / "zfdw-ki-leitplanken" / "praxisfaelle").is_dir(),
+                         "kein Checkout von zfdw-ki-leitplanken mit praxisfaelle/ neben der Site (in CI vorhanden)")
+    def test_praxisfaelle_gegen_leitplanken(self):
+        self.assertEqual(methodenseiten.praxisfaelle_pruefen(SITE.parent / "zfdw-ki-leitplanken"), [])
+
+
 # Belege je Methode (Sprint 03, B1): eigene Datei, laeuft hier mit, damit die CI sie ohne
 # zusaetzlichen Schritt ausfuehrt.
 from test_belege import Daten, Rotprobe, Seiten  # noqa: E402,F401

@@ -272,6 +272,24 @@ BEISPIELE = {
 }
 ISO_ANKER = "/#iso-42001"
 
+# Praxisfaelle (Sprint 03, F1): Fallkarten unter praxisfaelle/ im Leitplanken-Repo. Je Fall Kennung,
+# Pfad, Linktext und die Methoden, unter denen wir ihn verlinken. praxisfaelle_pruefen() laeuft bei
+# jedem Aufruf, auch mit --pruefen: Fehlt eine Fallkarte oder nennt ihr Feld „Methode(n)“ eine
+# dieser Methoden nicht, Exit 1.
+PRAXISFAELLE = [
+    ("PF-01", "praxisfaelle/pf-01-sperre-nach-wortlaut/README.md",
+     "Eine Sperre nach Wortlaut wird über gleichwertige Schreibweisen umgangen", ("04", "05")),
+    ("PF-05", "praxisfaelle/pf-05-seite-verspricht-mehr-als-repo/README.md",
+     "Eine Beschreibung verspricht mehr Schutz, als geprüft ist", ("05",)),
+    ("PF-25", "praxisfaelle/pf-25-muster-messen-nicht-das-verhalten/README.md",
+     "Textmuster zeigten eine Wirkung, die eine Handkodierung nicht zeigt", ("05",)),
+]
+PRAXISFAELLE_INDEX = "praxisfaelle/README.md"
+PRAXISFAELLE_EINLEITUNG = (
+    "Drei Fehler aus der eigenen Arbeit mit Coding-Agenten: welche Annahme falsch war, wie der "
+    "Fehler gefunden wurde und welches Gegenmittel ihn abfängt. Die Auswahl ist nicht "
+    "repräsentativ: Gefunden wurde, was unsere Prüfkette sucht.")
+
 
 # ---------- Fremde Belege je Methode (Sprint 03, B1) ----------
 # Quelle ist werkzeuge/belege.json, gepflegt aus der internen Wissensbasis; jeder Eintrag ist am
@@ -403,6 +421,64 @@ def beispiele_pruefen(repo):
             fehler.append(f"{nr}: {pfad} liegt nicht unter beispiele/")
         elif not (repo / pfad).is_file():
             fehler.append(f"{nr}: {pfad} fehlt")
+    return fehler
+
+
+def praxisfall_link(kennung, pfad, text):
+    return f'<a href="{GITHUB}{pfad}">{html.escape(kennung)}: {html.escape(text)}</a>'
+
+
+def praxisfall_zeile(methode_nr):
+    faelle = [f for f in PRAXISFAELLE if methode_nr in f[3]]
+    if not faelle:
+        return ""
+    vorspann = "Praxisfall zu dieser Methode:" if len(faelle) == 1 else "Praxisfälle zu dieser Methode:"
+    links = " · ".join(praxisfall_link(k, p, t) for k, p, t, _ in faelle)
+    return f'<p>{vorspann} {links}</p>\n    '
+
+
+def praxisfaelle_abschnitt():
+    punkte = "\n".join(f"      <li>{praxisfall_link(k, p, t)}</li>" for k, p, t, _ in PRAXISFAELLE)
+    return f"""
+<section>
+  <h2>Praxisfälle</h2>
+  <div>
+    <p>{html.escape(PRAXISFAELLE_EINLEITUNG)}</p>
+    <ul>
+{punkte}
+    </ul>
+    <p><a href="{GITHUB}{PRAXISFAELLE_INDEX}">Alle Praxisfälle im Repo</a></p>
+  </div>
+</section>
+"""
+
+
+def praxisfall_methoden(text):
+    """Methodennummern aus der Zeile „| Methode(n) | … |“ einer Fallkarte, None ohne die Zeile."""
+    for z in text.splitlines():
+        m = re.match(r"\|\s*Methode\(n\)\s*\|(.*)\|\s*$", z)
+        if m:
+            return set(re.findall(r"methode/(\d\d)_", m.group(1)))
+    return None
+
+
+def praxisfaelle_pruefen(repo):
+    """Fehlerliste: Fallkarte fehlt, hat kein Feld „Methode(n)“ oder nennt die verlinkte Methode nicht."""
+    fehler = []
+    if not (repo / PRAXISFAELLE_INDEX).is_file():
+        fehler.append(f"{PRAXISFAELLE_INDEX} fehlt")
+    for kennung, pfad, _, methoden in PRAXISFAELLE:
+        datei = repo / pfad
+        if not pfad.startswith("praxisfaelle/") or not datei.is_file():
+            fehler.append(f"{kennung}: {pfad} fehlt")
+            continue
+        genannt = praxisfall_methoden(datei.read_text(encoding="utf-8"))
+        if genannt is None:
+            fehler.append(f"{kennung}: Feld „Methode(n)“ fehlt in {pfad}")
+            continue
+        for nr in methoden:
+            if nr not in genannt:
+                fehler.append(f"{kennung}: Feld „Methode(n)“ nennt Methode {nr} nicht")
     return fehler
 
 
@@ -729,7 +805,7 @@ def methodenseite(nr, gesamt, idx, m, datei, datum, vor, nach):
     </ul>
     <p class="callout"><a href="{quelle}">Volltext lesen: methode/{datei.name}</a><br>
     Stand {datum} · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
-    {beispiel_zeile(datei.name[:2])}{iso_zeile(datei.name[:2])}
+    {beispiel_zeile(datei.name[:2])}{praxisfall_zeile(datei.name[:2])}{iso_zeile(datei.name[:2])}
     <p class="klein">{" · ".join(navi)}</p>
   </div>
 </section>
@@ -769,7 +845,7 @@ def uebersicht(liste, reihenfolge):
     </tbody>
   </table>
 </section>
-
+{praxisfaelle_abschnitt()}
 <section>
   <h2>Reihenfolge</h2>
   <div>
@@ -832,6 +908,12 @@ def main():
     if beispiel_fehler:
         print("Beispiele — diese Verweise passen nicht mehr zum Repo:")
         for f in beispiel_fehler:
+            print("  " + f)
+        sys.exit(1)
+    praxis_fehler = praxisfaelle_pruefen(repo)
+    if praxis_fehler:
+        print("Praxisfälle — diese Verweise passen nicht mehr zum Repo:")
+        for f in praxis_fehler:
             print("  " + f)
         sys.exit(1)
 
