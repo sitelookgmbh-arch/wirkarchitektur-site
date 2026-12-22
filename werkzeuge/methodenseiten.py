@@ -35,7 +35,8 @@ SITEMAP_ENDE = "  <!-- methode:end -->"
 # Cache-Kennung von styles.css (siehe _headers): bei jeder Aenderung am Stylesheet hier und in
 # den handgeschriebenen Seiten mitziehen.
 CSS_STAND = "2026-12-13"
-# Titel bis 60 Zeichen; laengere verlieren den Zusatz, nie den Methodennamen.
+# Titel bis 60 Zeichen; laengere verlieren den Zusatz, nie den Methodennamen. Reicht das nicht,
+# entfaellt der Untertitel nach dem ersten Doppelpunkt (Methode 13).
 TITEL_MAX = 60
 TITEL_ZUSATZ = " — Wirkarchitektur"
 # Pruefliste: „## Prüfen“ oder eine Langform wie „## Prüfen, ob es eingehalten wurde“.
@@ -576,7 +577,12 @@ def typografie_md(text):
 
 def seitentitel(titel):
     lang = titel + TITEL_ZUSATZ
-    return lang if len(lang) <= TITEL_MAX else titel
+    if len(lang) <= TITEL_MAX:
+        return lang
+    if len(titel) <= TITEL_MAX or ":" not in titel:
+        return titel
+    name = titel.split(":", 1)[0].rstrip()
+    return name + TITEL_ZUSATZ if len(name + TITEL_ZUSATZ) <= TITEL_MAX else name
 
 
 def beschreibung(text, laenge=155):

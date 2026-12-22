@@ -41,7 +41,7 @@ class Methodenzahl(unittest.TestCase):
         site = pathlib.Path(__file__).resolve().parent.parent
         anzahl = len(list((site / "methode").glob("[0-9][0-9]-*.html")))
         self.assertGreater(anzahl, 0)
-        woerter = "null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf".split()
+        woerter = "null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn".split()
         text = (site / "index.html").read_text(encoding="utf-8")
         for muster in (r"(\w+) Methodentexte", r"Alle (\w+) Methoden im Überblick"):
             with self.subTest(muster=muster):
@@ -127,10 +127,13 @@ class Paket1(unittest.TestCase):
         self.assertEqual(methodenseiten.beschreibung('„a" und `„b"`'), '„a“ und „b"')
 
     def test_titel_hoechstens_60_zeichen(self):
-        kurz, lang = "01 — Kurz", "07 — Verortung: welche von fünf Formen, in der eine Vorgabe lebt"
+        kurz, lang = "01 — Kurz", "07 — Verortung: welche von Formen, in der eine Vorgabe lebt"
         self.assertEqual(methodenseiten.seitentitel(kurz), kurz + " — Wirkarchitektur")
-        self.assertEqual(methodenseiten.seitentitel(lang), lang)
+        self.assertEqual(methodenseiten.seitentitel(lang), lang)  # 60 Zeichen: bleibt ganz
         self.assertLessEqual(len(methodenseiten.seitentitel("x" * 42)), 60)
+        # zu lang auch ohne Zusatz: Untertitel nach dem Doppelpunkt entfaellt, der Name bleibt
+        zulang = "13 — Agentengedächtnis: Einträge sind Behauptungen mit Verfallsdatum"
+        self.assertEqual(methodenseiten.seitentitel(zulang), "13 — Agentengedächtnis — Wirkarchitektur")
 
     def test_titel_der_erzeugten_seiten(self):
         site = pathlib.Path(__file__).resolve().parent.parent
@@ -188,7 +191,7 @@ def startseiten_absatz():
 class Iso42001(unittest.TestCase):
     def seiten(self):
         seiten = sorted((SITE / "methode").glob("[0-9][0-9]-*.html"))
-        self.assertEqual(len(seiten), 12)
+        self.assertEqual(len(seiten), 13)
         return seiten
 
     def test_tabelle_traegt_genau_die_38_nummern_und_die_zaehlung(self):
@@ -240,7 +243,8 @@ class Iso42001(unittest.TestCase):
             with self.subTest(seite=seite.name):
                 self.assertNotIn("title=", block)
                 self.assertNotRegex(text, r'<span title="[^"]*">A\.\d')
-                if seite.name.startswith("02-"):
+                # ohne belegte Zuordnung (02, 13) gibt es nichts aufzuklappen
+                if methodenseiten.ISO_OHNE_ZUORDNUNG in block:
                     self.assertNotIn("<details", block)
                     continue
                 self.assertEqual(text.count('<details class="klein">'), 1)

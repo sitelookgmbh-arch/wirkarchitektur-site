@@ -8,7 +8,7 @@ Nur Standardbibliothek, kein Checkout von zfdw-ki-leitplanken noetig.
 Was geprueft wird:
 - jeder Eintrag: DOI oder arXiv-ID im gueltigen Format, Einstufung R3 oder R2, erste
   Veroeffentlichung ab 2025-10, Kernaussage, Grenze und Fundstelle nicht leer;
-- jede Methode 01-12 hat entweder Belege oder steht begruendet unter „ohne_beleg“, nie beides;
+- jede Methode 01-13 hat entweder Belege oder steht begruendet unter „ohne_beleg“, nie beides;
 - jede Seite mit Belegen traegt den Abschnitt vor „Im Volltext“, jede ohne traegt ihn nicht;
 - hoechstens vier Belege je Seite, R3 zuerst;
 - Drift: der Abschnitt in der Seite ist genau das, was der Generator aus belege.json erzeugt;
@@ -30,7 +30,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import methodenseiten  # noqa: E402
 
 SITE = pathlib.Path(__file__).resolve().parent.parent
-METHODEN = [f"{i:02d}" for i in range(1, 13)]
+METHODEN = [f"{i:02d}" for i in range(1, 14)]
 DOI = re.compile(r"^10\.\d{4,9}/\S+$")
 # Neues arXiv-Schema (seit 2015): JJMM.NNNNN, fuenf Ziffern nach dem Punkt.
 ARXIV = re.compile(r"^\d{4}\.\d{5}$")

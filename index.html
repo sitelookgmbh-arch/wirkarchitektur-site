@@ -149,13 +149,13 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
       <tr data-umfang>
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">zfdw-ki-leitplanken</a></td>
         <td class="wb-was">
-          <span data-anzahl="methode">Zwölf Methodentexte</span>, <span data-anzahl="vorlagen">fünf Vorlagen</span>,
+          <span data-anzahl="methode">Dreizehn Methodentexte</span>, <span data-anzahl="vorlagen">fünf Vorlagen</span>,
           <span data-anzahl="commands">vier Slash-Commands</span>, zwei Hooks für den Assistenten
           und zwei git-Hooks mit Testsuite und Rot-Beweis, ein CI-Secret-Scan, ein Herkunfts-Gate
           und ein Changelog-Sammler. Kein Installer: Methoden und Vorlagen brauchen nichts, der
           Guard braucht <code>bash</code>, <code>git</code> und <code>jq</code>, der pre-commit-Hook
           zusätzlich gitleaks, die CI-Prüfung zusätzlich Python ab 3.11.
-          <a href="/methode/">Alle zwölf Methoden im Überblick</a>.
+          <a href="/methode/">Alle dreizehn Methoden im Überblick</a>.
         </td>
         <td class="wb-lic">Apache-2.0</td>
       </tr>
@@ -265,6 +265,15 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
+      <tr data-pfad="methode/13_Agentengedaechtnis.md">
+        <td class="wb-name"><a href="/methode/13-agentengedaechtnis">Methode 13 — Agentengedächtnis</a></td>
+        <td class="wb-was">
+          Ein Agentengedächtnis steuert spätere Entscheidungen, ohne dass sich das Modell ändert.
+          Deshalb braucht jeder Eintrag eine Herkunft, eine Geltungsdauer und einen Weg, ihn wieder
+          loszuwerden.
+        </td>
+        <td class="wb-lic">im Repo</td>
+      </tr>
       <tr data-pfad="hooks/ci-secret-scan.sh">
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/ci-secret-scan.sh">ci-secret-scan.sh</a></td>
         <td class="wb-was">
@@ -297,8 +306,8 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
   </table>
   <p class="messwerte">
     Die Hauptskripte unter <code>hooks/</code> und <code>werkzeuge/</code> und die Methoden 07
-    bis 12 stehen hier vollständig; Prüfskripte unter <code>tests/</code> nennt die Tabelle nur
-    als Auswahl (den Rot-Beweis), von den Methoden 01 bis 06 nur 01, alle zwölf stehen in der
+    bis 13 stehen hier vollständig; Prüfskripte unter <code>tests/</code> nennt die Tabelle nur
+    als Auswahl (den Rot-Beweis), von den Methoden 01 bis 06 nur 01, alle dreizehn stehen in der
     <a href="/methode/">Übersicht</a>. Ein CI-Abgleich gegen den Dateibaum von leitplanken
     <code>main</code> hält die Liste und die Zahlen aktuell.
   </p>
@@ -721,8 +730,8 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>41,0 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
-    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 20.12.2026).
+    Diese Seite: <strong>41,5 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 22.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
 </section>
