@@ -390,6 +390,21 @@
    "aussage": "Ein Agent, der sein eigenes Harness weiterentwickelte, sah Verbesserungen deutlich besser voraus als Rückschritte: Von 43 vorhergesagten Rückschritten traten 5 ein, 40 eingetretene hatte er nicht vorhergesehen.",
    "grenze": "Eine Kampagne auf Terminal-Bench 2 mit GPT-5.4, ein Forschungsprototyp.",
    "fundstelle": "Abschn. 4.4.2; Anh. D"
+  },
+  {
+   "id": "chen-unsicherer-eintrag",
+   "methode": "13",
+   "autoren": "Chen u. a.",
+   "jahr": 2026,
+   "titel": "Insecure Coding Preferences in Long-Term Memory: Security Risks for LLM-based Code Generation",
+   "ort": "ISSTA 2026",
+   "doi": "10.1145/3832170",
+   "arxiv": "2607.17619",
+   "erstfassung": "2026-07-20",
+   "einstufung": "R2",
+   "aussage": "Chen u. a. haben Chat-Assistenten einen unsicheren Eintrag ins Gedächtnis gelegt. Der Anteil verwundbaren Codes stieg in allen 20 Kombinationen des Versuchs, um 2,7 bis 50,3 Prozentpunkte. Ein neuer, abweichender Eintrag ersetzte den alten nicht, und der alte wirkte weiter. Nur ein ausdrücklicher Widerspruch half; bei einem der zwei geprüften Assistenten blieb der alte Eintrag trotzdem gespeichert.",
+   "grenze": "Geprüft wurden Chat-Assistenten, keine Coding-Agenten und kein Claude.",
+   "fundstelle": "Tab. 1; S. 14, Tab. 4, Abb. 13"
   }
  ],
  "offene_fragen": [

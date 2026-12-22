@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<!-- Erzeugt von werkzeuge/methodenseiten.py aus zfdw-ki-leitplanken. Nicht von Hand aendern. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 — Agentengedächtnis — Wirkarchitektur</title>
+<meta name="description" content="Ein Agentengedächtnis steuert spätere Entscheidungen, ohne dass sich das Modell ändert.">
+<link rel="canonical" href="https://wirkarchitektur.de/methode/13-agentengedaechtnis">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wirkarchitektur.de/methode/13-agentengedaechtnis">
+<meta property="og:title" content="13 — Agentengedächtnis — Wirkarchitektur">
+<meta property="og:description" content="Ein Agentengedächtnis steuert spätere Entscheidungen, ohne dass sich das Modell ändert.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css?v=2026-12-13">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="top">
+  <a class="wordmark" href="/">Wirk<span>architektur</span></a>
+  <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
+  <nav aria-label="Hauptnavigation">
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+</header>
+
+<main id="inhalt">
+<section class="hero">
+  <p class="meta">Methode 13 von 13 · Stand 2026-12-22</p>
+  <h1>13 — Agentengedächtnis: Einträge sind Behauptungen mit Verfallsdatum</h1>
+  <p class="lead">Ein Agentengedächtnis steuert spätere Entscheidungen, ohne dass sich das Modell ändert. Deshalb braucht jeder Eintrag eine Herkunft, eine Geltungsdauer und einen Weg, ihn wieder loszuwerden.</p>
+</section>
+
+<section>
+  <h2>Die Frage</h2>
+  <div>
+    <p>Wie bleiben Einträge im Gedächtnis eines Assistenten prüfbar und widerrufbar?</p>
+    <p class="callout">Ein Agentengedächtnis steuert spätere Entscheidungen, ohne dass sich das Modell ändert.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Das Problem</h2>
+  <p>Viele Assistenten legen Notizen an, die sie in späteren Sitzungen wieder lesen. Das spart Wiederholungen. Es heißt aber auch: Ein falscher oder veralteter Eintrag wirkt weiter, und niemand sieht es dem Ergebnis an.</p>
+</section>
+
+<section>
+  <h2>Prüfliste</h2>
+  <ul>
+    <li>Ist festgelegt, wer Einträge anlegen und ändern darf?</li>
+    <li>Nennt jeder Eintrag ein Datum und eine Fundstelle außerhalb des Gedächtnisses?</li>
+    <li>Trägt jeder Eintrag ein Ablauf- oder Prüfdatum?</li>
+    <li>Wird beim Widerruf geändert oder gelöscht, und werden Restverweise gesucht?</li>
+    <li>Ist geklärt, welche Einträge in welchen Zusammenhängen mitgelesen werden?</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Was die Forschung dazu zeigt</h2>
+  <div>
+    <p>Was fremde Studien zu dieser Methode gemessen haben, je mit der Grenze der Messung. Wir zeigen nur Studien ab Oktober 2025 mit DOI oder arXiv-ID und haben jede Zahl im Original nachgelesen. Sie stützen oder begrenzen die Methode; ob sie in einem bestimmten Repo wirkt, zeigen sie nicht. Stand 16.12.2026.</p>
+    <ul>
+      <li>Chen u. a. haben Chat-Assistenten einen unsicheren Eintrag ins Gedächtnis gelegt. Der Anteil verwundbaren Codes stieg in allen 20 Kombinationen des Versuchs, um 2,7 bis 50,3 Prozentpunkte. Ein neuer, abweichender Eintrag ersetzte den alten nicht, und der alte wirkte weiter. Nur ein ausdrücklicher Widerspruch half; bei einem der zwei geprüften Assistenten blieb der alte Eintrag trotzdem gespeichert. <em>Grenze:</em> Geprüft wurden Chat-Assistenten, keine Coding-Agenten und kein Claude.
+      <br><span class="klein">Chen u. a. (2026): Insecure Coding Preferences in Long-Term Memory: Security Risks for LLM-based Code Generation. ISSTA 2026. <a href="https://doi.org/10.1145/3832170">doi:10.1145/3832170</a> · Tab. 1; S. 14, Tab. 4, Abb. 13 · Belegkraft mittel</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Im Volltext</h2>
+  <div>
+    <p>Diese Seite ist der Einstieg. Begründungen, Beispiele und Grenzen stehen im Volltext —
+    eine Regel steht an genau einer Stelle, und das ist das Repo.</p>
+    <ul>
+      <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/13_Agentengedaechtnis.md#das-problem">Das Problem</a></li>
+      <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/13_Agentengedaechtnis.md#die-regel">Die Regel</a></li>
+      <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/13_Agentengedaechtnis.md#was-die-forschung-dazu-zeigt">Was die Forschung dazu zeigt</a></li>
+      <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/13_Agentengedaechtnis.md#unser-eigenes-gedächtnis-nachgezählt">Unser eigenes Gedächtnis, nachgezählt</a></li>
+      <li><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/13_Agentengedaechtnis.md#grenzen">Grenzen</a></li>
+    </ul>
+    <p class="callout"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/methode/13_Agentengedaechtnis.md">Volltext lesen: methode/13_Agentengedaechtnis.md</a><br>
+    Stand 2026-12-22 · Apache-2.0 · Fehler oder Gegenbeispiel bitte als Issue im Repo.</p>
+    <p class="klein">Bezug zu ISO/IEC 42001: derzeit ohne belegte Zuordnung · <a href="/#iso-42001">was bei der Organisation bleibt</a></p>
+    <p class="klein"><a href="/methode/12-lernschleife">← vorherige Methode</a> · <a href="/methode/">Übersicht</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <nav class="fusszeile" aria-label="Fußzeile">
+    <a href="/#mit-sitelook">Mit sitelook</a>
+    <a href="/#kontakt">Kontakt</a>
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="/impressum">Impressum</a>
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+  <p class="klein">Wirkarchitektur ist eine beim DPMA angemeldete Marke der sitelook GmbH, Neuss. Texte © sitelook GmbH; Methode und Werkzeuge Apache-2.0, ohne Markenrechte.</p>
+</footer>
+
+</body>
+</html>
