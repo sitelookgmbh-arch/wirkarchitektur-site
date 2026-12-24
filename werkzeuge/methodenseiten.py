@@ -162,7 +162,7 @@ ISO42001 = {
         }),
     'A.6.2.5': ('ja', 'Einführung und Aktualisierung geordnet steuern, Nachweis, dass der freigegebene Stand aktiv ist.',
         {
-            '04': [('methode/04_Deterministische-Guards.md', '80', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '114', 'pruefe "add Pfad im Unterordner"')],
+            '04': [('methode/04_Deterministische-Guards.md', '80', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '117', 'pruefe "add Pfad im Unterordner"')],
             '11': [('methode/11_Nahtstellen-Register.md', '18', 'Eine Korrektur ist im Hauptstand, aber d')],
         }),
     'A.6.2.6': ('teilweise', 'Betrieb überwachen: Qualitätsabfall, Modellwechsel, Kostenausreißer, wiederkehrende Störungen.',
