@@ -17,7 +17,7 @@ Was geprueft wird:
 - Aufbau: vier Fragen in Reihenfolge, je „Kurz“ (hoechstens zwei Saetze), „Belegt“, „Fehlt“,
   „Messen wollen wir“; Quellen nur unter „Belegt“. Frage 1 traegt statt „Messen wollen wir“
   als letzten Absatz genau einen ohne Kennzeichnung, mit dem Link auf /nachbesserungen;
-  ihr Kurztext und dieser Absatz kuendigen keine Messung und keinen Vergleich an;
+  ihr Kurztext und dieser Absatz stehen woertlich so da, wie sie freigegeben sind;
 - Umfang: hoechstens 700 Woerter im Hauptteil;
 - Woerter: Verbotswoerter aus test_belege.py, keine direkte Anrede, keine Konformitaetswoerter.
 Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt.
@@ -32,7 +32,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import methodenseiten  # noqa: E402
 from test_belege import fehler_eintrag, fehler_woerter  # noqa: E402
-from test_nachbesserungen import ankuendigungen  # noqa: E402
+from test_nachbesserungen import SAETZE_OHNE_FREIGABE, abweichung, sichtbar  # noqa: E402
 
 SITE = pathlib.Path(__file__).resolve().parent.parent
 SEITE = SITE / "was-wir-nicht-wissen.html"
@@ -40,7 +40,14 @@ FRAGEN = (1, 2, 3, 4)
 TEILE = ("Kurz:", "Belegt:", "Fehlt:", "Messen wollen wir:")
 VERWEIS_FRAGE = "1"
 VERWEIS = re.compile(r'<p>(?!\s*<strong>)(?:(?!</p>).)*<a href="/nachbesserungen">(?:(?!</p>).)*</p>\s*$', re.S)
-VERWEIS_KERN = "trägt dafür nicht"
+# Freigegebener Wortlaut von Kurztext und Verweis der Frage 1, woertlich verglichen (Regel wie in
+# test_nachbesserungen.py: jede Textaenderung braucht eine neue Freigabe).
+FREIGABE_KURZ_1 = (
+    "Kurz: Eine Messung dazu kennen wir nicht, auch keine eigene. Wir behalten die Freigabe vor dem Merge, "
+    "behaupten aber keine Wirkung.")
+FREIGABE_VERWEIS_1 = (
+    "Eine Zählung über Titel und Zeilen trägt dafür nicht, siehe Wie oft bessern wir nach?. Belastbar ist, "
+    "einzelne Fälle von Hand zu untersuchen.")
 WORTE_MAX = 700
 KURZ_SAETZE_MAX = 2
 ANREDE = re.compile(r"\b(?:du|Du|dich|Dich|dir|Dir|dein\w*|Dein\w*|euch|Euch|euer|Euer|eure\w*|Eure\w*|Ihnen)\b"
@@ -175,13 +182,11 @@ def fehler_aufbau(seite):
         soll = TEILE
         if nr == VERWEIS_FRAGE:
             soll = TEILE[:-1]
-            # Inhalt, nicht nur Aufbau: Kurztext und Verweis kuendigen keine Messung an.
+            kurz = " ".join(sichtbar(m.group(0)) for m in ABSATZ.finditer(inhalt) if m.group(1) == "Kurz:")
+            f += abweichung(f"Frage {nr}: Kurztext", kurz, FREIGABE_KURZ_1)
             verweis = VERWEIS.search(inhalt)
-            if verweis and VERWEIS_KERN not in text(verweis.group(0)):
-                f.append(f"Frage {nr}: Verweis ohne „{VERWEIS_KERN}“")
-            kurz = "".join(r for t, r in ABSATZ.findall(inhalt) if t == "Kurz:")
-            for teil in (kurz, verweis.group(0) if verweis else ""):
-                f += [f"Frage {nr}: {a}" for a in ankuendigungen(teil)]
+            if verweis:
+                f += abweichung(f"Frage {nr}: Verweis", sichtbar(verweis.group(0)), FREIGABE_VERWEIS_1)
             inhalt, n = VERWEIS.subn("", inhalt)
             if n != 1:
                 f.append(f"Frage {nr}: letzter Absatz ist kein Verweis auf /nachbesserungen")
@@ -366,17 +371,21 @@ class Rotprobe(unittest.TestCase):
                 fehler = fehler_aufbau(self.tausche(absatz, verweis))
                 self.assertTrue(any(f"Frage {nr}: Teile" in x for x in fehler), fehler)
 
-    def test_frage_1_kuendigt_messung_an(self):
+    def test_frage_1_jede_aenderung_am_freigegebenen_text(self):
         verweis = VERWEIS.search(SECTION.findall(hauptteil(self.seite))[0][1]).group(0).strip()
         link = '<a href="/nachbesserungen">Wie oft bessern wir nach?</a>'
-        for alt, neu in (
-                ("behaupten aber keine Wirkung.", "behaupten aber keine Wirkung, bis ein eigener Vergleich vorliegt."),
-                (verweis, "<p>wie viele unserer Änderungen innerhalb einer festen Frist nachgebessert werden, "
-                          f"getrennt nach Prüfweg. Eine erste Gesamtzahl steht unter {link}.</p>"),
-                (verweis, verweis.replace("Belastbar ist", "Wir werden weiter messen. Belastbar ist"))):
+        kurz, ende = "behaupten aber keine Wirkung.", "einzelne Fälle von Hand zu untersuchen."
+        for alt, neu, stelle in (
+                [(ende, f"{ende} {satz}", "Verweis") for satz in SAETZE_OHNE_FREIGABE]
+                + [(kurz, f"{kurz} {satz}", "Kurztext") for satz in SAETZE_OHNE_FREIGABE]
+                + [(kurz, "behaupten aber keine Wirkung, bis ein eigener Vergleich vorliegt.", "Kurztext"),
+                   (verweis, "<p>wie viele unserer Änderungen innerhalb einer festen Frist nachgebessert werden, "
+                             f"getrennt nach Prüfweg. Eine erste Gesamtzahl steht unter {link}.</p>", "Verweis"),
+                   (" Belastbar ist, " + ende, "", "Verweis")]):
             with self.subTest(neu=neu):
                 fehler = fehler_aufbau(self.tausche(alt, neu))
-                self.assertTrue(any("kündigt eine Messung an" in x for x in fehler), fehler)
+                soll = f"Frage 1: {stelle} weicht vom freigegebenen Wortlaut ab"
+                self.assertTrue(any(x.startswith(soll) for x in fehler), fehler)
 
     def test_kurz_mit_drei_saetzen(self):
         kaputt = self.tausche("Wir nennen deshalb keine.", "Wir nennen deshalb keine. Noch ein Satz.")
