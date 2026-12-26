@@ -6,4 +6,5 @@ Changed
   Frage 1 die Ankündigung, die Quote zu messen, und der Vorbehalt „bis ein eigener Vergleich
   vorliegt“. `werkzeuge/test_nachbesserungen.py` verlangt den Abschnitt und den neuen Kurztext und
   schlägt an, wenn die Seite einen Vergleich ankündigt. `werkzeuge/test_offene_fragen.py` verlangt
-  bei Frage 1 statt „Messen wollen wir“ den Verweis auf `/nachbesserungen`.
+  bei Frage 1 statt „Messen wollen wir“ den Verweis auf `/nachbesserungen`. Beide Tests erkennen
+  Ankündigungen unabhängig von der Satzstellung, und die Zahlen der Stichproben sind festgehalten.
