@@ -92,6 +92,12 @@ jobs:
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/test_nachbesserungen.py
 
+      # Seite „Neu geprüft“: Aufbau je Eintrag, freigegebener Wortlaut und Linkziele, erreichbar ueber
+      # Hauptnavigation und Sitemap. Rot-Beweis im Test selbst.
+      - name: Seite Neu geprueft
+        working-directory: wirkarchitektur-site
+        run: python3 werkzeuge/test_neu_geprueft.py
+
       - name: Drift-Pruefung (methodenseiten.py --pruefen)
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/methodenseiten.py --pruefen ../zfdw-ki-leitplanken

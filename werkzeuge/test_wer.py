@@ -31,6 +31,17 @@ def flach(text):
     return " ".join(re.sub(r"<[^>]+>", " ", text).split())
 
 
+def werkstatt_unabhaengig(text):
+    """Saetze, die von der Werkstatt sprechen und „unabhängig“ enthalten.
+
+    Kopfzeile, Hauptteil und Fusszeile getrennt: Die Kopfzeile („Werkstatt der sitelook GmbH“) endet
+    ohne Satzzeichen und verschmolz sonst mit dem ersten Satz des Hauptteils.
+    """
+    return [satz for teil in re.split(r"</?(?:header|main|footer)\b[^>]*>", text)
+            for satz in re.split(r"(?<=[.!?])\s+", flach(teil))
+            if re.search(r"werkstatt", satz, re.I) and re.search(r"unabhängig", satz, re.I)]
+
+
 def abschnitt(text, ident):
     m = re.search(rf'<section id="{ident}".*?</section>', text, re.S)
     return m.group(0) if m else ""
@@ -49,10 +60,7 @@ def befunde(text):
         fehler.append("#wer: „unabhängig“")
     if PERSONENZAHL.search(wer):
         fehler.append(f"#wer: Personenstärke („{PERSONENZAHL.search(wer).group(0)}“)")
-    for satz in re.split(r"(?<=[.!?])\s+", flach(text)):
-        if re.search(r"werkstatt", satz, re.I) and re.search(r"unabhängig", satz, re.I):
-            fehler.append(f"Satz über die Werkstatt mit „unabhängig“: {satz[:80]}")
-    return fehler
+    return fehler + [f"Satz über die Werkstatt mit „unabhängig“: {s[:80]}" for s in werkstatt_unabhaengig(text)]
 
 
 class Wer(unittest.TestCase):
@@ -63,8 +71,20 @@ class Wer(unittest.TestCase):
                 if seite.name == "index.html":
                     self.assertEqual(befunde(text), [])
                 else:
-                    for satz in re.split(r"(?<=[.!?])\s+", flach(text)):
-                        self.assertFalse(re.search(r"werkstatt", satz, re.I) and re.search(r"unabhängig", satz, re.I), satz)
+                    self.assertEqual(werkstatt_unabhaengig(text), [])
+
+    def test_kopf_haupt_und_fussteil_getrennt(self):
+        seite = ("<header>{}</header><main><h1>Titel</h1><p>{}</p></main><footer>{}</footer>").format
+        kopf = "Werkstatt der sitelook GmbH"
+        self.assertEqual(werkstatt_unabhaengig(seite(kopf, "Wir haben es unabhängig bestätigt.", "")), [])
+        for name, t in {
+            "Hauptteil": seite(kopf, "Eine unabhängige Werkstatt.", ""),
+            "Hauptteil ohne Satzzeichen": seite(kopf, "Eine unabhängige Werkstatt", ""),
+            "Kopfzeile": seite("Unabhängige " + kopf, "Text.", ""),
+            "Fusszeile": seite(kopf, "Text.", "Unabhängige Werkstatt"),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(len(werkstatt_unabhaengig(t)), 1)
 
     def test_rot_beweis(self):
         text = (SITE / "index.html").read_text(encoding="utf-8")
