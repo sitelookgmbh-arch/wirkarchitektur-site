@@ -7,7 +7,7 @@ Nur Standardbibliothek, ohne Netz: Ob die Quellen antworten, prueft dieser Test 
 Ein Eintrag ist eine <section id="…" data-eintrag>. Was geprueft wird:
 - Aufbau: h2, genau eine Stufe (data-stufe: „Bestätigt“ oder „Herstellerangabe“, also nie „Offen“),
   genau ein Pruefdatum (data-geprueft, Text und datetime gleich), je einmal und nicht leer die
-  Felder data-feld meldung, beleg, grenze und folge, mindestens ein https-Link in data-quellen;
+  Felder data-feld meldung, beleg, grenze, folge und tun, mindestens ein https-Link in data-quellen;
 - Wortlaut: Der ganze Hauptteil und alle Linkziele stehen so da, wie sie freigegeben sind (FREIGABE).
   Damit faellt auch jeder Zusatz auf, etwa eine Git-Version oder eine Angabe zur eigenen Einrichtung.
   Wortlisten gibt es deshalb nicht;
@@ -27,7 +27,8 @@ from test_nachbesserungen import BESCHREIBUNG, abweichung, bloecke, sichtbar  # 
 SITE = pathlib.Path(__file__).resolve().parent.parent
 SEITE = SITE / "neu-geprueft.html"
 STUFEN = ("Bestätigt", "Herstellerangabe")
-FELDER = {"meldung": "Meldung:", "beleg": "Beleg:", "grenze": "Grenze:", "folge": "Folge für unsere Methoden:"}
+FELDER = {"meldung": "Meldung:", "beleg": "Beleg:", "grenze": "Grenze:", "folge": "Folge für unsere Methoden:",
+          "tun": "Was tun:"}
 
 EINTRAG = re.compile(r'<section id="([^"]+)" data-eintrag>(.*?)</section>', re.S)
 STUFE = re.compile(r"<strong data-stufe>(.*?)</strong>", re.S)
@@ -143,7 +144,7 @@ def fehler_wortlaut(seite):
     if links != FREIGABE_LINKS:
         f.append(f"Linkziele weichen von der Freigabe ab: {links}")
     beschreibungen = [html.unescape(b) for b in BESCHREIBUNG.findall(seite)]
-    # Beschreibung und og:description sind der erste Satz der Einleitung.
+    # Beschreibung und og:description sind der Anfang der Einleitung.
     if len(beschreibungen) != 2 or any(not FREIGABE[1].startswith(b) or not b.endswith(".") for b in beschreibungen):
         f.append(f"Beschreibungen weichen von der Einleitung ab: {beschreibungen}")
     return f
