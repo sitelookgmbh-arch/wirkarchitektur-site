@@ -42,7 +42,7 @@ QUELLE = re.compile(r'<a href="https://[^"/]+/[^"]+">[^<]+</a>')
 FREIGABE = (
     "Neu geprüft",
     "„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen "
-    "und die Meldung unabhängig bestätigt haben. Jeder Eintrag beantwortet drei Fragen: Stimmt die Meldung? "
+    "haben. Die Stufe zeigt, ob die Meldung bestätigt ist. Jeder Eintrag beantwortet drei Fragen: Stimmt die Meldung? "
     "Betrifft sie Betriebe mit Coding-Agenten? Was ändert sich an unseren Methoden?",
     "So lesen Sie die Einträge",
     "Bestätigt: Wir haben das Original gelesen, und eine unabhängige Prüfung oder unsere eigene Nachstellung "
