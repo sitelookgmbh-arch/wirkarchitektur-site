@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neu geprüft — Wirkarchitektur</title>
+<meta name="description" content="„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen und die Meldung unabhängig bestätigt haben.">
+<link rel="canonical" href="https://wirkarchitektur.de/neu-geprueft">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wirkarchitektur.de/neu-geprueft">
+<meta property="og:title" content="Neu geprüft — Wirkarchitektur">
+<meta property="og:description" content="„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen und die Meldung unabhängig bestätigt haben.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css?v=2026-12-13">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><path d='M20 25v50M50 25v50M80 25v50M20 50h60' stroke='%23e8623a' stroke-width='9' fill='none'/></svg>">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="top">
+  <a class="wordmark" href="/">Wirk<span>architektur</span></a>
+  <span class="traeger">Werkstatt der <a href="https://sitelook.de"><strong>sitelook GmbH</strong></a></span>
+  <nav aria-label="Hauptnavigation">
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+</header>
+
+<!-- Aufbau je Eintrag und Pruefregeln: werkzeuge/test_neu_geprueft.py. Neue Eintraege stehen oben. -->
+<main id="inhalt">
+<section class="hero">
+  <h1>Neu geprüft</h1>
+  <p class="lead">„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen und die Meldung unabhängig bestätigt haben. Jeder Eintrag beantwortet drei Fragen: Stimmt die Meldung? Betrifft sie Betriebe mit Coding-Agenten? Was ändert sich an unseren Methoden?</p>
+</section>
+
+<section id="lesart">
+  <h2>So lesen Sie die Einträge</h2>
+  <ul>
+    <li><strong>Bestätigt:</strong> Wir haben das Original gelesen, und eine unabhängige Prüfung oder unsere eigene Nachstellung stützt es.</li>
+    <li><strong>Herstellerangabe:</strong> Es gibt nur die Angabe des Herstellers. Wir nennen sie so.</li>
+    <li>Ein überholter Eintrag bleibt stehen und bekommt einen datierten Nachtrag. Meldungen, zu denen es nur Berichte und kein Original gibt, veröffentlichen wir nicht.</li>
+  </ul>
+</section>
+
+<section id="plugin4shell" data-eintrag>
+  <h2>Plugin4Shell: Ein festgelegter Commit schützte Plugins nicht</h2>
+  <p class="meta">Stufe: <strong data-stufe>Bestätigt</strong> (für Claude Code) · Geprüft: <time datetime="2026-12-26" data-geprueft>26.12.2026</time></p>
+  <p data-feld="meldung"><strong>Meldung:</strong> Coding-Agenten installieren Plugins aus Git-Repos und legen dabei einen bestimmten Commit fest. Nach dem Auschecken haben sie nicht geprüft, ob sie dort angekommen sind. Wer das Repo eines Plugins kontrolliert, legt einen Branch an, der genau wie die 40-stellige Commit-Kennung heißt, und macht ihn zum Standard-Branch. Git nimmt dann den Branch statt des Commits, und installiert wird der Code des Angreifers.</p>
+  <p data-feld="beleg"><strong>Beleg:</strong> Air Security hat die Lücke entdeckt und am 17.09.2026 veröffentlicht. Anthropic bestätigt sie für Claude Code und Claude Desktop (CVE-2026-86063, Schweregrad hoch, behoben ab Version 2.1.179, Meldung vom 09.10.2026). Ein unabhängiger Beitrag hat den Mechanismus nachgestellt, dort bricht eine neuere Claude-Code-Version die Installation ab. Wir haben den Git-Teil am 26.12.2026 selbst nachgestellt: Git warnt zwar, checkt aber den Branch aus. Codex ist laut Entdecker ab Version 0.146.0 behoben, eine Meldung von OpenAI haben wir nicht gefunden.</p>
+  <p data-feld="grenze"><strong>Grenze:</strong> Der Angriff braucht drei Dinge: Kontrolle über das Repo des Plugins, einen Git-Host, der solche Branch-Namen zulässt, und ein installiertes Plugin, das sich automatisch aktualisiert. GitHub lehnt solche Namen nach eigener Aussage ab, geprüft haben wir das nicht. Air nennt den Angriff „Zero Click“, Anthropic schreibt, ein Nutzer habe das Plugin installieren müssen. Beide haben ein Eigeninteresse: Air verkauft Sicherheitsprodukte, Anthropic das betroffene Produkt.</p>
+  <p data-feld="folge"><strong>Folge für unsere Methoden:</strong> Der Fall gehört zu <a href="/methode/05-verifikation-statt-behauptung">Methode 05</a>, Verifikation statt Behauptung. Ein festgelegter Commit ist eine Behauptung, bis jemand prüft, wo der Checkout gelandet ist. Die Prüfung muss fehlschlagen können, und eine Prüfung vor dem Auschecken besteht immer. Die Methode bleibt, wie sie ist.</p>
+  <p data-feld="tun"><strong>Was tun:</strong> Claude Code ab 2.1.179 verwenden. Wer Plugins oder Abhängigkeiten selbst per Git einbindet, vergleicht nach dem Auschecken <code>git rev-parse HEAD</code> mit der festgelegten Kennung und bricht sonst ab. In unserer Nachstellung schützte auch <code>git checkout --detach &lt;Kennung&gt;^{commit}</code> allein nicht, erst der Vergleich danach.</p>
+  <p><strong>Quellen:</strong></p>
+  <ul data-quellen>
+    <li><a href="https://www.air.security/blog-posts/plugin4shell">Air Security, Originalbericht</a></li>
+    <li><a href="https://github.com/anthropics/claude-code/security/advisories/GHSA-pq7j-f95f-qfcv">Anthropic, Advisory GHSA-pq7j-f95f-qfcv</a></li>
+    <li><a href="https://tim-schipper.nl/en/blog/plugin4shell-sha-pinning-bypass">Tim Schipper, Nachstellung</a></li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <nav class="fusszeile" aria-label="Fußzeile">
+    <a href="/#mit-sitelook">Mit sitelook</a>
+    <a href="/#kontakt">Kontakt</a>
+    <a href="/">Start</a>
+    <a href="/methode/">Methode</a>
+    <a href="/was-wir-nicht-wissen">Was wir nicht wissen</a>
+    <a href="/impressum">Impressum</a>
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken">Repo</a>
+  </nav>
+  <p class="klein">Wirkarchitektur ist eine beim DPMA angemeldete Marke der sitelook GmbH, Neuss. Texte © sitelook GmbH; Methode und Werkzeuge Apache-2.0, ohne Markenrechte.</p>
+</footer>
+</body>
+</html>

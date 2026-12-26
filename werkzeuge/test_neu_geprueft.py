@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Tests fuer die Seite „Neu geprüft“ (neu-geprueft.html).
+
+Aufruf:  python3 werkzeuge/test_neu_geprueft.py
+Nur Standardbibliothek, ohne Netz: Ob die Quellen antworten, prueft dieser Test nicht.
+
+Ein Eintrag ist eine <section id="…" data-eintrag>. Was geprueft wird:
+- Aufbau: h2, genau eine Stufe (data-stufe: „Bestätigt“ oder „Herstellerangabe“, also nie „Offen“),
+  genau ein Pruefdatum (data-geprueft, Text und datetime gleich), je einmal und nicht leer die
+  Felder data-feld meldung, beleg, grenze und folge, mindestens ein https-Link in data-quellen;
+- Wortlaut: Der ganze Hauptteil und alle Linkziele stehen so da, wie sie freigegeben sind (FREIGABE).
+  Damit faellt auch jeder Zusatz auf, etwa eine Git-Version oder eine Angabe zur eigenen Einrichtung.
+  Wortlisten gibt es deshalb nicht;
+- Erreichbarkeit: Hauptnavigation der Startseite direkt hinter „Was wir nicht wissen“, Sitemap.
+Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt.
+"""
+import datetime
+import html
+import pathlib
+import re
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from test_nachbesserungen import BESCHREIBUNG, abweichung, bloecke, sichtbar  # noqa: E402
+
+SITE = pathlib.Path(__file__).resolve().parent.parent
+SEITE = SITE / "neu-geprueft.html"
+STUFEN = ("Bestätigt", "Herstellerangabe")
+FELDER = {"meldung": "Meldung:", "beleg": "Beleg:", "grenze": "Grenze:", "folge": "Folge für unsere Methoden:"}
+
+EINTRAG = re.compile(r'<section id="([^"]+)" data-eintrag>(.*?)</section>', re.S)
+STUFE = re.compile(r"<strong data-stufe>(.*?)</strong>", re.S)
+GEPRUEFT = re.compile(r'<time datetime="([^"]*)" data-geprueft>(.*?)</time>', re.S)
+FELD = re.compile(r'<p data-feld="([^"]+)">(.*?)</p>', re.S)
+QUELLEN = re.compile(r"<ul data-quellen>(.*?)</ul>", re.S)
+QUELLE = re.compile(r'<a href="https://[^"/]+/[^"]+">[^<]+</a>')
+
+# Freigegebener Wortlaut des ganzen Hauptteils, Block fuer Block, und alle Linkziele in Reihenfolge.
+# Verglichen wird ohne Markup und mit einfachem Leerraum. Jeder Zusatz, jede Kuerzung und jeder neue
+# Eintrag braucht eine Freigabe und dann eine bewusste Anpassung hier.
+FREIGABE = (
+    "Neu geprüft",
+    "„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen "
+    "und die Meldung unabhängig bestätigt haben. Jeder Eintrag beantwortet drei Fragen: Stimmt die Meldung? "
+    "Betrifft sie Betriebe mit Coding-Agenten? Was ändert sich an unseren Methoden?",
+    "So lesen Sie die Einträge",
+    "Bestätigt: Wir haben das Original gelesen, und eine unabhängige Prüfung oder unsere eigene Nachstellung "
+    "stützt es.",
+    "Herstellerangabe: Es gibt nur die Angabe des Herstellers. Wir nennen sie so.",
+    "Ein überholter Eintrag bleibt stehen und bekommt einen datierten Nachtrag. Meldungen, zu denen es nur "
+    "Berichte und kein Original gibt, veröffentlichen wir nicht.",
+    "Plugin4Shell: Ein festgelegter Commit schützte Plugins nicht",
+    "Stufe: Bestätigt (für Claude Code) · Geprüft: 26.12.2026",
+    "Meldung: Coding-Agenten installieren Plugins aus Git-Repos und legen dabei einen bestimmten Commit fest. "
+    "Nach dem Auschecken haben sie nicht geprüft, ob sie dort angekommen sind. Wer das Repo eines Plugins "
+    "kontrolliert, legt einen Branch an, der genau wie die 40-stellige Commit-Kennung heißt, und macht ihn zum "
+    "Standard-Branch. Git nimmt dann den Branch statt des Commits, und installiert wird der Code des Angreifers.",
+    "Beleg: Air Security hat die Lücke entdeckt und am 17.09.2026 veröffentlicht. Anthropic bestätigt sie für "
+    "Claude Code und Claude Desktop (CVE-2026-86063, Schweregrad hoch, behoben ab Version 2.1.179, Meldung vom "
+    "09.10.2026). Ein unabhängiger Beitrag hat den Mechanismus nachgestellt, dort bricht eine neuere "
+    "Claude-Code-Version die Installation ab. Wir haben den Git-Teil am 26.12.2026 selbst nachgestellt: Git warnt "
+    "zwar, checkt aber den Branch aus. Codex ist laut Entdecker ab Version 0.146.0 behoben, eine Meldung von "
+    "OpenAI haben wir nicht gefunden.",
+    "Grenze: Der Angriff braucht drei Dinge: Kontrolle über das Repo des Plugins, einen Git-Host, der solche "
+    "Branch-Namen zulässt, und ein installiertes Plugin, das sich automatisch aktualisiert. GitHub lehnt solche "
+    "Namen nach eigener Aussage ab, geprüft haben wir das nicht. Air nennt den Angriff „Zero Click“, Anthropic "
+    "schreibt, ein Nutzer habe das Plugin installieren müssen. Beide haben ein Eigeninteresse: Air verkauft "
+    "Sicherheitsprodukte, Anthropic das betroffene Produkt.",
+    "Folge für unsere Methoden: Der Fall gehört zu Methode 05, Verifikation statt Behauptung. Ein festgelegter "
+    "Commit ist eine Behauptung, bis jemand prüft, wo der Checkout gelandet ist. Die Prüfung muss fehlschlagen "
+    "können, und eine Prüfung vor dem Auschecken besteht immer. Die Methode bleibt, wie sie ist.",
+    "Was tun: Claude Code ab 2.1.179 verwenden. Wer Plugins oder Abhängigkeiten selbst per Git einbindet, "
+    "vergleicht nach dem Auschecken git rev-parse HEAD mit der festgelegten Kennung und bricht sonst ab. In "
+    "unserer Nachstellung schützte auch git checkout --detach <Kennung>^{commit} allein nicht, erst der Vergleich "
+    "danach.",
+    "Quellen:",
+    "Air Security, Originalbericht",
+    "Anthropic, Advisory GHSA-pq7j-f95f-qfcv",
+    "Tim Schipper, Nachstellung",
+)
+FREIGABE_LINKS = (
+    "/methode/05-verifikation-statt-behauptung",
+    "https://www.air.security/blog-posts/plugin4shell",
+    "https://github.com/anthropics/claude-code/security/advisories/GHSA-pq7j-f95f-qfcv",
+    "https://tim-schipper.nl/en/blog/plugin4shell-sha-pinning-bypass",
+)
+
+
+def hauptteil(seite):
+    treffer = re.findall(r"<main\b.*?</main>", seite, re.S)
+    if len(treffer) != 1:
+        raise AssertionError(f"{len(treffer)} main-Elemente statt eines")
+    return treffer[0]
+
+
+def fehler_datum(inhalt):
+    daten = GEPRUEFT.findall(inhalt)
+    if len(daten) != 1:
+        return [f"{len(daten)} Prüfdaten statt eines"]
+    maschine, angezeigt = daten[0]
+    try:
+        tag = datetime.date.fromisoformat(maschine)
+    except ValueError:
+        return [f"Prüfdatum {maschine!r} ungültig"]
+    return [] if sichtbar(angezeigt) == tag.strftime("%d.%m.%Y") else [f"Prüfdatum {angezeigt!r} passt nicht zu {maschine}"]
+
+
+def fehler_aufbau(seite):
+    main = hauptteil(seite)
+    eintraege = EINTRAG.findall(main)
+    f = []
+    if not eintraege or len(eintraege) != main.count("data-eintrag"):
+        f.append(f"{len(eintraege)} lesbare Einträge, {main.count('data-eintrag')} ausgezeichnet")
+    # Ein Eintrag ohne Auszeichnung entginge jeder Pruefung.
+    if len(re.findall(r"<section\b", main)) != len(eintraege) + 2:
+        f.append("Abschnitt ohne data-eintrag neben Kopf und Lesart")
+    for name, inhalt in eintraege:
+        e = []
+        if len(re.findall(r"<h2>[^<]+</h2>", inhalt)) != 1:
+            e.append("nicht genau eine h2")
+        stufen = [sichtbar(s) for s in STUFE.findall(inhalt)]
+        if len(stufen) != 1 or stufen[0] not in STUFEN:
+            e.append(f"Stufe {stufen} statt genau einer aus {list(STUFEN)}")
+        e += fehler_datum(inhalt)
+        felder = [(k, sichtbar(t)) for k, t in FELD.findall(inhalt)]
+        for k, titel in FELDER.items():
+            werte = [t for schluessel, t in felder if schluessel == k]
+            if len(werte) != 1:
+                e.append(f"Feld {k} {len(werte)}-mal statt einmal")
+            elif not werte[0].startswith(titel) or not werte[0][len(titel):].strip():
+                e.append(f"Feld {k} ohne „{titel}“ oder leer")
+        if not QUELLE.search("".join(QUELLEN.findall(inhalt))):
+            e.append("kein Link auf ein Original")
+        f += [f"{name}: {x}" for x in e]
+    return f
+
+
+def fehler_wortlaut(seite):
+    main = hauptteil(seite)
+    f = abweichung("Seite", bloecke(main), FREIGABE)
+    links = tuple(re.findall(r'<a\b[^>]*href="([^"]*)"', main))
+    if links != FREIGABE_LINKS:
+        f.append(f"Linkziele weichen von der Freigabe ab: {links}")
+    beschreibungen = [html.unescape(b) for b in BESCHREIBUNG.findall(seite)]
+    # Beschreibung und og:description sind der erste Satz der Einleitung.
+    if len(beschreibungen) != 2 or any(not FREIGABE[1].startswith(b) or not b.endswith(".") for b in beschreibungen):
+        f.append(f"Beschreibungen weichen von der Einleitung ab: {beschreibungen}")
+    return f
+
+
+def fehler_erreichbar(start, sitemap):
+    f = []
+    nav = re.search(r'<nav aria-label="Hauptnavigation">(.*?)</nav>', start, re.S)
+    ziele = re.findall(r'href="([^"]+)">([^<]+)<', nav.group(1)) if nav else []
+    neu = ("/neu-geprueft", "Neu geprüft")
+    if ziele.count(neu) != 1 or ziele[ziele.index(neu) - 1][0] != "/was-wir-nicht-wissen":
+        f.append("„Neu geprüft“ steht nicht genau einmal hinter „Was wir nicht wissen“")
+    if "<loc>https://wirkarchitektur.de/neu-geprueft</loc>" not in sitemap:
+        f.append("kein Eintrag in der Sitemap")
+    return f
+
+
+class Seite(unittest.TestCase):
+    def setUp(self):
+        self.seite = SEITE.read_text(encoding="utf-8")
+
+    def test_aufbau(self):
+        self.assertEqual(fehler_aufbau(self.seite), [])
+
+    def test_wortlaut(self):
+        self.assertEqual(fehler_wortlaut(self.seite), [])
+
+    def test_erreichbar(self):
+        self.assertEqual(fehler_erreichbar((SITE / "index.html").read_text(encoding="utf-8"),
+                                           (SITE / "sitemap.xml").read_text(encoding="utf-8")), [])
+
+
+class Rotprobe(unittest.TestCase):
+    def setUp(self):
+        self.seite = SEITE.read_text(encoding="utf-8")
+
+    def ersetzt(self, muster, neu):
+        seite, n = re.subn(muster, lambda _: neu, self.seite, count=1, flags=re.S)
+        self.assertEqual(n, 1, muster)
+        self.assertNotEqual(seite, self.seite)
+        return seite
+
+    def rot(self, fehler, erwartet):
+        self.assertEqual(len(fehler), 1, fehler)
+        self.assertIn(erwartet, fehler[0])
+        print(f"  rot   {fehler[0]}")
+
+    def test_feld_fehlt_oder_leer(self):
+        for k, titel in FELDER.items():
+            muster = rf'<p data-feld="{k}">.*?</p>'
+            with self.subTest(feld=k):
+                self.rot(fehler_aufbau(self.ersetzt(muster, "")), f"Feld {k} 0-mal")
+                leer = f'<p data-feld="{k}"><strong>{titel}</strong> </p>'
+                self.rot(fehler_aufbau(self.ersetzt(muster, leer)), f"Feld {k} ohne")
+
+    def test_stufe(self):
+        muster = r"<strong data-stufe>.*?</strong>"
+        for neu in ("", "<strong data-stufe>Offen</strong>", "<strong data-stufe></strong>"):
+            with self.subTest(neu=neu):
+                self.rot(fehler_aufbau(self.ersetzt(muster, neu)), "Stufe")
+        self.assertEqual(fehler_aufbau(self.ersetzt(muster, "<strong data-stufe>Herstellerangabe</strong>")), [])
+
+    def test_pruefdatum(self):
+        muster = r"<time\b.*?</time>"
+        for neu, text_ in (("", "0 Prüfdaten"),
+                           ('<time datetime="2026-13-01" data-geprueft>01.13.2026</time>', "ungültig"),
+                           ('<time datetime="2026-12-25" data-geprueft>26.12.2026</time>', "passt nicht")):
+            with self.subTest(neu=neu):
+                self.rot(fehler_aufbau(self.ersetzt(muster, neu)), text_)
+
+    def test_ohne_quelle(self):
+        self.rot(fehler_aufbau(self.ersetzt(r"<ul data-quellen>.*?</ul>", "<ul data-quellen></ul>")), "kein Link")
+
+    def test_eintrag_ohne_auszeichnung(self):
+        self.rot(fehler_aufbau(self.ersetzt("</main>", '<section id="x"><h2>X</h2></section></main>')), "ohne data-eintrag")
+
+    def test_wortlaut_geaendert(self):
+        ende = "Die Methode bleibt, wie sie ist."
+        for alt, neu in ((ende, ende + " Das hilft immer."), (" " + ende, ""),
+                         ("Schweregrad hoch", "Schweregrad mittel"),
+                         ("ab Version 2.1.179, Meldung", "ab Version 2.1.178, Meldung"),
+                         ("</main>", "<p>Nachgestellt mit Git 2.50.</p></main>"),
+                         ("</main>", "Loser Text.</main>"),
+                         ("(für Claude Code)", "")):
+            with self.subTest(neu=neu):
+                self.rot(fehler_wortlaut(self.ersetzt(re.escape(alt), neu)), "weicht vom freigegebenen Wortlaut ab")
+
+    def test_link_oder_beschreibung_geaendert(self):
+        self.rot(fehler_wortlaut(self.ersetzt("https://tim-schipper.nl/", "https://example.org/")), "Linkziele")
+        self.rot(fehler_wortlaut(self.ersetzt(r'name="description" content="[^"]*"', 'name="description" content="Neu."')),
+                 "Beschreibungen")
+
+    def test_leerraum_und_markup_sind_frei(self):
+        self.assertEqual(fehler_wortlaut(self.ersetzt("Die Methode bleibt", "Die\n  <em>Methode</em> bleibt")), [])
+
+    def test_nicht_erreichbar(self):
+        start = (SITE / "index.html").read_text(encoding="utf-8")
+        sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+        link = '    <a href="/neu-geprueft">Neu geprüft</a>\n'
+        self.assertEqual(start.count(link), 1)
+        ohne = start.replace(link, "")
+        self.rot(fehler_erreichbar(ohne, sitemap), "hinter")
+        self.rot(fehler_erreichbar(ohne.replace("  </nav>", link + "  </nav>", 1), sitemap), "hinter")
+        self.rot(fehler_erreichbar(start, sitemap.replace("/neu-geprueft", "/x")), "Sitemap")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
