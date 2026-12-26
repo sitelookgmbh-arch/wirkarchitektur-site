@@ -169,8 +169,8 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
           Misst bei jedem Befehl, was er neu stagen würde; was schon unverändert im Index liegt,
           lässt er durch, das prüft der pre-commit-Hook. Fällt ohne <code>jq</code> closed.
-          156 Testfälle, davon 41 bewusste Nicht-Treffer
-          (Stand: gemessen an <code>main</code> @ <code>d43f494</code>, 24.12.2026; die nächste
+          308 Testfälle, davon 70 bewusste Nicht-Treffer
+          (Stand: gemessen an <code>main</code> @ <code>cb60abd</code>, 26.12.2026; die nächste
           Fassung des Guards ändert die Zahl).
         </td>
         <td class="wb-lic">im Repo</td>
@@ -186,8 +186,8 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
       <tr data-pfad="hooks/tests/rot-beweis.sh">
         <td class="wb-name"><a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/tests/rot-beweis.sh">rot-beweis.sh</a></td>
         <td class="wb-was">
-          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 73 absichtlich
-          veränderte Fassungen: 68 des Guards und 5 der Prüfwerkzeuge. Die des Guards, darunter (Auswahl):
+          Grün beweist nur etwas, wenn Rot möglich ist. Das Skript baut 100 absichtlich
+          veränderte Fassungen: 94 des Guards und 6 der Prüfwerkzeuge. Die des Guards, darunter (Auswahl):
           lässt alles durch, blockt alles, ohne <code>jq</code> still offen, <code>commit -a</code>
           blind, verliert die breite Messung, sieht den Index nicht, übersieht die
           Codex-Musterdatei, misst ein gezieltes <code>git add</code> mit <code>-A</code>, lässt
@@ -198,7 +198,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           verändern die Tests selbst, etwa eine Kontrolle, die einen Git-Fehler als „leer“ liest.
           Es verlangt, dass jede Mutante bemerkt wird. Jede ist ein Fehler, den der Guard oder
           seine Tests hatten oder haben könnten.
-          (Stand: gemessen an <code>main</code> @ <code>d43f494</code>, 24.12.2026.)
+          (Stand: gemessen an <code>main</code> @ <code>cb60abd</code>, 26.12.2026.)
         </td>
         <td class="wb-lic">im Repo</td>
       </tr>
@@ -405,8 +405,8 @@ Gemessen statt geschaetzt:
 Fail-closed ohne jq:
   ok    ohne jq blockt der Guard                       (Code 2)
 ...
-156 bestanden, 0 fehlgeschlagen</code></pre>
-    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>d43f494</code>, 24.12.2026.</figcaption>
+308 bestanden, 0 fehlgeschlagen</code></pre>
+    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>cb60abd</code>, 26.12.2026.</figcaption>
   </figure>
 
   <p>
