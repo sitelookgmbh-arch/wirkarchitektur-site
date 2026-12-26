@@ -14,14 +14,21 @@ Was geprueft wird:
 - Messskript: genau ein Link, er zeigt auf den festen Commit COMMIT, und die Datei gibt es dort
   (braucht die Historie des Checkouts);
 - Wortlaut: Der ganze Hauptteil steht woertlich so da, wie er freigegeben ist (FREIGABE), Zahlen
-  eingeschlossen. Kommentare zaehlen nicht als Text, versteckte Elemente sind ein Fehler. Die
-  Beschreibungen im Kopf gleichen der Unterzeile;
+  eingeschlossen. Kommentare zaehlen nicht als Text. Die Beschreibungen im Kopf gleichen der
+  Unterzeile;
+- Markup: Im Hauptteil und an seinen Vorfahren (html, body) stehen nur Elemente und Attribute der
+  Positivlisten ELEMENTE, ATTRIBUTE und VORFAHREN. Versteckte Elemente (hidden, style, aria-hidden)
+  und Text in Attributen (value, aria-label, title, alt …) sind damit ein Fehler;
 - Erreichbarkeit: Link aus Frage 1 auf „Was wir nicht wissen“, Eintrag in der Sitemap, kein
   Eintrag in Hauptnavigation oder Fusszeile irgendeiner Seite;
 - Woerter: Verbotswoerter aus test_belege.py.
 Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt.
+
+Grenzen: Der Test liest das HTML, er stellt die Seite nicht dar. Was ein Stylesheet versteckt oder
+per content ergaenzt, sieht er nicht, ebenso Text ausserhalb des Hauptteils (Kopf- und Fusszeile).
 """
 import html
+from html.parser import HTMLParser
 import os
 import pathlib
 import re
@@ -43,10 +50,15 @@ ANZAHL = re.compile(r"<td[^>]*data-anzahl[^>]*>\s*(\d+) von (\d+)\s*</td>")
 ANTEIL = re.compile(r"<td[^>]*data-anteil[^>]*>\s*(\d+),(\d) %\s*</td>")
 SPANNE = re.compile(r"<span data-spanne>(\d+) bis (\d+) %</span>")
 NENNER = re.compile(r"<span data-nenner>(\d+)</span>")
-# Freigegebener Text, den der Leser nicht sieht, waere ein stiller Wegfall. Erlaubt ist nur der
-# Tabellenkopf fuer Vorleser (thead class="nur-vorlesen").
-VERSTECKT = re.compile(r'<(?:template|script|style|details)\b[^>]*>|<[^>]*\s(?:hidden|aria-hidden|style)\b[^>]*>'
-                       r'|<(?!thead\b)[^>]*nur-vorlesen[^>]*>')
+# Freigegebener Text, den der Leser nicht sieht, waere ein stiller Wegfall; Text in einem Attribut
+# waere eine Ergaenzung am Vergleich vorbei. Erlaubt ist deshalb nur, was hier steht. Texttragende
+# Attribute kommen im Hauptteil nicht vor; ein neues braucht Freigabe und einen Eintrag.
+ELEMENTE = {"main", "section", "div", "h1", "h2", "p", "ul", "li", "strong", "em", "span", "code", "a",
+            "table", "thead", "tbody", "tr", "th", "td"}
+ATTRIBUTE = {"id", "class", "href", "scope", "data-kurz", "data-nenner", "data-spanne", "data-zaehlung",
+             "data-anzahl", "data-anteil", "data-skript"}
+VORFAHREN = {"html": {"lang"}, "body": set()}
+OHNE_ENDE = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKRIPT = re.compile(r'<a href="([^"]*)" data-skript>')
 
 
@@ -155,12 +167,53 @@ def abweichung(stelle, ist, soll):
     return [f"{stelle} weicht vom freigegebenen Wortlaut ab: {ist}"]
 
 
+class Markup(HTMLParser):
+    """Sammelt in funde, was im Hauptteil oder an seinen Vorfahren nicht freigegeben ist.
+
+    HTMLParser liefert Element- und Attributnamen klein geschrieben, auch bei HIDDEN oder STYLE.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.offen, self.funde = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "main":
+            for name, namen in self.offen:
+                self.pruefen(name, namen, name in VORFAHREN, VORFAHREN.get(name, set()))
+        if tag == "main" or any(name == "main" for name, _ in self.offen):
+            self.pruefen(tag, [n for n, _ in attrs], tag in ELEMENTE, ATTRIBUTE)
+            # Nur der Tabellenkopf ist fuer Vorleser da und auf dem Bildschirm unsichtbar.
+            if tag != "thead" and "nur-vorlesen" in (dict(attrs).get("class") or "").split():
+                self.funde.append(f"<{tag} class=nur-vorlesen>")
+        if tag not in OHNE_ENDE:
+            self.offen.append((tag, [n for n, _ in attrs]))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)  # "/" schliesst in HTML nichts: <div hidden/> bleibt offen
+
+    def handle_endtag(self, tag):
+        for n in range(len(self.offen) - 1, -1, -1):
+            if self.offen[n][0] == tag:
+                del self.offen[n:]
+                return
+
+    def pruefen(self, tag, namen, element_erlaubt, attribute):
+        if not element_erlaubt:
+            self.funde.append(f"<{tag}>")
+        self.funde += [f"<{tag} {n}>" for n in namen if n not in attribute]
+
+
+def fehler_markup(seite):
+    parser = Markup()
+    parser.feed(seite)
+    parser.close()
+    return [f"Nicht freigegebenes Markup am Hauptteil: {parser.funde}"] if parser.funde else []
+
+
 def fehler_wortlaut(seite):
     main = hauptteil(seite)
-    f = abweichung("Hauptteil", bloecke(main), FREIGABE)
-    versteckt = VERSTECKT.findall(main)
-    if versteckt:
-        f.append(f"Hauptteil enthaelt versteckte Elemente: {versteckt}")
+    f = abweichung("Hauptteil", bloecke(main), FREIGABE) + fehler_markup(seite)
     beschreibungen = [html.unescape(b) for b in BESCHREIBUNG.findall(seite)]
     if len(beschreibungen) != 2:
         f.append(f"{len(beschreibungen)} Beschreibungen statt zwei")
@@ -326,8 +379,21 @@ class Rotprobe(unittest.TestCase):
                     satz.replace("<p>", '<p aria-hidden="true">'), satz.replace("<p>", '<p class="nur-vorlesen">'),
                     f"<template>{satz}</template>"):
             with self.subTest(neu=neu):
-                self.rot(self.ersetzt(satz, neu), "versteckte Elemente")
+                self.rot(self.ersetzt(satz, neu), "Nicht freigegebenes Markup")
         self.assertEqual(fehler_wortlaut(self.ersetzt(satz, satz + "<!-- Notiz für uns -->")), [])
+
+    def test_markup_am_hauptteil_und_an_vorfahren(self):
+        main, body, h1 = '<main id="inhalt">', "<body>", "<h1>Wie oft"
+        for alt, neu in ((main, '<main id="inhalt" HIDDEN>'), (main, '<main id="inhalt" STYLE="display:none">'),
+                         (main, '<main id="inhalt" style="visibility:hidden">'), (main, '<main id="inhalt" Aria-Hidden="true">'),
+                         (main, '<main id="inhalt" class="nur-vorlesen">'), (main, "<div hidden>" + main),
+                         (main, "<div hidden/>" + main), (body, "<body hidden>"), (body, '<body style="display:none">'),
+                         ('<html lang="de">', '<html lang="de" aria-hidden="true">'),
+                         ("</main>", '<input value="Neuer Satz."></main>'), ("</main>", '<img alt="Neuer Satz." src="/x.png"></main>'),
+                         (h1, '<h1 aria-label="Anderer Titel">Wie oft'), (h1, '<h1 title="Neuer Satz.">Wie oft'),
+                         (h1, '<h1 placeholder="Neuer Satz.">Wie oft'), (h1, '<h1 content="Neuer Satz.">Wie oft')):
+            with self.subTest(neu=neu):
+                self.rot(self.ersetzt(alt, neu), "Nicht freigegebenes Markup")
 
     def test_beschreibung_geaendert(self):
         self.rot(self.ersetzt(f'name="description" content="{FREIGABE_LEAD}', 'name="description" content="Eine erste Zahl.'),
