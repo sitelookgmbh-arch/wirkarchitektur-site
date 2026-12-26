@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wie oft bessern wir nach? — Wirkarchitektur</title>
-<meta name="description" content="Eine erste Zahl aus unserem eigenen Betrieb, mit ihren Grenzen.">
+<meta name="description" content="Eine Zahl aus unserem eigenen Betrieb und warum sie nicht trägt.">
 <link rel="canonical" href="https://wirkarchitektur.de/nachbesserungen">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://wirkarchitektur.de/nachbesserungen">
 <meta property="og:title" content="Wie oft bessern wir nach? — Wirkarchitektur">
-<meta property="og:description" content="Eine erste Zahl aus unserem eigenen Betrieb, mit ihren Grenzen.">
+<meta property="og:description" content="Eine Zahl aus unserem eigenen Betrieb und warum sie nicht trägt.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
 <meta property="og:image:width" content="1200">
@@ -35,8 +35,8 @@
 <main id="inhalt">
 <section class="hero">
   <h1>Wie oft bessern wir nach?</h1>
-  <p class="lead">Eine erste Zahl aus unserem eigenen Betrieb, mit ihren Grenzen.</p>
-  <p data-kurz><strong>Kurz:</strong> Von <span data-nenner>472</span> Änderungen in einem unserer Repos wurden <span data-spanne>17 bis 21 %</span> innerhalb von 30 Tagen nachgebessert. Ob das viel oder wenig ist, wissen wir nicht, denn uns fehlt ein Vergleich.</p>
+  <p class="lead">Eine Zahl aus unserem eigenen Betrieb und warum sie nicht trägt.</p>
+  <p data-kurz><strong>Kurz:</strong> Von <span data-nenner>472</span> Änderungen in einem unserer Repos zählt unser Skript <span data-spanne>17 bis 21 %</span> als nachgebessert. Eine Gegenprobe von Hand hat gezeigt, dass das Skript die tatsächlichen Nachbesserungen nicht zuverlässig erfasst. Als Kennzahl und für Vergleiche taugt die Zahl deshalb nicht, und wir erheben sie nicht weiter.</p>
 </section>
 
 <section id="gezaehlt">
@@ -57,7 +57,7 @@
         <tr><td>Zusätzlich: Der Branch heißt <code>fix/…</code></td><td class="wb-lic" data-anzahl>100 von 472</td><td class="wb-lic" data-anteil>21,2 %</td></tr>
       </tbody>
     </table>
-    <p>In zwei Stichproben zu je zehn Änderungen haben wir die weitere Zählung von Hand geprüft, einmal mit 30 und einmal mit 90 Tagen Frist. Sie stimmte jeweils in neun Fällen. Die beiden anderen hatte sie wegen des Branch-Namens zu Unrecht mitgezählt.</p>
+    <p>In zwei Stichproben zu je zehn Änderungen haben wir die weitere Zählung von Hand geprüft, einmal mit 30 und einmal mit 90 Tagen Frist. Sie stimmte jeweils in neun Fällen. Die beiden anderen hatte sie wegen des Branch-Namens zu Unrecht mitgezählt. Geprüft hatten wir dabei nur Änderungen, die das Skript gezählt hatte, nicht die übrigen.</p>
   </div>
 </section>
 
@@ -68,6 +68,19 @@
     <li><strong>Sie beantwortet nicht, ob eine menschliche Freigabe Folgefehler senkt.</strong> Dafür bräuchte es eine Vergleichsgruppe.</li>
     <li><strong>Sie gilt für ein Repo in einem Betrieb.</strong> Auf andere lässt sie sich nicht übertragen.</li>
   </ul>
+</section>
+
+<section id="gegenprobe">
+  <h2>Was die Gegenprobe ergab</h2>
+  <div>
+    <p>Bevor wir unsere Zahl mit anderen Repos vergleichen, haben wir die Regel festgelegt: Trifft das Skript in zehn gezählten oder in zehn nicht gezählten Änderungen weniger als achtmal das, was eine Prüfung von Hand ergibt, veröffentlichen wir keine Quote. Von Hand beurteilt haben zwei KI-Modelle unabhängig voneinander, bei Abweichungen hat ein Mensch entschieden. Das Ergebnis der Stichprobe sah erst danach jemand.</p>
+    <ul>
+      <li><strong>In unserem Repo:</strong> Von zehn Änderungen, die das Skript nicht zählt, waren fünf in der Sache nachgebessert. Die Korrektur ergänzte nur Zeilen oder trug keinen Korrekturtitel. Unsere Zahl unterschätzt also eher.</li>
+      <li><strong>In einem öffentlichen Vergleichsrepo:</strong> Von zehn Änderungen, die das Skript zählt, hatten vier keinen Mangel, den die spätere Korrektur behob. Eine weitere ließ sich nicht beurteilen.</li>
+    </ul>
+    <p>Beide Repos verfehlen die Regel, und zwar in entgegengesetzter Richtung. Ein Vergleich der Quoten wäre also ein Vergleich verschiedener Dinge. Wir haben die Quoten der Vergleichsrepos deshalb nicht angesehen und messen nicht weiter.</p>
+    <p>Was bleibt: Wie oft wir nachbessern, lässt sich mit Titeln und Zeilen nicht verlässlich zählen. Belastbar ist, einzelne Fälle von Hand zu untersuchen und festzuhalten, wo eine Kontrolle versagt hat. Das tun wir weiter.</p>
+  </div>
 </section>
 
 <section id="nachmessen">

@@ -15,7 +15,8 @@ Was geprueft wird:
   Eintrag steht genau einmal auf der Seite; der Text der Angabe ist genau „Autoren Jahr, Kennung“
   aus dem Eintrag, der Link zeigt auf dieselbe Kennung; keine Kennung ausserhalb einer Angabe;
 - Aufbau: vier Fragen in Reihenfolge, je „Kurz“ (hoechstens zwei Saetze), „Belegt“, „Fehlt“,
-  „Messen wollen wir“; Quellen nur unter „Belegt“;
+  „Messen wollen wir“; Quellen nur unter „Belegt“. Frage 1 traegt statt „Messen wollen wir“
+  als letzten Absatz genau einen ohne Kennzeichnung, mit dem Link auf /nachbesserungen;
 - Umfang: hoechstens 700 Woerter im Hauptteil;
 - Woerter: Verbotswoerter aus test_belege.py, keine direkte Anrede, keine Konformitaetswoerter.
 Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt.
@@ -35,6 +36,8 @@ SITE = pathlib.Path(__file__).resolve().parent.parent
 SEITE = SITE / "was-wir-nicht-wissen.html"
 FRAGEN = (1, 2, 3, 4)
 TEILE = ("Kurz:", "Belegt:", "Fehlt:", "Messen wollen wir:")
+VERWEIS_FRAGE = "1"
+VERWEIS = re.compile(r'<p>(?!\s*<strong>)(?:(?!</p>).)*<a href="/nachbesserungen">(?:(?!</p>).)*</p>\s*$', re.S)
 WORTE_MAX = 700
 KURZ_SAETZE_MAX = 2
 ANREDE = re.compile(r"\b(?:du|Du|dich|Dich|dir|Dir|dein\w*|Dein\w*|euch|Euch|euer|Euer|eure\w*|Eure\w*|Ihnen)\b"
@@ -166,9 +169,15 @@ def fehler_aufbau(seite):
     for nr, inhalt in fragen:
         if len(re.findall(r"<h2>", inhalt)) != 1:
             f.append(f"Frage {nr}: nicht genau eine h2")
+        soll = TEILE
+        if nr == VERWEIS_FRAGE:
+            soll = TEILE[:-1]
+            inhalt, n = VERWEIS.subn("", inhalt)
+            if n != 1:
+                f.append(f"Frage {nr}: letzter Absatz ist kein Verweis auf /nachbesserungen")
         teile = ABSATZ.findall(inhalt)
-        if tuple(t for t, _ in teile) != TEILE:
-            f.append(f"Frage {nr}: Teile {[t for t, _ in teile]} statt {list(TEILE)}")
+        if tuple(t for t, _ in teile) != soll:
+            f.append(f"Frage {nr}: Teile {[t for t, _ in teile]} statt {list(soll)}")
         if len(re.findall(r"<p\b", inhalt)) != len(teile):
             f.append(f"Frage {nr}: Absatz ohne Teil-Kennzeichnung")
         for titel, rumpf in teile:
@@ -329,6 +338,23 @@ class Rotprobe(unittest.TestCase):
         self.assertTrue(any("Teile" in x for x in fehler_aufbau(kaputt)))
         kaputt = self.seite.replace("<strong>Fehlt:</strong>", "<strong>Offen:</strong>", 1)
         self.assertTrue(any("Teile" in x for x in fehler_aufbau(kaputt)))
+
+    def test_verweis_nur_bei_frage_1(self):
+        verweis = VERWEIS.search(SECTION.findall(hauptteil(self.seite))[0][1]).group(0).strip()
+        # Mit Link wie im frueheren Absatz: Auch dann ist die Ankuendigung kein Verweis.
+        messen = ('<p><strong>Messen wollen wir:</strong> die Quote. Eine erste Gesamtzahl steht unter '
+                  '<a href="/nachbesserungen">Wie oft bessern wir nach?</a>.</p>')
+        # Frage 1: Verweis fehlt, Ankuendigung kehrt zurueck, Link fehlt, zweiter Absatz ohne Kennzeichnung.
+        for neu in ("", messen, verweis.replace("/nachbesserungen", "/"), "<p>Text.</p>\n  " + verweis):
+            with self.subTest(neu=neu):
+                self.assertTrue(any("Frage 1" in x for x in fehler_aufbau(self.tausche(verweis, neu))))
+        # Fragen 2 bis 4: Der Verweis ersetzt „Messen wollen wir“ dort nicht.
+        absaetze = re.findall(r"<p><strong>Messen wollen wir:</strong>.*?</p>", self.seite, re.S)
+        self.assertEqual(len(absaetze), 3)
+        for nr, absatz in enumerate(absaetze, 2):
+            with self.subTest(frage=nr):
+                fehler = fehler_aufbau(self.tausche(absatz, verweis))
+                self.assertTrue(any(f"Frage {nr}: Teile" in x for x in fehler), fehler)
 
     def test_kurz_mit_drei_saetzen(self):
         kaputt = self.tausche("Wir nennen deshalb keine.", "Wir nennen deshalb keine. Noch ein Satz.")

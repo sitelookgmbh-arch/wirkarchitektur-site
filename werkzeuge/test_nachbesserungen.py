@@ -13,6 +13,9 @@ Was geprueft wird:
 - Nenner: jede Zahl mit data-nenner und jeder Nenner der Tabelle ist dieselbe Zahl;
 - Messskript: genau ein Link, er zeigt auf zfdw-ki-leitplanken/blob/main/<pfad>, und <pfad> ist
   eine Datei im Checkout;
+- Gegenprobe: genau ein Abschnitt „Was die Gegenprobe ergab“ mit Text, vor „Nachmessen“; der
+  Kurztext nennt die Gegenprobe und dass die Zahl nicht weiter erhoben wird; kein Satz stellt
+  einen kuenftigen Vergleich in Aussicht;
 - Erreichbarkeit: Link aus Frage 1 auf „Was wir nicht wissen“, Eintrag in der Sitemap, kein
   Eintrag in Hauptnavigation oder Fusszeile irgendeiner Seite;
 - Woerter: Verbotswoerter aus test_belege.py.
@@ -60,6 +63,34 @@ def fehler_zahlen(seite):
     nenner = {int(n) for n in NENNER.findall(seite)} | {n for _, n in anzahlen}
     if len(nenner) != 1:
         f.append(f"verschiedene Nenner: {sorted(nenner)}")
+    return f
+
+
+GEGENPROBE = "Was die Gegenprobe ergab"
+KURZ = re.compile(r"<p data-kurz>(.*?)</p>", re.S)
+KURZ_PFLICHT = ("Gegenprobe", "nicht zuverlässig", "wir erheben sie nicht weiter")
+VERSPRECHEN = re.compile(
+    r"fehlt (?:uns )?(?:noch )?ein Vergleich|bis ein (?:eigener )?Vergleich|Vergleich (?:folgt|steht (?:noch )?aus)"
+    r"|(?:werden|wollen) wir\b[^.]*\b(?:vergleichen|messen|erheben)|erste (?:Gesamtz|Z)ahl", re.I)
+
+
+def fehler_gegenprobe(seite):
+    f = []
+    titel = re.findall(r"<h2>(.*?)</h2>(.*?)</section>", hauptteil(seite), re.S)
+    namen = [t for t, _ in titel]
+    if namen.count(GEGENPROBE) != 1:
+        f.append(f"{namen.count(GEGENPROBE)} Abschnitte „{GEGENPROBE}“ statt eines")
+    else:
+        if namen[namen.index(GEGENPROBE) + 1:] != ["Nachmessen"]:
+            f.append("Gegenprobe steht nicht direkt vor „Nachmessen“")
+        if not re.search(r"<li>.*?</li>.*<p>", dict(titel)[GEGENPROBE], re.S):
+            f.append("Gegenprobe ohne Ergebnisse")
+    kurz = KURZ.findall(seite)
+    if len(kurz) != 1:
+        return f + [f"{len(kurz)} Kurztexte statt eines"]
+    f += [f"Kurztext ohne „{p}“" for p in KURZ_PFLICHT if p not in kurz[0]]
+    text = " ".join(re.sub(r"<[^>]+>", " ", hauptteil(seite)).split())
+    f += [f"verspricht einen Vergleich: {m.group(0)}" for m in VERSPRECHEN.finditer(text)]
     return f
 
 
@@ -111,6 +142,9 @@ class Seite(unittest.TestCase):
     def test_zahlen(self):
         self.assertEqual(fehler_zahlen(self.seite), [])
 
+    def test_gegenprobe(self):
+        self.assertEqual(fehler_gegenprobe(self.seite), [])
+
     @unittest.skipUnless((LEITPLANKEN / "werkzeuge").is_dir(),
                          "kein Checkout von zfdw-ki-leitplanken (in CI vorhanden)")
     def test_messskript_existiert(self):
@@ -145,6 +179,31 @@ class Rotprobe(unittest.TestCase):
 
     def test_zeile_ohne_anteil(self):
         self.assertTrue(fehler_zahlen(self.ersetzt('<td class="wb-lic" data-anteil>21,2 %</td>', "<td>21,2 %</td>")))
+
+    def test_gegenprobe_fehlt(self):
+        seite = re.sub(r'<section id="gegenprobe">.*?</section>\s*', "", self.seite, flags=re.S)
+        self.assertNotEqual(seite, self.seite)
+        self.assertEqual(fehler_gegenprobe(seite), [f"0 Abschnitte „{GEGENPROBE}“ statt eines"])
+
+    def test_gegenprobe_leer(self):
+        seite = re.sub(r"(<h2>" + GEGENPROBE + r"</h2>).*?</section>", r"\1</section>", self.seite, flags=re.S)
+        self.assertEqual(fehler_gegenprobe(seite), ["Gegenprobe ohne Ergebnisse"])
+
+    def test_alter_kurzsatz(self):
+        alt = ('<p data-kurz><strong>Kurz:</strong> Von <span data-nenner>472</span> Änderungen in einem unserer '
+               'Repos wurden <span data-spanne>17 bis 21 %</span> innerhalb von 30 Tagen nachgebessert. Ob das '
+               'viel oder wenig ist, wissen wir nicht, denn uns fehlt ein Vergleich.</p>')
+        seite, n = KURZ.subn(lambda _: alt, self.seite)
+        self.assertEqual(n, 1)
+        fehler = fehler_gegenprobe(seite)
+        self.assertEqual(len(fehler), len(KURZ_PFLICHT) + 1)
+        self.assertIn("verspricht einen Vergleich: fehlt ein Vergleich", fehler)
+
+    def test_vergleich_versprochen(self):
+        for satz in ("Bald werden wir andere Repos vergleichen.", "Ein Vergleich steht noch aus.",
+                     "Eine erste Zahl aus unserem Betrieb."):
+            seite = self.ersetzt("Das tun wir weiter.", satz)
+            self.assertEqual(len(fehler_gegenprobe(seite)), 1, satz)
 
     def test_skript_fehlt_im_repo(self):
         with __import__("tempfile").TemporaryDirectory() as d:
