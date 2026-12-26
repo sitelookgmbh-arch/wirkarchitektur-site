@@ -141,6 +141,13 @@ jobs:
       - name: Stand des Methoden-Repos
         run: git -C zfdw-ki-leitplanken log -1 --format='zfdw-ki-leitplanken main @ %h (%cs)'
 
+      # Die Guard-Suite fuehrt ihre Wirkungsfaelle unter bash und zsh aus. Ohne zsh laufen
+      # weniger Faelle, und die Zahl passt nicht zur CI des Methoden-Repos.
+      - name: zsh bereitstellen
+        run: |
+          command -v zsh || { sudo apt-get update -qq && sudo apt-get install -y -qq zsh; }
+          zsh --version
+
       # Fuehrt Guard-Suite und Rot-Beweis aus und vergleicht ihre Zahlen sowie die
       # Groesse von HTML und CSS mit index.html. Rot heisst: Seite nachziehen.
       - name: Zahlen-Check (zahlen-check.sh)

@@ -4,3 +4,5 @@ Changed
   94 des Guards und 6 der Prüfwerkzeuge), dazu die Beispielausgabe und die Stand-Angaben.
 - **ISO-Fundstellen zu Methode 04:** Fünf Verweise auf die README der Hooks zeigen auf die
   verschobenen Zeilen, die Texte sind unverändert.
+- **CI:** Der Job, der die Zahlen der Startseite misst, installiert `zsh` wie die CI des
+  Methoden-Repos. Ohne `zsh` laufen 41 Testfälle weniger.
