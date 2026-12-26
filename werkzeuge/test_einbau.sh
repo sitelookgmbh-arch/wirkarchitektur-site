@@ -2,8 +2,8 @@
 # test_einbau.sh — Den Einbaublock der Startseite ausfuehren, statt ihn nur zu lesen
 #
 # Der Block steht nur in index.html und wird von dort gezogen, nicht abgeschrieben. Er laeuft in
-# Wegwerf-Ordnern, unter bash und so, wie er eingefuegt wird: im interaktiven zsh, das "#" am
-# Zeilenende NICHT als Kommentar liest. Ersetzt werden nur drei Dinge: der Ordner /tmp/leitplanken,
+# Wegwerf-Ordnern, unter bash und so, wie er eingefuegt wird: im interaktiven zsh, das "#"
+# NICHT als Kommentar liest. Ersetzt werden nur drei Dinge: der Ordner /tmp/leitplanken,
 # git clone (kopiert den Checkout) und brew (schreibt seine Argumente auf).
 #
 # Geprueft wird: leeres Projekt (alles angelegt), jede Zieldatei schon vorhanden (keine veraendert,
@@ -85,7 +85,8 @@ for shell in bash zsh; do
   done <<< "$ziele"
   grep -q "VORHANDEN, nicht kopiert: [.]" "$tmp/aus" && ab="$ab meldet vorhandene Datei;"
   [ "$(cat "$tmp/brew" 2>/dev/null)" = "install gitleaks" ] || ab="$ab brew bekommt \"$(cat "$tmp/brew" 2>/dev/null)\";"
-  melde "leeres Projekt: alles angelegt" "$ab"
+  grep -qE 'command not found|parse error|syntax error' "$tmp/aus" && ab="$ab Fehlermeldung der Shell;"
+  melde "leeres Projekt: alles angelegt, keine Fehlermeldung" "$ab"
 
   neues_projekt; mkdir -p "$tmp/arbeit/dein-repo/.claude/hooks"; ab=""
   while read -r _ ziel; do echo "eigener Inhalt $ziel" > "$tmp/arbeit/dein-repo/$ziel"; done <<< "$ziele"

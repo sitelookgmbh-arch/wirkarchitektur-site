@@ -1,7 +1,8 @@
 Changed
 - **Startseite, Einbau:** Der Befehlsblock überschreibt keine vorhandene Datei mehr und nennt jede,
   die schon da war. Fehlt der Projektordner oder scheitert der Klon, kopiert er nichts. Der Hinweis
-  zu `gitleaks` steht vor dem Befehl, weil zsh ihn dahinter als Argumente mitlas.
+  zu `gitleaks` ist kein Kommentar mehr, weil interaktives zsh ihn als Argumente mitlas; er
+  erscheint, wenn die Installation scheitert.
 - **Startseite, Zahlen:** 77 statt 70 bewusste Nicht-Treffer. Die Zählung überging sieben Fälle,
   deren Ausgabe zusätzlich die Befehlslänge nennt.
 - **Seite „Wie oft bessern wir nach?“:** Der Link auf das Messskript zeigt auf einen festen Commit

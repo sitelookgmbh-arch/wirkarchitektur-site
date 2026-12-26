@@ -120,8 +120,7 @@ cd dein-repo &amp;&amp; mkdir -p .claude/hooks &amp;&amp; {
   neu pre-merge-commit.vorlage .git/hooks/pre-merge-commit 755
   neu gitleaks.toml.vorlage .gitleaks.toml 644
 }
-# ohne Scanner blockiert der pre-commit
-brew install gitleaks</code></pre>
+brew install gitleaks || echo "ohne Scanner blockiert der pre-commit"</code></pre>
       <figcaption>Gibt es schon eine <code>.claude/settings.json</code>, den <code>hooks</code>-Block
       hineinkopieren statt die Datei zu überschreiben. Danach die Schutzmuster in
       <code>.claude/geschuetzte-pfade</code> auf das eigene Projekt setzen — die Vorgaben decken
