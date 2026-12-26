@@ -9,7 +9,8 @@
 #
 # Gemessen wird:
 #   - hooks/tests/test-guard.sh: "N bestanden, 0 fehlgeschlagen" und die Zahl der
-#     Faelle mit erwartetem Code 0 (die bewussten Nicht-Treffer)
+#     Faelle mit erwartetem Code 0 (die bewussten Nicht-Treffer), auch in der Form
+#     "(Code 0, N Bytes)" der Laengenfaelle
 #   - hooks/tests/rot-beweis.sh: "N erkannt, 0 blind", dazu die Aufteilung in Mutanten des
 #     Guards (Abschnitt "Mutanten gegen die Suite") und der Pruefwerkzeuge (Abschnitt
 #     "Mutanten der Pruefwerkzeuge"), gezaehlt an den Zeilen "  rot  …"; die Summe muss
@@ -50,7 +51,7 @@ else
   fi
   aus=$("$suite" 2>&1) || { echo "Abbruch: Guard-Suite ist rot, keine Aussage." >&2; exit 2; }
   tests=$(printf '%s\n' "$aus" | sed -n 's/^\([0-9][0-9]*\) bestanden, 0 fehlgeschlagen$/\1/p')
-  nicht=$(printf '%s\n' "$aus" | grep -cE '^  ok .*\(Code 0\)$')
+  nicht=$(printf '%s\n' "$aus" | grep -cE '^  ok .*\(Code 0(, [0-9]+ Bytes)?\)$')
   aus=$("$rot" 2>&1) || { echo "Abbruch: Rot-Beweis ist rot, keine Aussage." >&2; exit 2; }
   mutanten=$(printf '%s\n' "$aus" | sed -n 's/^\([0-9][0-9]*\) erkannt, 0 blind$/\1/p')
   # Aufteilung nach Abschnitt des Rot-Beweises (Guard zuerst, danach Pruefwerkzeuge).

@@ -106,16 +106,22 @@
     </p>
     <figure>
 <pre><code>L=/tmp/leitplanken
-git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken $L
-cd dein-repo &amp;&amp; mkdir -p .claude/hooks
-cp $L/hooks/guard-geschuetzte-daten.sh $L/hooks/stop-git-status.sh .claude/hooks/
-chmod +x .claude/hooks/*.sh
-cp $L/hooks/settings.json.vorlage .claude/settings.json
-cp $L/hooks/geschuetzte-pfade.vorlage .claude/geschuetzte-pfade
-cp $L/hooks/pre-commit.vorlage .git/hooks/pre-commit &amp;&amp; chmod +x .git/hooks/pre-commit
-cp $L/hooks/pre-merge-commit.vorlage .git/hooks/pre-merge-commit &amp;&amp; chmod +x .git/hooks/pre-merge-commit
-cp $L/hooks/gitleaks.toml.vorlage .gitleaks.toml
-brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
+neu() {
+  if [ -e "$2" ] || [ -L "$2" ]; then echo "VORHANDEN, nicht kopiert: $2"; return; fi
+  cp "$L/hooks/$1" "$2" &amp;&amp; chmod "$3" "$2"
+}
+git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken $L &amp;&amp;
+cd dein-repo &amp;&amp; mkdir -p .claude/hooks &amp;&amp; {
+  neu guard-geschuetzte-daten.sh .claude/hooks/guard-geschuetzte-daten.sh 755
+  neu stop-git-status.sh .claude/hooks/stop-git-status.sh 755
+  neu settings.json.vorlage .claude/settings.json 644
+  neu geschuetzte-pfade.vorlage .claude/geschuetzte-pfade 644
+  neu pre-commit.vorlage .git/hooks/pre-commit 755
+  neu pre-merge-commit.vorlage .git/hooks/pre-merge-commit 755
+  neu gitleaks.toml.vorlage .gitleaks.toml 644
+}
+# ohne Scanner blockiert der pre-commit
+brew install gitleaks</code></pre>
       <figcaption>Gibt es schon eine <code>.claude/settings.json</code>, den <code>hooks</code>-Block
       hineinkopieren statt die Datei zu überschreiben. Danach die Schutzmuster in
       <code>.claude/geschuetzte-pfade</code> auf das eigene Projekt setzen — die Vorgaben decken
@@ -169,7 +175,7 @@ brew install gitleaks   # ohne Scanner blockiert der pre-commit</code></pre>
           er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
           Misst bei jedem Befehl, was er neu stagen würde; was schon unverändert im Index liegt,
           lässt er durch, das prüft der pre-commit-Hook. Fällt ohne <code>jq</code> closed.
-          308 Testfälle, davon 70 bewusste Nicht-Treffer
+          308 Testfälle, davon 77 bewusste Nicht-Treffer
           (Stand: gemessen an <code>main</code> @ <code>cb60abd</code>, 26.12.2026; die nächste
           Fassung des Guards ändert die Zahl).
         </td>
@@ -731,7 +737,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>41,6 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>41,7 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 22.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>

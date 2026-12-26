@@ -11,11 +11,11 @@ Was geprueft wird:
 - Spanne „x bis y %“ im Kurztext: x und y sind die ganzzahligen Teile des kleinsten und des
   groessten Anteils der Tabelle;
 - Nenner: jede Zahl mit data-nenner und jeder Nenner der Tabelle ist dieselbe Zahl;
-- Messskript: genau ein Link, er zeigt auf zfdw-ki-leitplanken/blob/main/<pfad>, und <pfad> ist
-  eine Datei im Checkout;
-- Gegenprobe: genau ein Abschnitt „Was die Gegenprobe ergab“, direkt vor „Nachmessen“. Er, der
-  Kurztext, die Unterzeile, die Beschreibungen und der Satz zu den Stichproben stehen woertlich so da, wie
-  sie freigegeben sind (FREIGABE_…);
+- Messskript: genau ein Link, er zeigt auf den festen Commit COMMIT, und die Datei gibt es dort
+  (braucht die Historie des Checkouts);
+- Wortlaut: Der ganze Hauptteil steht woertlich so da, wie er freigegeben ist (FREIGABE), Zahlen
+  eingeschlossen. Kommentare zaehlen nicht als Text, versteckte Elemente sind ein Fehler. Die
+  Beschreibungen im Kopf gleichen der Unterzeile;
 - Erreichbarkeit: Link aus Frage 1 auf „Was wir nicht wissen“, Eintrag in der Sitemap, kein
   Eintrag in Hauptnavigation oder Fusszeile irgendeiner Seite;
 - Woerter: Verbotswoerter aus test_belege.py.
@@ -25,6 +25,7 @@ import html
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import unittest
 
@@ -35,13 +36,17 @@ SITE = pathlib.Path(__file__).resolve().parent.parent
 SEITE = SITE / "nachbesserungen.html"
 FRAGEN = SITE / "was-wir-nicht-wissen.html"
 LEITPLANKEN = pathlib.Path(os.environ.get("LEITPLANKEN", SITE.parent / "zfdw-ki-leitplanken"))
-SKRIPT_PRAEFIX = "https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/"
+SKRIPT_PRAEFIX = "https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/"
 PFAD = "/nachbesserungen"
 
 ANZAHL = re.compile(r"<td[^>]*data-anzahl[^>]*>\s*(\d+) von (\d+)\s*</td>")
 ANTEIL = re.compile(r"<td[^>]*data-anteil[^>]*>\s*(\d+),(\d) %\s*</td>")
 SPANNE = re.compile(r"<span data-spanne>(\d+) bis (\d+) %</span>")
 NENNER = re.compile(r"<span data-nenner>(\d+)</span>")
+# Freigegebener Text, den der Leser nicht sieht, waere ein stiller Wegfall. Erlaubt ist nur der
+# Tabellenkopf fuer Vorleser (thead class="nur-vorlesen").
+VERSTECKT = re.compile(r'<(?:template|script|style|details)\b[^>]*>|<[^>]*\s(?:hidden|aria-hidden|style)\b[^>]*>'
+                       r'|<(?!thead\b)[^>]*nur-vorlesen[^>]*>')
 SKRIPT = re.compile(r'<a href="([^"]*)" data-skript>')
 
 
@@ -68,30 +73,53 @@ def fehler_zahlen(seite):
 
 
 GEGENPROBE = "Was die Gegenprobe ergab"
-KURZ = re.compile(r"<p data-kurz>(.*?)</p>", re.S)
-LEAD = re.compile(r'<p class="lead">(.*?)</p>', re.S)
+COMMIT = "3619159313be79fcbc873fb01e4fb74f3128634d"
 BESCHREIBUNG = re.compile(r'<meta (?:name="description"|property="og:description") content="([^"]*)"')
 BLOCK = re.compile(r"</?(?:p|ul|ol|li|div|section|h\d|table|tr|td|th|br|blockquote|pre)\b[^>]*>")
 
-# Freigegebener Wortlaut (Positivliste). Die Seite wird woertlich verglichen, ohne Markup und mit
-# einfachem Leerraum. Jede Aenderung am Text braucht eine neue Freigabe und dann eine bewusste
-# Anpassung hier, auch eine Kuerzung oder Verneinung. Eine Wortliste fuer verbotene
-# Ankuendigungen gibt es nicht: Sie liess sich mit anderer Satzstellung oder Zeichensetzung umgehen.
-FREIGABE_LEAD = "Eine Zahl aus unserem eigenen Betrieb und warum sie nicht trägt."
-FREIGABE_KURZ = (
+# Freigegebener Wortlaut des ganzen Hauptteils, Block fuer Block, Zahlen eingeschlossen. Verglichen
+# wird ohne Markup und mit einfachem Leerraum. Jede Aenderung am Text, auch eine Kuerzung oder
+# Verneinung, braucht eine neue Freigabe und dann eine bewusste Anpassung hier. Eine Wortliste fuer
+# verbotene Ankuendigungen gibt es nicht: Sie liess sich mit anderer Satzstellung umgehen.
+FREIGABE = (
+    "Wie oft bessern wir nach?",
+    "Eine Zahl aus unserem eigenen Betrieb und warum sie nicht trägt.",
     "Kurz: Von 472 Änderungen in einem unserer Repos zählt unser Skript 17 bis 21 % als nachgebessert. Eine "
     "Gegenprobe von Hand hat gezeigt, dass das Skript die tatsächlichen Nachbesserungen nicht zuverlässig "
-    "erfasst. Als Kennzahl und für Vergleiche taugt die Zahl deshalb nicht, und wir erheben sie nicht weiter.")
-FREIGABE_SPANNE_ENDE = (
-    "Geprüft hatten wir dabei nur Änderungen, die das Skript gezählt hatte, nicht die übrigen.")
-FREIGABE_GEGENPROBE = (
-    GEGENPROBE,
+    "erfasst. Als Kennzahl und für Vergleiche taugt die Zahl deshalb nicht, und wir erheben sie nicht weiter.",
+    "Was wir gezählt haben",
+    "Grundlage ist ein internes Repo mit Betriebswerkzeugen, an dem KI-Agenten mitschreiben. Gezählt sind alle "
+    "472 Änderungen, die vom 4. Juni bis 14. November 2026 übernommen wurden. Eine Änderung gilt als "
+    "nachgebessert, wenn eine spätere Korrektur innerhalb von 30 Tagen mindestens eine ihrer Zeilen ändert oder "
+    "löscht.",
+    "Warum eine Spanne",
+    "Das Ergebnis hängt daran, was als Korrektur zählt:",
+    "Als Korrektur zählt",
+    "Nachgebessert",
+    "Anteil",
+    "Der Titel weist sie als Korrektur aus",
+    "81 von 472",
+    "17,2 %",
+    "Zusätzlich: Der Branch heißt fix/…",
+    "100 von 472",
+    "21,2 %",
+    "In zwei Stichproben zu je zehn Änderungen haben wir die weitere Zählung von Hand geprüft, einmal mit 30 und "
+    "einmal mit 90 Tagen Frist. Sie stimmte jeweils in neun Fällen. Die beiden anderen hatte sie wegen des "
+    "Branch-Namens zu Unrecht mitgezählt. Geprüft hatten wir dabei nur Änderungen, die das Skript gezählt hatte, "
+    "nicht die übrigen.",
+    "Was die Zahl nicht sagt",
+    "Sie zählt Nachbesserungen, keine Fehler. Geplante Folgearbeiten können enthalten sein. Korrekturen vor der "
+    "Übernahme fehlen, ebenso solche, die nur Zeilen ergänzen.",
+    "Sie beantwortet nicht, ob eine menschliche Freigabe Folgefehler senkt. Dafür bräuchte es eine "
+    "Vergleichsgruppe.",
+    "Sie gilt für ein Repo in einem Betrieb. Auf andere lässt sie sich nicht übertragen.",
+    "Was die Gegenprobe ergab",
     "Bevor wir unsere Zahl mit anderen Repos vergleichen, haben wir die Regel festgelegt: Trifft das Skript in "
     "zehn gezählten oder in zehn nicht gezählten Änderungen weniger als achtmal das, was eine Prüfung von Hand "
     "ergibt, veröffentlichen wir keine Quote. Von Hand beurteilt haben zwei KI-Modelle unabhängig voneinander, "
     "bei Abweichungen hat ein Mensch entschieden. Das Ergebnis der Stichprobe sah erst danach jemand.",
-    "In unserem Repo: Von zehn Änderungen, die das Skript nicht zählt, waren fünf in der Sache nachgebessert. Die "
-    "Korrektur ergänzte nur Zeilen oder trug keinen Korrekturtitel. Unsere Zahl unterschätzt also eher.",
+    "In unserem Repo: Von zehn Änderungen, die das Skript nicht zählt, waren fünf in der Sache nachgebessert. Die"
+    " Korrektur ergänzte nur Zeilen oder trug keinen Korrekturtitel. Unsere Zahl unterschätzt also eher.",
     "In einem öffentlichen Vergleichsrepo: Von zehn Änderungen, die das Skript zählt, hatten vier keinen Mangel, "
     "den die spätere Korrektur behob. Eine weitere ließ sich nicht beurteilen.",
     "Beide Repos verfehlen die Regel, und zwar in entgegengesetzter Richtung. Ein Vergleich der Quoten wäre also "
@@ -100,7 +128,12 @@ FREIGABE_GEGENPROBE = (
     "Was bleibt: Wie oft wir nachbessern, lässt sich mit Titeln und Zeilen nicht verlässlich zählen. Belastbar "
     "ist, einzelne Fälle von Hand zu untersuchen und festzuhalten, wo eine Kontrolle versagt hat. Das tun wir "
     "weiter.",
+    "Nachmessen",
+    "Das Repo ist nicht öffentlich, unser Ergebnis lässt sich also von außen nicht nachprüfen. Das Messskript ist"
+    " öffentlich und läuft mit Git und GitHub auch auf anderen Repos. Stand der Messung ist der 14. Dezember "
+    "2026.",
 )
+FREIGABE_LEAD = FREIGABE[1]
 
 
 def sichtbar(fragment):
@@ -122,31 +155,17 @@ def abweichung(stelle, ist, soll):
     return [f"{stelle} weicht vom freigegebenen Wortlaut ab: {ist}"]
 
 
-def fehler_gegenprobe(seite):
-    f = []
+def fehler_wortlaut(seite):
     main = hauptteil(seite)
-    titel = re.findall(r"(<h2>(.*?)</h2>.*?)</section>", main, re.S)
-    namen = [t for _, t in titel]
-    if namen.count(GEGENPROBE) != 1:
-        f.append(f"{namen.count(GEGENPROBE)} Abschnitte „{GEGENPROBE}“ statt eines")
-    else:
-        if namen[namen.index(GEGENPROBE) + 1:] != ["Nachmessen"]:
-            f.append("Gegenprobe steht nicht direkt vor „Nachmessen“")
-        abschnitt = re.search(r'<section id="gegenprobe">(.*?)</section>', main, re.S)
-        f += abweichung("Gegenprobe", bloecke(abschnitt.group(1)) if abschnitt else (), FREIGABE_GEGENPROBE)
-    for name, muster, soll in (("Kurztext", KURZ, FREIGABE_KURZ), ("Unterzeile", LEAD, FREIGABE_LEAD)):
-        treffer = muster.findall(main)
-        if len(treffer) != 1:
-            f.append(f"{len(treffer)} Stellen „{name}“ statt einer")
-        else:
-            f += abweichung(name, sichtbar(treffer[0]), soll)
+    f = abweichung("Hauptteil", bloecke(main), FREIGABE)
+    versteckt = VERSTECKT.findall(main)
+    if versteckt:
+        f.append(f"Hauptteil enthaelt versteckte Elemente: {versteckt}")
     beschreibungen = [html.unescape(b) for b in BESCHREIBUNG.findall(seite)]
     if len(beschreibungen) != 2:
         f.append(f"{len(beschreibungen)} Beschreibungen statt zwei")
     for b in beschreibungen:
         f += abweichung("Beschreibung", b, FREIGABE_LEAD)
-    if sum(b.endswith(FREIGABE_SPANNE_ENDE) for b in bloecke(main)) != 1:
-        f.append("Satz zu den Stichproben am Ende von „Warum eine Spanne“ weicht vom freigegebenen Wortlaut ab")
     return f
 
 
@@ -154,11 +173,11 @@ def fehler_skript(seite, repo):
     links = SKRIPT.findall(seite)
     if len(links) != 1:
         return [f"{len(links)} Links auf das Messskript statt eines"]
-    if not links[0].startswith(SKRIPT_PRAEFIX):
-        return [f"Link zeigt nicht auf leitplanken main: {links[0]}"]
-    pfad = links[0][len(SKRIPT_PRAEFIX):]
-    if not (repo / pfad).is_file():
-        return [f"{pfad} fehlt in {repo}"]
+    if not links[0].startswith(f"{SKRIPT_PRAEFIX}{COMMIT}/"):
+        return [f"Link zeigt nicht auf den Mess-Commit: {links[0]}"]
+    pfad = links[0][len(f"{SKRIPT_PRAEFIX}{COMMIT}/"):]
+    if subprocess.run(["git", "-C", str(repo), "cat-file", "-e", f"{COMMIT}:{pfad}"], capture_output=True).returncode:
+        return [f"{pfad} fehlt am Commit {COMMIT} in {repo}"]
     return []
 
 
@@ -196,7 +215,8 @@ def fehler_erreichbar(seiten, fragen, sitemap):
 
 
 def hauptteil(seite):
-    treffer = re.findall(r"<main\b.*?</main>", seite, re.S)
+    # Kommentare zuerst entfernen: Ein auskommentierter Satz ist auf der Seite nicht zu sehen.
+    treffer = re.findall(r"<main\b.*?</main>", re.sub(r"<!--.*?-->", "", seite, flags=re.S), re.S)
     if len(treffer) != 1:
         raise AssertionError(f"{len(treffer)} main-Elemente statt eines")
     return treffer[0]
@@ -213,8 +233,8 @@ class Seite(unittest.TestCase):
     def test_zahlen(self):
         self.assertEqual(fehler_zahlen(self.seite), [])
 
-    def test_gegenprobe(self):
-        self.assertEqual(fehler_gegenprobe(self.seite), [])
+    def test_wortlaut(self):
+        self.assertEqual(fehler_wortlaut(self.seite), [])
 
     @unittest.skipUnless((LEITPLANKEN / "werkzeuge").is_dir(),
                          "kein Checkout von zfdw-ki-leitplanken (in CI vorhanden)")
@@ -251,68 +271,82 @@ class Rotprobe(unittest.TestCase):
     def test_zeile_ohne_anteil(self):
         self.assertTrue(fehler_zahlen(self.ersetzt('<td class="wb-lic" data-anteil>21,2 %</td>', "<td>21,2 %</td>")))
 
-    def test_gegenprobe_fehlt(self):
-        seite = re.sub(r'<section id="gegenprobe">.*?</section>\s*', "", self.seite, flags=re.S)
-        self.assertNotEqual(seite, self.seite)
-        self.assertEqual(fehler_gegenprobe(seite), [f"0 Abschnitte „{GEGENPROBE}“ statt eines"])
-
-    def test_gegenprobe_leer(self):
-        seite = re.sub(r"(<h2>" + GEGENPROBE + r"</h2>).*?</section>", r"\1</section>", self.seite, flags=re.S)
-        fehler = fehler_gegenprobe(seite)
+    def rot(self, seite, erwartet="Hauptteil weicht vom freigegebenen Wortlaut ab"):
+        fehler = fehler_wortlaut(seite)
         self.assertEqual(len(fehler), 1, fehler)
-        self.assertIn("Gegenprobe weicht vom freigegebenen Wortlaut ab", fehler[0])
+        self.assertIn(erwartet, fehler[0])
+        print(f"  rot   {fehler[0][:150]}")
 
-    def test_alter_kurzsatz(self):
-        alt = ('<p data-kurz><strong>Kurz:</strong> Von <span data-nenner>472</span> Änderungen in einem unserer '
-               'Repos wurden <span data-spanne>17 bis 21 %</span> innerhalb von 30 Tagen nachgebessert. Ob das '
-               'viel oder wenig ist, wissen wir nicht, denn uns fehlt ein Vergleich.</p>')
-        seite, n = KURZ.subn(lambda _: alt, self.seite)
-        self.assertEqual(n, 1)
-        fehler = fehler_gegenprobe(seite)
-        self.assertEqual(len(fehler), 1, fehler)
-        self.assertIn("Kurztext weicht vom freigegebenen Wortlaut ab", fehler[0])
+    def test_jeder_block_fehlt_oder_ist_ergaenzt(self):
+        """Fuer jeden freigegebenen Block: Er fehlt, oder dahinter steht einer mehr."""
+        for n, block in enumerate(FREIGABE):
+            with self.subTest(block=block[:40]):
+                self.assertEqual(len(abweichung("x", FREIGABE[:n] + FREIGABE[n + 1:], FREIGABE)), 1)
+                self.assertEqual(len(abweichung("x", FREIGABE[:n + 1] + ("Neu.",) + FREIGABE[n + 1:], FREIGABE)), 1)
 
-    def test_jede_aenderung_an_der_gegenprobe(self):
+    def test_abschnitt_fehlt_oder_ist_leer(self):
+        for muster, neu in ((r'<section id="gegenprobe">.*?</section>', ""),
+                            (r"(<h2>" + GEGENPROBE + r"</h2>).*?</section>", r"\1</section>")):
+            with self.subTest(neu=neu):
+                seite, n = re.subn(muster, neu, self.seite, flags=re.S)
+                self.assertEqual(n, 1)
+                self.rot(seite)
+
+    def test_satz_ergaenzt_geaendert_oder_weg(self):
         ende = "Das tun wir weiter."
         for alt, neu in (
                 [(ende, satz) for satz in SAETZE_OHNE_FREIGABE]
                 + [(ende, f"{ende} {satz}") for satz in SAETZE_OHNE_FREIGABE]
-                + [("waren fünf in der Sache", "waren neun in der Sache"),
-                   ("hatten vier keinen Mangel", "hatten fünf keinen Mangel"),
-                   ("Eine weitere ließ sich", "Zwei weitere ließen sich"),
-                   ("Von zehn Änderungen, die das Skript nicht zählt", "Von zwölf Änderungen, die das Skript nicht zählt"),
-                   ("Von zehn Änderungen, die das Skript zählt", "Von zwölf Änderungen, die das Skript zählt"),
-                   (" " + ende, ""),
+                + [(" " + ende, ""),
                    (ende + "</p>", ende + "</p>\n    <p>Neuer Absatz.</p>"),
-                   (ende + "</p>", ende + "</p>\n    Loser Text."),
-                   ("    <p>Beide Repos verfehlen", "    <p>Neuer Absatz.</p>\n    <p>Beide Repos verfehlen")]):
+                   ("</main>", "Loser Text.</main>"),
+                   ("Auf andere lässt sie sich nicht übertragen.", "Auf andere lässt sie sich übertragen."),
+                   (" Dafür bräuchte es eine Vergleichsgruppe.", ""),
+                   ("Der Titel weist sie als Korrektur aus", "Der Titel nennt eine Korrektur"),
+                   ("Das Repo ist nicht öffentlich,", "Das Repo ist öffentlich,"),
+                   ("Als Korrektur zählt</th>", "Als Fehler zählt</th>"),
+                   ("und wir erheben sie nicht weiter.", "und wir erheben sie bald neu."),
+                   ("gezählt hatte, nicht die übrigen.", "gezählt hatte. Die übrigen folgen.")]):
             with self.subTest(neu=neu):
-                fehler = fehler_gegenprobe(self.ersetzt(alt, neu))
-                self.assertEqual(len(fehler), 1, fehler)
-                self.assertIn("Gegenprobe weicht vom freigegebenen Wortlaut ab", fehler[0])
+                self.rot(self.ersetzt(alt, neu))
 
-    def test_uebrige_freigegebene_stellen(self):
-        for alt, neu, stelle in (
-                ("und wir erheben sie nicht weiter.", "und wir erheben sie bald neu.", "Kurztext"),
-                (f'<p class="lead">{FREIGABE_LEAD}', '<p class="lead">Eine erste Zahl.', "Unterzeile"),
-                (f'name="description" content="{FREIGABE_LEAD}', 'name="description" content="Eine erste Zahl.', "Beschreibung"),
-                ("gezählt hatte, nicht die übrigen.", "gezählt hatte. Die übrigen folgen.", "Satz zu den Stichproben")):
-            with self.subTest(stelle=stelle):
-                fehler = fehler_gegenprobe(self.ersetzt(alt, neu))
-                self.assertEqual(len(fehler), 1, fehler)
-                self.assertTrue(fehler[0].startswith(stelle), fehler)
+    def test_zahl_geaendert(self):
+        for alt, neu in (("17 bis 21 %", "18 bis 21 %"), ("alle <span data-nenner>472", "alle <span data-nenner>473"),
+                         ("81 von 472", "82 von 472"), ("21,2 %", "21,3 %"), ("vom 4. Juni", "vom 5. Juni"),
+                         ("innerhalb von 30 Tagen", "innerhalb von 60 Tagen"), ("jeweils in neun Fällen", "jeweils in zehn Fällen"),
+                         ("waren fünf in der Sache", "waren neun in der Sache"),
+                         ("hatten vier keinen Mangel", "hatten fünf keinen Mangel"), ("14. Dezember 2026", "15. Dezember 2026")):
+            with self.subTest(neu=neu):
+                self.rot(self.ersetzt(alt, neu))
+
+    def test_unsichtbarer_text(self):
+        satz = "<p>Das Ergebnis hängt daran, was als Korrektur zählt:</p>"
+        self.rot(self.ersetzt(satz, f"<!-- {satz} -->"))
+        for neu in (satz.replace("<p>", "<p hidden>"), satz.replace("<p>", '<p style="display:none">'),
+                    satz.replace("<p>", '<p aria-hidden="true">'), satz.replace("<p>", '<p class="nur-vorlesen">'),
+                    f"<template>{satz}</template>"):
+            with self.subTest(neu=neu):
+                self.rot(self.ersetzt(satz, neu), "versteckte Elemente")
+        self.assertEqual(fehler_wortlaut(self.ersetzt(satz, satz + "<!-- Notiz für uns -->")), [])
+
+    def test_beschreibung_geaendert(self):
+        self.rot(self.ersetzt(f'name="description" content="{FREIGABE_LEAD}', 'name="description" content="Eine erste Zahl.'),
+                 "Beschreibung weicht")
 
     def test_leerraum_und_markup_sind_frei(self):
         seite = self.ersetzt("Das tun wir weiter.", "Das  tun\n      <em>wir</em> weiter.")
-        self.assertEqual(fehler_gegenprobe(seite), [])
+        self.assertEqual(fehler_wortlaut(seite), [])
 
     def test_skript_fehlt_im_repo(self):
         with __import__("tempfile").TemporaryDirectory() as d:
             self.assertTrue(fehler_skript(self.seite, pathlib.Path(d)))
 
-    def test_skript_auf_anderem_branch(self):
-        seite = self.seite.replace(SKRIPT_PRAEFIX, SKRIPT_PRAEFIX.replace("/main/", "/dev/"))
-        self.assertTrue(fehler_skript(seite, SITE))
+    def test_skript_auf_anderem_stand(self):
+        for ziel in ("main", COMMIT[:-1] + "0"):
+            with self.subTest(ziel=ziel):
+                fehler = fehler_skript(self.ersetzt(f"/blob/{COMMIT}/", f"/blob/{ziel}/"), SITE)
+                self.assertEqual(len(fehler), 1, fehler)
+                self.assertIn("nicht auf den Mess-Commit", fehler[0])
 
     def test_link_in_fusszeile(self):
         seiten = handgeschriebene_seiten()
