@@ -13,7 +13,7 @@ const ohneEndung = (url) => { const u = new URL(url); return u.origin === BASIS 
   await page.goto(BASIS+'/');
   const result = await page.evaluate(() => ({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,nav:[...document.querySelectorAll('header nav a')].map(a=>a.textContent)}));
   assert.ok(result.scrollWidth <= width);
-  assert.deepEqual(result.nav,['Einstieg','Werkbank','Methode','Guard','Untersuchung U1','Was wir nicht wissen','Mit sitelook','Kontakt']);
+  assert.deepEqual(result.nav,['Einstieg','Werkbank','Methode','Guard','Untersuchung U1','Was wir nicht wissen','Neu geprüft','Mit sitelook','Kontakt']);
   console.log(JSON.stringify(result));
   await page.locator('#einstieg a[href="#mit-sitelook"]').click();
   assert.equal(new URL(page.url()).hash,'#mit-sitelook');
@@ -72,15 +72,24 @@ const ohneEndung = (url) => { const u = new URL(url); return u.origin === BASIS 
   assert.equal(nachbesserung.zeilen,2);
   assert.equal(await page.locator('header a[href="/nachbesserungen"], footer a[href="/nachbesserungen"]').count(),0);
   console.log(JSON.stringify({width,nachbesserung}));
+  // Seite „Neu geprüft“: ueber die Hauptnavigation erreichbar, auch lange Befehle passen in die Breite.
+  await page.goto(BASIS+'/');
+  await page.locator('header nav a', {hasText:'Neu geprüft'}).click();
+  await page.waitForURL(BASIS+'/neu-geprueft');
+  assert.equal(await page.locator('h1').textContent(),'Neu geprüft');
+  const neuGeprueft = await page.evaluate(() => ({scrollWidth:document.documentElement.scrollWidth,eintraege:document.querySelectorAll('main section[data-eintrag]').length}));
+  assert.ok(neuGeprueft.scrollWidth <= width, `Seite breiter als ${width}px: ${neuGeprueft.scrollWidth}`);
+  assert.ok(neuGeprueft.eintraege >= 1);
+  console.log(JSON.stringify({width,neuGeprueft}));
  }
- for (const path of ['impressum.html','datenschutz.html','404.html','was-wir-nicht-wissen.html','nachbesserungen.html','methode/index.html','methode/01-sprintplan-und-write-scope.html']) {
+ for (const path of ['impressum.html','datenschutz.html','404.html','was-wir-nicht-wissen.html','nachbesserungen.html','neu-geprueft.html','methode/index.html','methode/01-sprintplan-und-write-scope.html']) {
   await page.goto(BASIS+'/'+path);
   assert.equal(await page.locator('footer a[href="/#mit-sitelook"]').count(),1);
   assert.equal(await page.locator('footer a[href="/#kontakt"]').count(),1);
-  if (['impressum.html','datenschutz.html','was-wir-nicht-wissen.html','nachbesserungen.html'].includes(path)) assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://wirkarchitektur.de/og-wirkarchitektur.png');
+  if (['impressum.html','datenschutz.html','was-wir-nicht-wissen.html','nachbesserungen.html','neu-geprueft.html'].includes(path)) assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://wirkarchitektur.de/og-wirkarchitektur.png');
  }
  // Fusszeile: jede handgeschriebene Seite fuehrt per Klick auf „Was wir nicht wissen“, die Methodenseiten bleiben unveraendert.
- for (const path of ['','impressum.html','datenschutz.html','404.html','was-wir-nicht-wissen.html','nachbesserungen.html']) {
+ for (const path of ['','impressum.html','datenschutz.html','404.html','was-wir-nicht-wissen.html','nachbesserungen.html','neu-geprueft.html']) {
   await page.goto(BASIS+'/'+path);
   await page.locator('footer a[href="/was-wir-nicht-wissen"]').click();
   await page.waitForURL(BASIS+'/was-wir-nicht-wissen');

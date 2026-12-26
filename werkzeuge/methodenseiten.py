@@ -93,13 +93,13 @@ ISO42001 = {
         }),
     'A.4.3': ('ja', 'Freigegebene und getrennte Datenbestände erfassen, mit Schutzbedarf, Zuständigkeit, Nutzungsrechten.',
         {
-            '04': [('hooks/README.md', '59', 'Die Schutzmuster sucht der Guard in'), ('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic')],
+            '04': [('hooks/README.md', '101', 'Die Schutzmuster sucht der Guard in'), ('hooks/README.md', '490', 'Ohne geparste Kommandozeile prüft er nic')],
             '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli')],
             '09': [('methode/09_Systembeschreibung.md', '11', 'wie die Dinge heißen, wer sie schreiben')],
         }),
     'A.4.4': ('ja', 'Zugelassene Werkzeuge, Agenten, Erweiterungen, MCP-Server, Skripte erfassen, freigeben, versionieren, gegen Änderungen absichern.',
         {
-            '04': [('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic')],
+            '04': [('hooks/README.md', '490', 'Ohne geparste Kommandozeile prüft er nic')],
             '10': [('methode/10_Fremdtext-ist-Daten.md', '55', 'stehen nie auf der Liste der ohne Rückfr'), ('methode/10_Fremdtext-ist-Daten.md', '88-90', '6. Werkzeugbeschreibungen sind auch Frem'), ('methode/10_Fremdtext-ist-Daten.md', '104', 'Steht ein Abrufwerkzeug (Web,')],
         }),
     'A.4.5': ('teilweise', 'Isolierte Laufzeitumgebungen, Rechte, Kapazitäts- und Kostengrenzen bereitstellen.',
@@ -162,7 +162,7 @@ ISO42001 = {
         }),
     'A.6.2.5': ('ja', 'Einführung und Aktualisierung geordnet steuern, Nachweis, dass der freigegebene Stand aktiv ist.',
         {
-            '04': [('methode/04_Deterministische-Guards.md', '80', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '381', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '117', 'pruefe "add Pfad im Unterordner"')],
+            '04': [('methode/04_Deterministische-Guards.md', '80', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '490', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '117', 'pruefe "add Pfad im Unterordner"')],
             '11': [('methode/11_Nahtstellen-Register.md', '18', 'Eine Korrektur ist im Hauptstand, aber d')],
         }),
     'A.6.2.6': ('teilweise', 'Betrieb überwachen: Qualitätsabfall, Modellwechsel, Kostenausreißer, wiederkehrende Störungen.',
@@ -258,7 +258,7 @@ ISO42001 = {
         }),
     'A.10.4': ('ja', 'Kundenanforderungen, Vertraulichkeit, Nutzungsrechte und Transparenz wahren; ehrlich über Arbeitsweise und Grenzen sprechen.',
         {
-            '04': [('hooks/README.md', '20', 'Schutzmuster, projektspezifisch zu setze'), ('hooks/README.md', '59', 'Die Schutzmuster sucht der Guard in')],
+            '04': [('hooks/README.md', '20', 'Schutzmuster, projektspezifisch zu setze'), ('hooks/README.md', '101', 'Die Schutzmuster sucht der Guard in')],
             '05': [('methode/05_Verifikation-statt-Behauptung.md', '94', 'Geprüfte Fläche und blinder Fleck')],
             '06': [('methode/06_Herkunft-und-Weitergabe.md', '82', 'Das Herkunfts-Gate vor jeder Veröffentli'), ('werkzeuge/herkunft-check.sh', None, None)],
         }),
