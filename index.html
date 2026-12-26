@@ -105,11 +105,12 @@
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#grenzen">Grenzen im Repo</a>.
     </p>
     <figure>
-<pre><code>neu() {
+<pre><code>(
+neu() {
   if [ -e "$2" ] || [ -L "$2" ]; then echo "VORHANDEN, nicht kopiert: $2"; return; fi
   cp "$L/hooks/$1" "$2" &amp;&amp; chmod "$3" "$2"
 }
-L=$(mktemp -d) &amp;&amp;
+L=$(mktemp -d "${TMPDIR:-/tmp}/leitplanken.XXXXXX") &amp;&amp; trap 'rm -rf "$L"' EXIT &amp;&amp;
 git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken "$L" &amp;&amp;
 cd dein-repo &amp;&amp; mkdir -p .claude/hooks &amp;&amp;
 neu guard-geschuetzte-daten.sh .claude/hooks/guard-geschuetzte-daten.sh 755 &amp;&amp;
@@ -120,7 +121,8 @@ neu pre-commit.vorlage .git/hooks/pre-commit 755 &amp;&amp;
 neu pre-merge-commit.vorlage .git/hooks/pre-merge-commit 755 &amp;&amp;
 neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
 { brew install gitleaks || echo "ohne Scanner blockiert der pre-commit"; } ||
-{ echo "ABBRUCH: Einbau unvollständig, Ursache steht darüber"; false; }</code></pre>
+{ echo "ABBRUCH: Einbau unvollständig, Ursache steht darüber"; false; }
+)</code></pre>
       <figcaption>Gibt es schon eine <code>.claude/settings.json</code>, den <code>hooks</code>-Block
       hineinkopieren statt die Datei zu überschreiben. Danach die Schutzmuster in
       <code>.claude/geschuetzte-pfade</code> auf das eigene Projekt setzen — die Vorgaben decken
@@ -736,7 +738,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>41,8 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>41,9 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 22.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>

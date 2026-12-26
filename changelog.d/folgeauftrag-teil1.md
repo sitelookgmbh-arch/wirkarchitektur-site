@@ -1,6 +1,6 @@
 Changed
 - **Startseite, Einbau:** Der Befehlsblock überschreibt keine vorhandene Datei mehr und nennt jede,
-  die schon da war. Er lässt sich wiederholen, weil er jedes Mal in einen frischen Ordner klont.
+  die schon da war. Er lässt sich im selben Terminal wiederholen und räumt seinen Klon wieder weg.
   Scheitert ein Schritt, bricht er mit einer Meldung ab und installiert nichts. Der Hinweis
   zu `gitleaks` ist kein Kommentar mehr, weil interaktives zsh ihn als Argumente mitlas; er
   erscheint, wenn die Installation scheitert.
