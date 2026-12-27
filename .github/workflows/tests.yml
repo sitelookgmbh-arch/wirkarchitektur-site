@@ -86,8 +86,9 @@ jobs:
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/test_offene_fragen.py
 
-      # Seite „Wie oft bessern wir nach?“: Anteile, Spanne und Nenner gegen die Tabelle, Link auf das
-      # Messskript gegen leitplanken main, nur ueber Frage 1 und Sitemap erreichbar. Rot-Beweis im Test.
+      # Seite „Wie oft bessern wir nach?“: ganzer Hauptteil woertlich gegen den freigegebenen Text,
+      # Anteile gegen die Tabelle, Link auf das Messskript am Mess-Commit, nur ueber Frage 1 und
+      # Sitemap erreichbar. Rot-Beweis im Test.
       - name: Seite Wie oft bessern wir nach
         working-directory: wirkarchitektur-site
         run: python3 werkzeuge/test_nachbesserungen.py
@@ -147,6 +148,12 @@ jobs:
         run: |
           command -v zsh || { sudo apt-get update -qq && sudo apt-get install -y -qq zsh; }
           zsh --version
+
+      # Fuehrt den Einbaublock der Startseite in Wegwerf-Ordnern aus (bash und interaktives zsh):
+      # Vorhandene Dateien bleiben unveraendert und werden gemeldet. Braucht zsh, deshalb hier.
+      - name: Einbaublock der Startseite ausfuehren (test_einbau.sh)
+        working-directory: wirkarchitektur-site
+        run: werkzeuge/test_einbau.sh ../zfdw-ki-leitplanken
 
       # Fuehrt Guard-Suite und Rot-Beweis aus und vergleicht ihre Zahlen sowie die
       # Groesse von HTML und CSS mit index.html. Rot heisst: Seite nachziehen.
