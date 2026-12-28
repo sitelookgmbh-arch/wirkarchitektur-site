@@ -157,7 +157,7 @@ ISO_NUMMERN = frozenset("""
 A.2.2 A.2.3 A.2.4 A.3.2 A.3.3 A.4.2 A.4.3 A.4.4 A.4.5 A.4.6 A.5.2 A.5.3 A.5.4 A.5.5
 A.6.1.2 A.6.1.3 A.6.2.2 A.6.2.3 A.6.2.4 A.6.2.5 A.6.2.6 A.6.2.7 A.6.2.8 A.7.2 A.7.3 A.7.4
 A.7.5 A.7.6 A.8.2 A.8.3 A.8.4 A.8.5 A.9.2 A.9.3 A.9.4 A.10.2 A.10.3 A.10.4""".split())
-ISO_ZAEHLUNG = {"ja": 20, "teilweise": 17, "grenze": 1}
+ISO_ZAEHLUNG = {"ja": 19, "teilweise": 18, "grenze": 1}
 ISO_LEITSATZ = ("Wirkarchitektur zeigt mit Fundstellen, welche Controls aus Anhang A sie für "
                 "Coding-Agenten operativ unterstützt, und benennt ebenso klar, was bei der "
                 "Organisation bleibt.")

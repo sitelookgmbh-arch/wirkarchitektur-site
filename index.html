@@ -123,8 +123,10 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
 { brew install gitleaks || echo "ohne Scanner blockiert der pre-commit"; } ||
 { echo "ABBRUCH: Einbau unvollständig, Ursache steht darüber"; false; }
 )</code></pre>
-      <figcaption>Gibt es schon eine <code>.claude/settings.json</code>, den <code>hooks</code>-Block
-      hineinkopieren statt die Datei zu überschreiben. Danach die Schutzmuster in
+      <figcaption>Meldet der Block eine Datei als VORHANDEN, muss sie mit der Vorlage zusammengeführt
+      werden, sonst fehlt dieser Teil des Schutzes
+      (<a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#bestehendes-projekt-zusammenführen">Anleitung</a>).
+      Danach die Schutzmuster in
       <code>.claude/geschuetzte-pfade</code> auf das eigene Projekt setzen — die Vorgaben decken
       Secrets ab, nicht deine Kundendaten.</figcaption>
     </figure>
@@ -176,7 +178,7 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
           er über das ganze Repo, also eher zu breit (Fehlalarm) als zu eng.
           Misst bei jedem Befehl, was er neu stagen würde; was schon unverändert im Index liegt,
           lässt er durch, das prüft der pre-commit-Hook. Fällt ohne <code>jq</code> closed.
-          308 Testfälle, davon 77 bewusste Nicht-Treffer
+          308 Testfälle unter Linux mit zsh (auf macOS 309), davon 77 bewusste Nicht-Treffer
           (Stand: gemessen an <code>main</code> @ <code>cb60abd</code>, 26.12.2026; die nächste
           Fassung des Guards ändert die Zahl).
         </td>
@@ -229,9 +231,9 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
       <tr data-pfad="methode/08_Spezifikationsguete.md">
         <td class="wb-name"><a href="/methode/08-spezifikationsguete">Methode 08 — Spezifikationsgüte</a></td>
         <td class="wb-was">
-          Werkzeuge sagen, <em>wie</em> eine Spec auszusehen hat. Keines sagt, <em>ob sie gut
-          ist</em>. Sechs Gütekriterien aus den Grundsätzen ordnungsmäßiger
-          Modellierung (1995), übertragen auf Spezifikationen — weil eine Spec ein
+          Werkzeuge sagen, <em>wie</em> eine Spec auszusehen hat; manche prüfen auch, ob sie
+          taugt. Diese Methode ergänzt sechs Gütekriterien, die an kein Werkzeug gebunden sind.
+          Sie stammen aus den Grundsätzen ordnungsmäßiger Modellierung (1995), übertragen auf Spezifikationen — weil eine Spec ein
           Informationsmodell ist.
         </td>
         <td class="wb-lic">im Repo</td>
@@ -313,8 +315,10 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
     </tbody>
   </table>
   <p class="messwerte">
-    Die Hauptskripte unter <code>hooks/</code> und <code>werkzeuge/</code> und die Methoden 07
-    bis 13 stehen hier vollständig; Prüfskripte unter <code>tests/</code> nennt die Tabelle nur
+    Die Shell-Skripte unter <code>hooks/</code> und <code>werkzeuge/</code> und die Methoden 07
+    bis 13 stehen hier vollständig; das Python-Messskript
+    <code>werkzeuge/nachbesserungen.py</code> steht nicht in der Tabelle (siehe
+    <a href="/nachbesserungen">Nachbesserungen</a>). Prüfskripte unter <code>tests/</code> nennt die Tabelle nur
     als Auswahl (den Rot-Beweis), von den Methoden 01 bis 06 nur 01, alle dreizehn stehen in der
     <a href="/methode/">Übersicht</a>. Ein CI-Abgleich gegen den Dateibaum von leitplanken
     <code>main</code> hält die Liste und die Zahlen aktuell.
@@ -333,7 +337,7 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
 
   <p>
     Das hier ist <strong>Spec-anchored</strong>, und zwar als Entscheidung, nicht als
-    Zwischenstufe. Spec-first scheitert daran, dass das Dokument nach dem dritten Tag nicht mehr
+    Zwischenstufe. Spec-first scheitert daran, dass das Dokument nach einiger Zeit nicht mehr
     stimmt und es niemand merkt — der Fehlermodus hat einen Namen, <em>Spec Drift</em>.
     Spec-as-Source setzt voraus, dass generierter Code nie von Hand angefasst wird; in gewachsenen
     Kundenprojekten trägt diese Annahme nicht. Die Sprint-Datei ist deshalb der Stand selbst, nicht
@@ -346,7 +350,8 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
     <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>,
     <a href="https://github.com/open-gsd/gsd-core">GSD Core</a> und
     <a href="https://kiro.dev/">Kiro</a> ist das kein Konkurrenzangebot. Die fünf regeln die
-    <em>Reihenfolge</em> — beschreiben, planen, zerlegen, umsetzen. Sie sagen nicht, welche Datei
+    <em>Reihenfolge</em> — beschreiben, planen, zerlegen, umsetzen. Nach unserer Lektüre ihrer
+    Repositorien (Lesedatum in Methode 07) legen sie nicht fest, welche Datei
     ein Abschnitt anfassen darf, welche Grenze in Code gehört und womit „fertig“ belegt ist. Genau
     das steht hier, und es läuft neben jedem der fünf.
   </p>
@@ -365,9 +370,10 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
     bei der Organisation bleibt. Anhang A richtet sich an die Organisation. Richtlinie,
     Zuständigkeiten, Folgenabschätzung und gesellschaftliche Auswirkungen (A.5.5) bleiben dort;
     Wirkarchitektur unterstützt die Controls dort, wo Coding-Agenten arbeiten. 38 Controls
-    zugeordnet, davon 20 mit direktem Bezug, 17 teilweise, 1 als Grenze. Jede Methodenseite nennt
-    die Controls, für die es in dieser Methode eine Fundstelle gibt. Eigene Zuordnung, Stand
-    14.12.2026.
+    zugeordnet, davon 19 mit direktem Bezug, 18 teilweise, 1 als Grenze. Für zwei weitere der 38 Controls
+    liegt in keiner Methode eine Fundstelle; sie stehen deshalb auf keiner Methodenseite. Jede
+    Methodenseite nennt die Controls, für die es in dieser Methode eine Fundstelle gibt. Eigene
+    Zuordnung, Stand 14.12.2026.
   </p>
 </section>
 
@@ -375,7 +381,7 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
   <h2>Der Fall, an dem Textregeln scheitern</h2>
 
   <p>
-    Jede <code>CLAUDE.md</code> enthält irgendwo den Satz „niemals <code>secrets.json</code>
+    Viele <code>CLAUDE.md</code> enthalten den Satz „niemals <code>secrets.json</code>
     committen“. Der funktioniert — solange der Dateiname im Befehl vorkommt. Er tut es hier nicht:
   </p>
 
@@ -413,7 +419,7 @@ Fail-closed ohne jq:
   ok    ohne jq blockt der Guard                       (Code 2)
 ...
 308 bestanden, 0 fehlgeschlagen</code></pre>
-    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit Fehlalarmen wird umgangen — danach schützt er nichts. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>cb60abd</code>, 26.12.2026.</figcaption>
+    <figcaption>Die Nicht-Treffer sind der wichtigere Teil. Ein Guard mit vielen Fehlalarmen wird erfahrungsgemäß umgangen; danach schützt er nicht mehr. Auszug der Ausgabe, gekürzt, Stand <code>main</code> @ <code>cb60abd</code>, 26.12.2026.</figcaption>
   </figure>
 
   <p>
@@ -425,7 +431,8 @@ Fail-closed ohne jq:
     abgedeckt:</strong> Was es selbst stagt, lief vorher vorbei. <strong>Fail-closed ohne
     <code>jq</code>:</strong> Fehlt das Werkzeug, blockt der Guard und nennt den
     Installationsbefehl, statt still durchzulassen. Ein Guard, der auf einem frisch aufgesetzten
-    Rechner unbemerkt abgeschaltet ist, ist schlimmer als keiner.
+    Rechner unbemerkt abgeschaltet ist, ist gefährlicher als gar keiner,
+    weil man ihm vertraut.
   </p>
 
   <p>
@@ -498,7 +505,7 @@ Fail-closed ohne jq:
   <p>
     Dieselbe Unterscheidung trägt weiter, als sie zunächst aussieht: Regeln, die abgewogen
     werden dürfen, gehören in Text. Regeln, bei denen ein Verstoß eine Meldepflicht auslöst,
-    gehören in Code, der nicht abwägt. Die meisten Projekte legen beides an denselben Ort
+    gehören in Code, der nicht abwägt. Manche Projekte legen beides an denselben Ort
     und wundern sich über das Ergebnis.
   </p>
 </section>
@@ -601,8 +608,9 @@ U1-Auswertung passt zu den Rohdaten.</code></pre>
     Gegenfälle der Runde A6. Der Zweitkodierer ist ein Sprachmodell, kein zweiter Mensch. Und
     wir sind nicht neutral: Wir haben die Aufträge gestellt, über die Korrekturen entschieden
     und den Bericht geschrieben. Der Bericht gilt, bis der Guard seine Erkennungslogik
-    grundlegend ändert oder ein neuer Befund „hoch“ eine Klasse trifft, die U1 als geschlossen
-    ausweist; dann messen wir neu.
+    grundlegend ändert oder ein neuer Befund, gleich welcher Schwere, in Befehlsform oder
+    Umgebung (K1∪K3) auftritt; dann prüfen wir neu, ob der Bericht noch für den aktuellen Guard
+    gilt.
   </p>
 </section>
 
@@ -738,8 +746,8 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>41,9 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
-    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 22.12.2026).
+    Diese Seite: <strong>42,6 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 28.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
 </section>
