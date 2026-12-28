@@ -105,7 +105,7 @@
       <a href="https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken/blob/main/hooks/README.md#grenzen">Grenzen im Repo</a>.
     </p>
     <figure>
-<pre><code>(
+<pre tabindex="0"><code>(
 neu() {
   if [ -e "$2" ] || [ -L "$2" ]; then echo "VORHANDEN, nicht kopiert: $2"; return; fi
   cp "$L/hooks/$1" "$2" &amp;&amp; chmod "$3" "$2"
@@ -404,7 +404,7 @@ neu gitleaks.toml.vorlage .gitleaks.toml 644 &amp;&amp;
   </p>
 
   <figure>
-    <pre><code>$ hooks/tests/test-guard.sh
+    <pre tabindex="0"><code>$ hooks/tests/test-guard.sh
 Nicht-Treffer (duerfen NICHT blocken):
   ok    git add einer harmlosen Datei                  (Code 0)
   ok    Bulk-Add ohne geschuetzte Datei                (Code 0)
@@ -593,7 +593,7 @@ Fail-closed ohne jq:
   </table>
 
   <figure>
-    <pre><code>$ git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken
+    <pre tabindex="0"><code>$ git clone https://github.com/sitelookgmbh-arch/zfdw-ki-leitplanken
 $ cd zfdw-ki-leitplanken
 $ git checkout a02e364079f685f740df55d58d702a61580c22b7
 $ python3 untersuchungen/u1-guard-haertung/messung/auswerten.py --pruefen
@@ -737,7 +737,7 @@ U1-Auswertung passt zu den Rohdaten.</code></pre>
     Dateien vom Edge.
   </p>
   <figure>
-    <pre><code>Content-Security-Policy: default-src 'none'; style-src 'self';
+    <pre tabindex="0"><code>Content-Security-Policy: default-src 'none'; style-src 'self';
   img-src 'self' data:; form-action 'none'; base-uri 'none';
   frame-ancestors 'none'
 Referrer-Policy: no-referrer
@@ -746,7 +746,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(),
     <figcaption>Aus <code>/_headers</code>. <code>default-src 'none'</code> heißt: Was nicht ausdrücklich erlaubt ist, wird nicht geladen.</figcaption>
   </figure>
   <p class="messwerte">
-    Diese Seite: <strong>42,6 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
+    Diese Seite: <strong>42,7 kB</strong> HTML, <strong>8,0 kB</strong> CSS — unkomprimiert;
     brotli-komprimiert geht gut ein Drittel davon über die Leitung (gemessen am 28.12.2026).
     <strong>2 Anfragen</strong> insgesamt. Kein Skript, kein Cookie, kein Banner.
   </p>
