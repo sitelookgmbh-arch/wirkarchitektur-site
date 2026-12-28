@@ -160,7 +160,7 @@ ISO42001 = {
             '11': [('methode/11_Nahtstellen-Register.md', '66', 'Ein synthetischer Fehlerfall: Ein Demo-E'), ('methode/11_Nahtstellen-Register.md', '79-80', 'Schreibvorgänge und Zustandswechsel gege')],
             '12': [('methode/12_Lernschleife.md', '78-82', 'Als einziges Gegenmittel erhält der Eint')],
         }),
-    'A.6.2.5': ('ja', 'Einführung und Aktualisierung geordnet steuern, Nachweis, dass der freigegebene Stand aktiv ist.',
+    'A.6.2.5': ('teilweise', 'Einführung und Aktualisierung geordnet steuern, Nachweis, dass der freigegebene Stand aktiv ist.',
         {
             '04': [('methode/04_Deterministische-Guards.md', '80', 'vor dem Befehl, git pre-commit-Hook vor'), ('hooks/README.md', '490', 'Ohne geparste Kommandozeile prüft er nic'), ('hooks/tests/test-guard.sh', '117', 'pruefe "add Pfad im Unterordner"')],
             '11': [('methode/11_Nahtstellen-Register.md', '18', 'Eine Korrektur ist im Hauptstand, aber d')],
