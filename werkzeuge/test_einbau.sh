@@ -41,7 +41,7 @@ fehler=0
 # Aeltere Fassungen klonten nach /tmp/leitplanken; der Test schreibt dort nicht hin.
 python3 - "$html" "$tmp/leitplanken" > "$tmp/block" <<'PY' || abbruch "Einbaublock nicht eindeutig gefunden"
 import html, re, sys
-bloecke = [b for b in re.findall(r"<pre><code>(.*?)</code></pre>", open(sys.argv[1], encoding="utf-8").read(), re.S)
+bloecke = [b for b in re.findall(r"<pre[^>]*><code>(.*?)</code></pre>", open(sys.argv[1], encoding="utf-8").read(), re.S)
            if "git clone " in b and "settings.json.vorlage" in b]
 if len(bloecke) != 1:
     sys.exit(1)
@@ -232,7 +232,7 @@ if [ $gegenproben = 1 ]; then
   gegenprobe "Meldung unterdrueckt" "nicht gemeldet" "$meldung" "[ -L \"\$2\" ] || $meldung"
   gegenprobe "vorhandene Rechte geaendert" "hat neue Rechte" "$meldung" "chmod 777 \"\$2\"; $meldung"
   gegenprobe "fester Klonordner" "zweiter Lauf" 'L=$(mktemp -d "${TMPDIR:-/tmp}/leitplanken.XXXXXX") &amp;&amp; trap '"'rm -rf \"\$L\"' EXIT" 'L=/tmp/leitplanken'
-  gegenprobe "ohne Subshell" "zweimal in derselben Shell" '<pre><code>(' '<pre><code>{'
+  gegenprobe "ohne Subshell" "zweimal in derselben Shell" '<pre tabindex="0"><code>(' '<pre tabindex="0"><code>{'
   gegenprobe "Klonordner bleibt" "Klonordner bleibt liegen" "trap 'rm -rf \"\$L\"' EXIT" 'true'
   gegenprobe "brew-Fehler bricht ab" "brew scheitert" ' || echo "ohne Scanner blockiert der pre-commit"' ''
   gegenprobe "Status verdeckt" "Status 0" '; false; }' '; }'
