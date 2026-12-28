@@ -142,14 +142,21 @@ liest trotzdem ein Mensch.
 ## Barrierefreiheit
 
 Der CI-Job `barrierefreiheit` prüft jede Seite aus `sitemap.xml` und `404.html` mit axe-core gegen
-WCAG 2.1 A und AA, hell und dunkel, jeweils bei 1280 und 375 px. Ein Fund macht den Job rot. Lokal:
+WCAG 2.1 A und AA, hell und dunkel, jeweils bei 1280 und 375 px. Ein Fund macht den Job rot. Ebenso scheitert er, wenn eine Seite ihr
+Stylesheet nicht lädt. Lokal:
 
 ```bash
-npm install --prefix /tmp/axe --no-save --package-lock=false playwright@1.64.1 @axe-core/playwright@4.14.1
+npm install --prefix /tmp/axe --no-save --package-lock=false --ignore-scripts playwright@1.64.1 @axe-core/playwright@4.14.1 axe-core@4.14.1
 /tmp/axe/node_modules/.bin/playwright install chromium
 python3 -m http.server 8765 --bind 127.0.0.1 &   # im Wurzelordner der Site
 NODE_PATH=/tmp/axe/node_modules node werkzeuge/test_axe.cjs
 ```
+
+„Offen“ heißt: axe kann den Fall nicht entscheiden, etwa Text auf einem Verlauf. Das ist noch kein
+Verstoß. Offene Kontrastfälle machen den Job trotzdem rot, bis ein Mensch sie angesehen und in
+`BEWERTET` (`werkzeuge/test_axe.cjs`) mit Seite, Regel, Selektor und Grund eingetragen hat. Offene
+Fälle anderer Regeln werden gemeldet und gezählt. `AUSNAHMEN` ist nur für nachweislich falsche Funde.
+Ein Eintrag, der nichts mehr trifft, macht den Job rot.
 
 axe findet nur einen Teil möglicher Barrieren. Ein grüner Lauf ist keine Konformitätsaussage.
 

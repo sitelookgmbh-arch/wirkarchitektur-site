@@ -245,7 +245,7 @@ jobs:
 
       - name: Browser und axe installieren
         run: |
-          npm install --prefix "$RUNNER_TEMP/axe" --no-save --package-lock=false playwright@1.64.1 @axe-core/playwright@4.14.1
+          npm install --prefix "$RUNNER_TEMP/axe" --no-save --package-lock=false --ignore-scripts playwright@1.64.1 @axe-core/playwright@4.14.1 axe-core@4.14.1
           "$RUNNER_TEMP/axe/node_modules/.bin/playwright" install --with-deps chromium
 
       - name: Alle Seiten hell und dunkel prüfen
