@@ -139,6 +139,20 @@ Kunden-, System- und Personennamen. Sie steht in `.gitignore`, und das Skript ve
 wenn sie versioniert ist. Ein leeres Ergebnis ist die untere Schranke, keine Freigabe: Die Belege
 liest trotzdem ein Mensch.
 
+## Barrierefreiheit
+
+Der CI-Job `barrierefreiheit` prüft jede Seite aus `sitemap.xml` und `404.html` mit axe-core gegen
+WCAG 2.1 A und AA, hell und dunkel, jeweils bei 1280 und 375 px. Ein Fund macht den Job rot. Lokal:
+
+```bash
+npm install --prefix /tmp/axe --no-save --package-lock=false playwright@1.64.1 @axe-core/playwright@4.14.1
+/tmp/axe/node_modules/.bin/playwright install chromium
+python3 -m http.server 8765 --bind 127.0.0.1 &   # im Wurzelordner der Site
+NODE_PATH=/tmp/axe/node_modules node werkzeuge/test_axe.cjs
+```
+
+axe findet nur einen Teil möglicher Barrieren. Ein grüner Lauf ist keine Konformitätsaussage.
+
 ## Zahlen der Startseite
 
 Testfälle, Nicht-Treffer und Mutanten auf `index.html` stammen aus `zfdw-ki-leitplanken`, die
