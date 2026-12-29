@@ -8,7 +8,8 @@ Ein Eintrag ist eine <section id="…" data-eintrag>. Was geprueft wird:
 - Aufbau: h2, genau eine Stufe (data-stufe: „Bestätigt“, „Herstellerangabe“ oder „Eigene Prüfung“,
   also nie „Offen“), genau ein Pruefdatum (data-geprueft, Text und datetime gleich), je einmal und
   nicht leer die Felder data-feld der Stufe und keine anderen (STUFEN), mindestens ein https-Link in
-  data-quellen;
+  data-quellen. Ein Feld steht nur als <p data-feld="…">…</p>; jede andere Schreibweise (Element,
+  weitere Attribute, fehlendes </p>) ist ein Fehler, damit kein Feld der Pruefung entgeht;
 - Wortlaut: Der ganze Hauptteil und alle Linkziele stehen so da, wie sie freigegeben sind (FREIGABE).
   Damit faellt auch jeder Zusatz auf, etwa eine Git-Version oder eine Angabe zur eigenen Einrichtung.
   Wortlisten gibt es deshalb nicht;
@@ -17,6 +18,7 @@ Jede Regel hat eine Gegenprobe (Klasse Rotprobe), die zeigt, dass sie anschlaegt
 """
 import datetime
 import html
+from html.parser import HTMLParser
 import pathlib
 import re
 import sys
@@ -127,6 +129,29 @@ FREIGABE_LINKS = (
 )
 
 
+class Felder(HTMLParser):
+    """Jedes Starttag mit data-feld, gleich an welchem Element und mit welchen Attributen."""
+
+    def __init__(self, inhalt):
+        super().__init__()
+        self.tags = []
+        self.feed(inhalt)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags += [(wert, self.get_starttag_text()) for name, wert in attrs if name == "data-feld"]
+
+
+def fehler_schreibweise(inhalt):
+    """FELD liest nur <p data-feld="…">…</p>. Was der Parser sonst noch findet, ist ein Fehler."""
+    tags = Felder(inhalt).tags
+    anders = [text for wert, text in tags if text != f'<p data-feld="{wert}">']
+    if anders:
+        return [f"Feld in anderer Schreibweise als <p data-feld=\"…\">: {anders}"]
+    gelesen, vorhanden = [k for k, _ in FELD.findall(inhalt)], [wert for wert, _ in tags]
+    return [] if gelesen == vorhanden else [f"Felder nicht einzeln lesbar: gelesen {gelesen}, vorhanden {vorhanden}"]
+
+
 def hauptteil(seite):
     treffer = re.findall(r"<main\b.*?</main>", seite, re.S)
     if len(treffer) != 1:
@@ -164,7 +189,10 @@ def fehler_aufbau(seite):
             e.append(f"Stufe {stufen} statt genau einer aus {list(STUFEN)}")
         e += fehler_datum(inhalt)
         felder = [(k, sichtbar(t)) for k, t in FELD.findall(inhalt)]
-        pflicht = STUFEN[stufen[0]] if len(stufen) == 1 and stufen[0] in STUFEN else {}
+        schreibweise = fehler_schreibweise(inhalt)
+        e += schreibweise
+        # Ohne gueltige Stufe oder mit unlesbaren Feldern sagt der Vergleich mit dem Feldsatz nichts.
+        pflicht = STUFEN[stufen[0]] if len(stufen) == 1 and stufen[0] in STUFEN and not schreibweise else {}
         fremd = sorted({k for k, _ in felder} - set(pflicht))
         if pflicht and fremd:
             # Falscher Feldsatz: ein Fehler mit allem, was nicht passt, statt je Feld einer.
@@ -266,6 +294,23 @@ class Rotprobe(unittest.TestCase):
             with self.subTest(eintrag=eintrag, feld=feld):
                 zusatz = f'<p data-feld="{feld}"><strong>X:</strong> Text.</p></section>'
                 self.rot(fehler_aufbau(self.ersetzt("</section>", zusatz, eintrag)), f"fremd ['{feld}'], fehlt []")
+
+    def test_feld_in_anderer_schreibweise(self):
+        text = "<strong>X:</strong> Text."
+        for name, zusatz in (
+                ("fremd, Attribut davor", f'<p class="klein" data-feld="beleg">{text}</p>'),
+                ("fremd, Attribut danach", f'<p data-feld="beleg" class="klein">{text}</p>'),
+                ("fremd, anderes Element", f'<div data-feld="beleg">{text}</div>'),
+                ("Pflichtfeld doppelt, Attribut davor", f'<p class="klein" data-feld="frage">{text}</p>'),
+                ("Pflichtfeld doppelt, Attribut danach", f'<p data-feld="frage" class="klein">{text}</p>'),
+                ("fremd, einfache Anfuehrungszeichen", f"<p data-feld='beleg'>{text}</p>"),
+                ("fremd, Grossschreibung", f'<P DATA-FELD="beleg">{text}</P>')):
+            with self.subTest(name):
+                self.rot(fehler_aufbau(self.ersetzt("</section>", zusatz + "</section>", "skills-fremdtext")),
+                         "skills-fremdtext: Feld in anderer Schreibweise")
+        # Ohne </p> verschluckt FELD das naechste Feld.
+        self.rot(fehler_aufbau(self.ersetzt('<p data-feld="tun">', '<p data-feld="beleg">X <p data-feld="tun">',
+                                            "skills-fremdtext")), "skills-fremdtext: Felder nicht einzeln lesbar")
 
     def test_stufe(self):
         muster = r"<strong data-stufe>.*?</strong>"
