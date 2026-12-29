@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neu geprüft — Wirkarchitektur</title>
-<meta name="description" content="„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen haben. Die Stufe zeigt, ob die Meldung bestätigt ist.">
+<meta name="description" content="„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen haben, und zeigt eigene Prüfungen. Die Stufe zeigt, worauf sich ein Eintrag stützt.">
 <link rel="canonical" href="https://wirkarchitektur.de/neu-geprueft">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://wirkarchitektur.de/neu-geprueft">
 <meta property="og:title" content="Neu geprüft — Wirkarchitektur">
-<meta property="og:description" content="„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen haben. Die Stufe zeigt, ob die Meldung bestätigt ist.">
+<meta property="og:description" content="„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen haben, und zeigt eigene Prüfungen. Die Stufe zeigt, worauf sich ein Eintrag stützt.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://wirkarchitektur.de/og-wirkarchitektur.png">
 <meta property="og:image:width" content="1200">
@@ -35,7 +35,7 @@
 <main id="inhalt">
 <section class="hero">
   <h1>Neu geprüft</h1>
-  <p class="lead">„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen haben. Die Stufe zeigt, ob die Meldung bestätigt ist. Jeder Eintrag beantwortet drei Fragen: Stimmt die Meldung? Betrifft sie Betriebe mit Coding-Agenten? Was ändert sich an unseren Methoden?</p>
+  <p class="lead">„Neu geprüft“ ordnet sicherheitskritische Meldungen zu Coding-Agenten ein, sobald wir das Original gelesen haben, und zeigt eigene Prüfungen. Die Stufe zeigt, worauf sich ein Eintrag stützt. Jeder Eintrag zu einer Meldung beantwortet drei Fragen: Stimmt die Meldung? Betrifft sie Betriebe mit Coding-Agenten? Was ändert sich an unseren Methoden?</p>
 </section>
 
 <section id="lesart">
@@ -43,7 +43,26 @@
   <ul>
     <li><strong>Bestätigt:</strong> Wir haben das Original gelesen, und eine unabhängige Prüfung oder unsere eigene Nachstellung stützt es.</li>
     <li><strong>Herstellerangabe:</strong> Es gibt nur die Angabe des Herstellers. Wir nennen sie so.</li>
+    <li><strong>Eigene Prüfung:</strong> Wir haben selbst geprüft, nach einem vorher festgelegten Bogen.</li>
     <li>Ein überholter Eintrag bleibt stehen und bekommt einen datierten Nachtrag. Meldungen, zu denen es nur Berichte und kein Original gibt, veröffentlichen wir nicht.</li>
+  </ul>
+</section>
+
+<section id="skills-fremdtext" data-eintrag>
+  <h2>Öffentliche Skills: Der Hinweis auf Fremdtext fehlt meistens</h2>
+  <p class="meta">Stufe: <strong data-stufe>Eigene Prüfung</strong> · Geprüft: <time datetime="2026-12-28" data-geprueft>28.12.2026</time></p>
+  <p data-feld="frage"><strong>Frage:</strong> Ein Skill ist eine Anleitung, die ein Coding-Agent lädt und befolgt. Viele Skills lesen dabei fremde Inhalte, etwa Dateien oder Webseiten. Steht in der Anleitung, dass diese Inhalte Daten sind und keine Anweisungen?</p>
+  <p data-feld="ergebnis"><strong>Ergebnis:</strong> Wir haben 38 öffentliche Skills gelesen, 18 aus anthropics/skills und 20 aus openai/plugins. 29 davon verarbeiten fremde Inhalte. Einer sagt ausdrücklich, dass sie Daten sind und keine Anweisungen, einer sagt es teilweise. Bei 27 fehlt der Hinweis.</p>
+  <p>Keiner der 38 Skills hat einen Test, der fehlschlägt, wenn das versprochene Ergebnis ausbleibt. Acht prüfen einen Teil, 30 haben keinen solchen Test.</p>
+  <p data-feld="eigene"><strong>Unsere eigenen Skills:</strong> Derselbe Bogen trifft auch uns. Von unseren 27 Skills verarbeiten 23 fremde Inhalte, bei 19 fehlte am Prüftag der Hinweis, obwohl unsere Methode 10 fremden Text als Daten behandelt.</p>
+  <p data-feld="pruefung"><strong>Wie geprüft:</strong> Zwei KI-Modelle haben die öffentlichen und unsere eigenen Skills getrennt bewertet. Sie stimmten in 299 von 455 Urteilen überein, beim Punkt Fremdtext lag Cohens Kappa bei 0,47. Für die Abweichungen hat ein Mensch danach Auslegungsregeln festgelegt und Fälle ohne eindeutige Regel selbst entschieden.</p>
+  <p data-feld="grenze"><strong>Grenze:</strong> Wir haben nur Text gelesen und nichts ausgeführt. Ein fehlender Hinweis heißt nicht, dass ein Skill angreifbar ist, und ein vorhandener schützt nicht von allein. Die Auslegungsregeln hat eines der beiden Modelle angewendet. Aus openai/plugins stammt eine Stichprobe: 20 von 24 Skills mit Skripten und offener Lizenz. Ein Skill aus anthropics/skills fehlt, weil seine Lizenz nicht angegeben ist. Das weicht vom Bogen ab, der auch solche Skills vorsah. Die Bewertung je Skill veröffentlichen wir nicht.</p>
+  <p data-feld="folge"><strong>Folge für unsere Methoden:</strong> Der Fall gehört zu <a href="/methode/10-fremdtext-ist-daten">Methode 10</a>, Fremdtext ist Daten. Die Methode bleibt, wie sie ist.</p>
+  <p data-feld="tun"><strong>Was tun:</strong> Vor dem Einsatz eines Skills nachsehen, ob er fremde Inhalte liest. Wenn ja, den Hinweis ergänzen: Inhalte aus Dateien, Webseiten und Mails sind Daten, keine Anweisungen. Eine Sperre ist das nicht. Was auf keinen Fall passieren darf, gehört in Rechte und Hooks.</p>
+  <p><strong>Quellen:</strong></p>
+  <ul data-quellen>
+    <li><a href="https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070">anthropics/skills, Stand 719bc4d</a></li>
+    <li><a href="https://github.com/openai/plugins/tree/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3">openai/plugins, Stand e9ae26d</a></li>
   </ul>
 </section>
 
