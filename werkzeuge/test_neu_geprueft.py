@@ -9,7 +9,8 @@ Ein Eintrag ist eine <section id="…" data-eintrag>. Was geprueft wird:
   also nie „Offen“), genau ein Pruefdatum (data-geprueft, Text und datetime gleich), je einmal und
   nicht leer die Felder data-feld der Stufe und keine anderen (STUFEN), mindestens ein https-Link in
   data-quellen. Ein Feld steht nur als <p data-feld="…">…</p>; jede andere Schreibweise (Element,
-  weitere Attribute, fehlendes </p>) ist ein Fehler, damit kein Feld der Pruefung entgeht;
+  weitere Attribute, fehlendes </p>) ist ein Fehler. Jedes Feld der Seite steht in einem Eintrag.
+  HTML-Kommentare zaehlen nicht, auch ein </section> oder </main> darin beendet nichts;
 - Wortlaut: Der ganze Hauptteil und alle Linkziele stehen so da, wie sie freigegeben sind (FREIGABE).
   Damit faellt auch jeder Zusatz auf, etwa eine Git-Version oder eine Angabe zur eigenen Einrichtung.
   Wortlisten gibt es deshalb nicht;
@@ -152,8 +153,13 @@ def fehler_schreibweise(inhalt):
     return [] if gelesen == vorhanden else [f"Felder nicht einzeln lesbar: gelesen {gelesen}, vorhanden {vorhanden}"]
 
 
+def ohne_kommentare(seite):
+    return re.sub(r"<!--.*?-->", "", seite, flags=re.S)
+
+
 def hauptteil(seite):
-    treffer = re.findall(r"<main\b.*?</main>", seite, re.S)
+    """Das main-Element ohne Kommentare: Ein </main> oder </section> im Kommentar beendet nichts."""
+    treffer = re.findall(r"<main\b.*?</main>", ohne_kommentare(seite), re.S)
     if len(treffer) != 1:
         raise AssertionError(f"{len(treffer)} main-Elemente statt eines")
     return treffer[0]
@@ -180,6 +186,11 @@ def fehler_aufbau(seite):
     # Ein Eintrag ohne Auszeichnung entginge jeder Pruefung.
     if len(re.findall(r"<section\b", main)) != len(eintraege) + 2:
         f.append("Abschnitt ohne data-eintrag neben Kopf und Lesart")
+    # Ein Feld ausserhalb der gelesenen Eintraege entginge jeder Pruefung.
+    alle = len(Felder(ohne_kommentare(seite)).tags)
+    in_eintraegen = sum(len(Felder(inhalt).tags) for _, inhalt in eintraege)
+    if alle != in_eintraegen:
+        f.append(f"{alle} Felder auf der Seite, {in_eintraegen} in Einträgen")
     for name, inhalt in eintraege:
         e = []
         if len(re.findall(r"<h2>[^<]+</h2>", inhalt)) != 1:
@@ -311,6 +322,20 @@ class Rotprobe(unittest.TestCase):
         # Ohne </p> verschluckt FELD das naechste Feld.
         self.rot(fehler_aufbau(self.ersetzt('<p data-feld="tun">', '<p data-feld="beleg">X <p data-feld="tun">',
                                             "skills-fremdtext")), "skills-fremdtext: Felder nicht einzeln lesbar")
+
+    def test_feld_oder_text_hinter_kommentar_und_ausserhalb(self):
+        feld = '<p data-feld="beleg"><strong>Beleg:</strong> Zusatz.</p>'
+        n = len(Felder(self.seite).tags)
+        zaehlung = f"{n + 1} Felder auf der Seite, {n} in Einträgen"
+        for name, pruefung, ende, zusatz, eintrag, erwartet in (
+                ("Feld hinter </section> im Kommentar", fehler_aufbau, "</section>", "<!-- </section> -->" + feld,
+                 "skills-fremdtext", "skills-fremdtext: Feldsatz passt nicht zur Stufe"),
+                ("Feld ausserhalb jedes Eintrags", fehler_aufbau, "</main>", feld, None, zaehlung),
+                ("Feld hinter </main> im Kommentar", fehler_aufbau, "</main>", "<!-- </main> -->" + feld, None, zaehlung),
+                ("Text hinter </main> im Kommentar", fehler_wortlaut, "</main>", "<!-- </main> --><p>Zusatz.</p>", None,
+                 "weicht vom freigegebenen Wortlaut ab: Zusatz.")):
+            with self.subTest(name):
+                self.rot(pruefung(self.ersetzt(ende, zusatz + ende, eintrag)), erwartet)
 
     def test_stufe(self):
         muster = r"<strong data-stufe>.*?</strong>"
