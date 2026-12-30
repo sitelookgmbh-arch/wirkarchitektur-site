@@ -2,7 +2,7 @@
 """Abschnitt „Wer“ der Startseite: feste Elemente und keine Behauptung von Unabhaengigkeit.
 
 Der Abschnitt nennt die sitelook GmbH, die Kategorie „offene Prüfwerkstatt“ und das
-Eigeninteresse (der Agenten-Check wird verkauft, „wirtschaftliches Interesse“ im Wortlaut von
+Eigeninteresse (Leistungen rund um KI-Coding-Agenten werden verkauft, „wirtschaftliches Interesse“ im Wortlaut von
 Martins Text vom 13.12.). Die Personenstärke bleibt draussen: kein „Ein-Personen“ und keine
 Personenzahl („zwei Personen“, „3 Mitarbeitende“) im Abschnitt.
 „Unabhängig“ darf die Werkstatt nirgends heissen: weder im Abschnitt „Wer“ noch in einem Satz der
@@ -17,7 +17,7 @@ import unittest
 SITE = pathlib.Path(__file__).resolve().parent.parent
 PFLICHT = [
     "offene Prüfwerkstatt der sitelook GmbH",
-    "Wir verkaufen den Agenten-Check",
+    "Wir verkaufen Leistungen rund um KI-Coding-Agenten",
     "wirtschaftliches Interesse",
     "kontrollierten Einsatz von KI-Coding-Agenten",
 ]
@@ -92,7 +92,7 @@ class Wer(unittest.TestCase):
             "unabhängig im Abschnitt": text.replace("ist die <strong>offene", "ist die unabhängige, <strong>offene", 1),
             "unabhängige Werkstatt anderswo": text.replace("</main>", "<p>Eine unabhängige Werkstatt.</p></main>", 1),
             "Kategorie fehlt": text.replace("offene Prüfwerkstatt der", "Prüfwerkstatt der", 1),
-            "Eigeninteresse fehlt": text.replace("Wir verkaufen den Agenten-Check.", "", 1),
+            "Eigeninteresse fehlt": text.replace("Wir verkaufen Leistungen rund um KI-Coding-Agenten", "", 1),
             "Personenstärke genannt": text.replace("ist die <strong>offene", "ist die Ein-Personen-Werkstatt, die <strong>offene", 1),
             "Personenzahl genannt": text.replace("Dieses Interesse legen wir offen.", "Dieses Interesse legen wir offen. Wir sind drei Personen.", 1),
             "Mitarbeitende gezählt": text.replace("Dieses Interesse legen wir offen.", "Dieses Interesse legen wir offen. Hier arbeiten 2 Mitarbeitende.", 1),
