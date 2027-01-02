@@ -60,6 +60,36 @@ FREIGABE = (
     "Eigene Prüfung: Wir haben selbst geprüft, nach einem vorher festgelegten Bogen.",
     "Ein überholter Eintrag bleibt stehen und bekommt einen datierten Nachtrag. Meldungen, zu denen es nur "
     "Berichte und kein Original gibt, veröffentlichen wir nicht.",
+    "Claude schickte Chattitel an einen Betrugsschutzdienst",
+    "Stufe: Bestätigt (für Claude Desktop auf dem Mac) · Geprüft: 02.01.2027",
+    "Meldung: Claude hat die Titel von Chats, Projekten und Artefakten an Sift übertragen, einen externen "
+    "Dienst gegen Betrug. Ein Titel fasst das Gespräch meist kurz zusammen, kann aber auch die Eingabe "
+    "wörtlich wiedergeben. Betroffen waren laut Anthropic Claude im Web und Claude Desktop in allen Tarifen "
+    "von Juni 2024 bis Dezember 2026, außer Claude Desktop im Betrieb über Drittanbieter. Für Coding-Agenten "
+    "nennt Anthropic Claude Code in Claude Desktop (Januar bis Dezember 2026) und Claude Code im Web (Januar "
+    "bis Mai 2026). Anthropic nennt außerdem Seitenadressen, die eine vorausgefüllte Eingabe oder auf der "
+    "Claude Console Suchtext enthalten konnten, und in begrenzten Fällen Standortdaten aus der Mobil-App.",
+    "Beleg: Ein Forscher hat am 31.12.2026 eine Datei aus dem Zwischenspeicher von Claude Desktop auf dem Mac"
+    " veröffentlicht. Wir haben sie am 02.01.2027 selbst ausgelesen: Der Aufruf vom 11.09.2026 enthält einen "
+    "Chattitel im Klartext, die Adresse des Chats und eine Kontokennung. Das Zertifikat der Gegenstelle ist "
+    "auf Sift ausgestellt. Anthropic bestätigt die Übertragung der Titel und nennt sie unbeabsichtigt.",
+    "Grenze: Die Datei zeigt einen einzelnen Aufruf auf einem Mac. Zeiträume und betroffene Oberflächen sind "
+    "Angaben von Anthropic, ebenso dass vollständige Gespräche nicht übertragen wurden und dass aus Claude "
+    "Code im Terminal und aus der API keine Titel abflossen. Wie viele Konten betroffen sind, steht in der "
+    "Mitteilung nicht. Ob die Korrektur wirkt und Sift die Daten löscht, haben wir nicht geprüft. Anthropic "
+    "untersucht den Fall noch und hat als Hersteller ein Eigeninteresse.",
+    "Folge für unsere Methoden: Keine unserer Methoden deckt den Fall ab. Sie regeln, was ein Agent liest, "
+    "darf und ändert, nicht, was die App des Herstellers selbst überträgt. Wir ändern deshalb keine Methode "
+    "und benennen die Grenze.",
+    "Was tun: Claude Desktop neu starten und offene Claude-Tabs neu laden, die Mobil-App auf Version 1.260709"
+    " oder neuer bringen. Keine Namen von Kunden oder Personen in Chattitel schreiben und automatisch "
+    "erzeugte Titel daraufhin ansehen. Wer mit den betroffenen Oberflächen an vertraulichen Daten gearbeitet "
+    "hat, klärt den Fall mit der für Datenschutz zuständigen Stelle. Eine Netzfreigabe für alle Adressen "
+    "unter anthropic.com hält eine solche Übertragung nicht auf: Der Aufruf lief über eine Adresse von "
+    "Anthropic, die auf einen fremden Server verweist.",
+    "Quellen:",
+    "Anthropic, Mitteilung im Help Center",
+    "Originaldateien des Forschers auf GitHub",
     "Öffentliche Skills: Der Hinweis auf Fremdtext fehlt meistens",
     "Stufe: Eigene Prüfung · Geprüft: 28.12.2026",
     "Frage: Ein Skill ist eine Anleitung, die ein Coding-Agent lädt und befolgt. Viele Skills lesen dabei "
@@ -120,6 +150,8 @@ FREIGABE = (
     "Tim Schipper, Nachstellung",
 )
 FREIGABE_LINKS = (
+    "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+    "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
     "/methode/10-fremdtext-ist-daten",
     "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070",
     "https://github.com/openai/plugins/tree/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3",
